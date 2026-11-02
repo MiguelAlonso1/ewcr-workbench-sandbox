@@ -1,0 +1,4 @@
+[submodule "Mock.ERNIE_V4"]
+	path = Mock.ERNIE_V4
+	url = https://example.test/mock/ERNIE_V4.git
+	branch = mock_r2701
