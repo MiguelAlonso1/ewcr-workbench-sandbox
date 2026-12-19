@@ -31,7 +31,7 @@ if (!playwright) throw new Error('playwright is not installed');
 const port = Number(args.port ?? 5305);
 const label = args.label ?? 'run';
 const binSource = path.resolve(args.bin ?? path.join(here, '../../DevHost/bin/Debug/net11.0'));
-const shots = args.shots ?? '/tmp/claude-0/s/353863764450/scratchpad/shots/breaker';
+const shots = args.shots ?? path.join(os.tmpdir(), 'ewcr-break-shots');
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'break-'));
 const bin = path.join(work, 'bin');
 fs.cpSync(binSource, bin, { recursive: true });
