@@ -177,6 +177,22 @@ public sealed class SampleWriterTests : IDisposable
     }
 
     [Fact]
+    public async Task ReloadedRequestCarriesTheFreshTokenAfterEachWrite()
+    {
+        var created = await writer.CreateAsync(Draft());
+        Request Loaded() => new Requests(Fixtures.Root, sampleEdits: true).All.Single(r => r.Id == created.ReqId);
+        var first = Loaded();
+        var edit = RequestDraft.From(first);
+        edit.Assignments!.Add(new() { UserName = "Priya Raman", Role = "Programmer", Current = true });
+        await writer.UpdateAsync(RequestKeys.InternalId(first), edit, RequestKeys.LastUpdated(first));
+        var second = Loaded();
+        Assert.Equal(2, RequestDraft.From(second).Assignments!.Count);
+        var deleted = await writer.DeleteAsync(RequestKeys.InternalId(second), RequestKeys.LastUpdated(second));
+        Assert.Equal(WriteOperation.Delete, deleted.Operation);
+        Assert.DoesNotContain(new Requests(Fixtures.Root, sampleEdits: true).All, r => r.Id == created.ReqId);
+    }
+
+    [Fact]
     public async Task EditsFromDraftRoundTripTheLoadedRequest()
     {
         await writer.CreateAsync(Draft());

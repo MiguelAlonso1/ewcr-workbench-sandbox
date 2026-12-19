@@ -145,6 +145,8 @@ public partial class Shell
     {
         var before=data;
         await Reload();
+        // Raised from a plain event, not an EventCallback: render explicitly so open views pick up the fresh request and its concurrency token.
+        StateHasChanged();
         if(before is null) return;
         await Notifier.NotifyAsync(WriteNotifications.ToChange(result,before.UserName),data??before,connections.Mode,
             WriteNotifications.RepositoryUrl(connections),shutdown.Token);
