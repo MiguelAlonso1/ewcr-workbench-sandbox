@@ -14,8 +14,8 @@ public sealed record SqlWriteOptions(string Server, string Database, string Mode
 /// Writes to ACRS over a separate read-write connection (no ApplicationIntent=ReadOnly). Every operation is ONE transaction,
 /// every statement is parameterised, and column names come only from fixed lists in this file, never from user text.
 /// Delete is a hard delete of the request and its child rows; the removed rows are first saved to
-/// %LOCALAPPDATA%/EWCR/deleted/ so a delete can be reconstructed. (Chosen over a soft delete because the schema has no
-/// "deleted" marker: reqState values other than Open/Closed are unknown to ACRS screens and would hide nothing.)
+/// %LOCALAPPDATA%/EWCR/deleted/ so a delete can be reconstructed. Permanent delete is the owner's decision (2026-12-19);
+/// a soft delete is not wanted, and the schema has no "deleted" marker anyway.
 /// New ids: intSysId and reqId are MAX()+1 over the whole tblRequests table under UPDLOCK,HOLDLOCK. ACRS itself may allocate
 /// them differently (open question); a global MAX also keeps the (system, reqId) unique index safe.
 /// </summary>
