@@ -1,0 +1,127 @@
+[
+  {
+    "usrId": 1,
+    "intSysId": 700001,
+    "lastViewedGMT": "2026-12-18T12:00:00Z"
+  },
+  {
+    "usrId": 1,
+    "intSysId": 700002,
+    "lastViewedGMT": "2026-12-18T10:00:00Z"
+  },
+  {
+    "usrId": 1,
+    "intSysId": 700004,
+    "lastViewedGMT": "2026-12-18T08:00:00Z"
+  },
+  {
+    "usrId": 1,
+    "intSysId": 700005,
+    "lastViewedGMT": "2026-12-17T17:00:00Z"
+  },
+  {
+    "usrId": 1,
+    "intSysId": 700012,
+    "lastViewedGMT": "2026-12-17T11:00:00Z"
+  },
+  {
+    "usrId": 1,
+    "intSysId": 700020,
+    "lastViewedGMT": "2026-12-17T07:00:00Z"
+  },
+  {
+    "usrId": 1,
+    "intSysId": 700021,
+    "lastViewedGMT": "2026-12-16T12:00:00Z"
+  },
+  {
+    "usrId": 1,
+    "intSysId": 700025,
+    "lastViewedGMT": "2026-12-16T09:00:00Z"
+  },
+  {
+    "usrId": 1,
+    "intSysId": 700003,
+    "lastViewedGMT": "2026-12-15T12:00:00Z"
+  },
+  {
+    "usrId": 1,
+    "intSysId": 700008,
+    "lastViewedGMT": "2026-12-14T13:00:00Z"
+  },
+  {
+    "usrId": 1,
+    "intSysId": 700030,
+    "lastViewedGMT": "2026-12-13T13:00:00Z"
+  },
+  {
+    "usrId": 1,
+    "intSysId": 700033,
+    "lastViewedGMT": "2026-12-12T12:00:00Z"
+  },
+  {
+    "usrId": 1,
+    "intSysId": 700041,
+    "lastViewedGMT": "2026-12-11T11:00:00Z"
+  },
+  {
+    "usrId": 1,
+    "intSysId": 700055,
+    "lastViewedGMT": "2026-12-10T05:00:00Z"
+  },
+  {
+    "usrId": 1,
+    "intSysId": 700060,
+    "lastViewedGMT": "2026-12-08T23:00:00Z"
+  },
+  {
+    "usrId": 2,
+    "intSysId": 700002,
+    "lastViewedGMT": "2026-12-18T00:00:00Z"
+  },
+  {
+    "usrId": 2,
+    "intSysId": 700011,
+    "lastViewedGMT": "2026-12-17T13:00:00Z"
+  },
+  {
+    "usrId": 2,
+    "intSysId": 700012,
+    "lastViewedGMT": "2026-12-17T02:00:00Z"
+  },
+  {
+    "usrId": 2,
+    "intSysId": 700047,
+    "lastViewedGMT": "2026-12-16T15:00:00Z"
+  },
+  {
+    "usrId": 2,
+    "intSysId": 700043,
+    "lastViewedGMT": "2026-12-16T04:00:00Z"
+  },
+  {
+    "usrId": 3,
+    "intSysId": 700003,
+    "lastViewedGMT": "2026-12-18T00:00:00Z"
+  },
+  {
+    "usrId": 3,
+    "intSysId": 700006,
+    "lastViewedGMT": "2026-12-17T13:00:00Z"
+  },
+  {
+    "usrId": 3,
+    "intSysId": 700041,
+    "lastViewedGMT": "2026-12-17T02:00:00Z"
+  },
+  {
+    "usrId": 3,
+    "intSysId": 700053,
+    "lastViewedGMT": "2026-12-16T15:00:00Z"
+  },
+  {
+    "usrId": 3,
+    "intSysId": 700014,
+    "lastViewedGMT": "2026-12-16T04:00:00Z"
+  }
+]

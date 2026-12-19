@@ -1,0 +1,43 @@
+{
+  "name": "check-runs-failed",
+  "description": "Check runs of the head commit of PR 41: one failure.",
+  "request": {
+    "method": "GET",
+    "path": "/repos/mock-org/mock-ernie-web/commits/69ee2871fc24105eb937face87a56514135a62bc/check-runs",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer mock-token",
+      "Accept": "application/vnd.github+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "X-RateLimit-Limit": "5000",
+      "X-RateLimit-Remaining": "4987",
+      "X-RateLimit-Reset": "1797601200",
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "total_count": 2,
+      "check_runs": [
+        {
+          "id": 7001,
+          "name": "build",
+          "status": "completed",
+          "conclusion": "success",
+          "completed_at": "2026-12-17T15:55:00Z",
+          "html_url": "https://github.test/mock-org/mock-ernie-web/runs/7001"
+        },
+        {
+          "id": 7002,
+          "name": "unit-tests",
+          "status": "completed",
+          "conclusion": "failure",
+          "completed_at": "2026-12-17T16:02:00Z",
+          "html_url": "https://github.test/mock-org/mock-ernie-web/runs/7002"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,370 @@
+{
+  "description": "rptDef parser cases. Format: segments separated by \":\"; each segment is TYPE|FIELD|VALUE|N with exactly 4 pipe-separated parts. RC = criterion, FS = selected column (VALUE = position, N = width px), OB = sort (VALUE = Ascending|Descending, N = priority). Unknown or malformed segments are kept in unknownSegments, never dropped silently. ASSUMPTION: values never contain \":\" or \"|\" (open question).",
+  "cases": [
+    {
+      "name": "empty string",
+      "rptDef": "",
+      "expected": {
+        "empty": true,
+        "criteria": [],
+        "columns": [],
+        "sort": [],
+        "unknownSegments": []
+      }
+    },
+    {
+      "name": "whitespace only",
+      "rptDef": "   ",
+      "expected": {
+        "empty": true,
+        "criteria": [],
+        "columns": [],
+        "sort": [],
+        "unknownSegments": []
+      }
+    },
+    {
+      "name": "one text criterion",
+      "rptDef": "RC|SYSTEM|ERNIE Web|0",
+      "expected": {
+        "empty": false,
+        "criteria": [
+          {
+            "field": "SYSTEM",
+            "value": "ERNIE Web",
+            "n": 0
+          }
+        ],
+        "columns": [],
+        "sort": [],
+        "unknownSegments": []
+      }
+    },
+    {
+      "name": "date criterion",
+      "rptDef": "RC|TGTDATESTART|12/08/2026|0",
+      "expected": {
+        "empty": false,
+        "criteria": [
+          {
+            "field": "TGTDATESTART",
+            "value": "12/08/2026",
+            "n": 0
+          }
+        ],
+        "columns": [],
+        "sort": [],
+        "unknownSegments": []
+      }
+    },
+    {
+      "name": "two columns",
+      "rptDef": "FS|REQID|0|60:FS|STATUS|1|170",
+      "expected": {
+        "empty": false,
+        "criteria": [],
+        "columns": [
+          {
+            "field": "REQID",
+            "position": 0,
+            "width": 60
+          },
+          {
+            "field": "STATUS",
+            "position": 1,
+            "width": 170
+          }
+        ],
+        "sort": [],
+        "unknownSegments": []
+      }
+    },
+    {
+      "name": "columns keep position order even when written out of order",
+      "rptDef": "FS|STATUS|1|170:FS|REQID|0|60",
+      "expected": {
+        "empty": false,
+        "criteria": [],
+        "columns": [
+          {
+            "field": "REQID",
+            "position": 0,
+            "width": 60
+          },
+          {
+            "field": "STATUS",
+            "position": 1,
+            "width": 170
+          }
+        ],
+        "sort": [],
+        "unknownSegments": []
+      }
+    },
+    {
+      "name": "descending sort",
+      "rptDef": "OB|TGTDATE|Descending|0",
+      "expected": {
+        "empty": false,
+        "criteria": [],
+        "columns": [],
+        "sort": [
+          {
+            "field": "TGTDATE",
+            "direction": "Descending",
+            "n": 0
+          }
+        ],
+        "unknownSegments": []
+      }
+    },
+    {
+      "name": "two sorts, priority order",
+      "rptDef": "OB|TGTDATE|Ascending|1:OB|PROGRAMMER|Descending|0",
+      "expected": {
+        "empty": false,
+        "criteria": [],
+        "columns": [],
+        "sort": [
+          {
+            "field": "PROGRAMMER",
+            "direction": "Descending",
+            "n": 0
+          },
+          {
+            "field": "TGTDATE",
+            "direction": "Ascending",
+            "n": 1
+          }
+        ],
+        "unknownSegments": []
+      }
+    },
+    {
+      "name": "full definition",
+      "rptDef": "RC|SYSTEM|ERNIE Web|0:RC|REQSTATE|Open|0:FS|REQID|0|60:OB|REQID|Ascending|0",
+      "expected": {
+        "empty": false,
+        "criteria": [
+          {
+            "field": "SYSTEM",
+            "value": "ERNIE Web",
+            "n": 0
+          },
+          {
+            "field": "REQSTATE",
+            "value": "Open",
+            "n": 0
+          }
+        ],
+        "columns": [
+          {
+            "field": "REQID",
+            "position": 0,
+            "width": 60
+          }
+        ],
+        "sort": [
+          {
+            "field": "REQID",
+            "direction": "Ascending",
+            "n": 0
+          }
+        ],
+        "unknownSegments": []
+      }
+    },
+    {
+      "name": "unknown segment type is kept and reported",
+      "rptDef": "FS|REQID|0|60:XX|FOO|bar|0",
+      "expected": {
+        "empty": false,
+        "criteria": [],
+        "columns": [
+          {
+            "field": "REQID",
+            "position": 0,
+            "width": 60
+          }
+        ],
+        "sort": [],
+        "unknownSegments": [
+          {
+            "segment": "XX|FOO|bar|0",
+            "reason": "UNKNOWN_SEGMENT_TYPE"
+          }
+        ]
+      }
+    },
+    {
+      "name": "segment type is case sensitive",
+      "rptDef": "rc|SYSTEM|x|0",
+      "expected": {
+        "empty": false,
+        "criteria": [],
+        "columns": [],
+        "sort": [],
+        "unknownSegments": [
+          {
+            "segment": "rc|SYSTEM|x|0",
+            "reason": "UNKNOWN_SEGMENT_TYPE"
+          }
+        ]
+      }
+    },
+    {
+      "name": "too few parts",
+      "rptDef": "RC|SYSTEM|ERNIE Web",
+      "expected": {
+        "empty": false,
+        "criteria": [],
+        "columns": [],
+        "sort": [],
+        "unknownSegments": [
+          {
+            "segment": "RC|SYSTEM|ERNIE Web",
+            "reason": "MALFORMED_SEGMENT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "too many parts",
+      "rptDef": "RC|SYSTEM|a|b|0",
+      "expected": {
+        "empty": false,
+        "criteria": [],
+        "columns": [],
+        "sort": [],
+        "unknownSegments": [
+          {
+            "segment": "RC|SYSTEM|a|b|0",
+            "reason": "MALFORMED_SEGMENT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "non-numeric position",
+      "rptDef": "FS|REQID|abc|60",
+      "expected": {
+        "empty": false,
+        "criteria": [],
+        "columns": [],
+        "sort": [],
+        "unknownSegments": [
+          {
+            "segment": "FS|REQID|abc|60",
+            "reason": "MALFORMED_SEGMENT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "non-numeric n in a criterion",
+      "rptDef": "RC|SYSTEM|x|n",
+      "expected": {
+        "empty": false,
+        "criteria": [],
+        "columns": [],
+        "sort": [],
+        "unknownSegments": [
+          {
+            "segment": "RC|SYSTEM|x|n",
+            "reason": "MALFORMED_SEGMENT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bad sort direction",
+      "rptDef": "OB|REQID|Sideways|0",
+      "expected": {
+        "empty": false,
+        "criteria": [],
+        "columns": [],
+        "sort": [],
+        "unknownSegments": [
+          {
+            "segment": "OB|REQID|Sideways|0",
+            "reason": "MALFORMED_SEGMENT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty segments between separators are ignored",
+      "rptDef": "RC|SYSTEM|ERNIE Web|0::FS|REQID|0|60:",
+      "expected": {
+        "empty": false,
+        "criteria": [
+          {
+            "field": "SYSTEM",
+            "value": "ERNIE Web",
+            "n": 0
+          }
+        ],
+        "columns": [
+          {
+            "field": "REQID",
+            "position": 0,
+            "width": 60
+          }
+        ],
+        "sort": [],
+        "unknownSegments": []
+      }
+    },
+    {
+      "name": "apostrophe in a value",
+      "rptDef": "RC|PROGRAMMER|Sean O'Brien|0",
+      "expected": {
+        "empty": false,
+        "criteria": [
+          {
+            "field": "PROGRAMMER",
+            "value": "Sean O'Brien",
+            "n": 0
+          }
+        ],
+        "columns": [],
+        "sort": [],
+        "unknownSegments": []
+      }
+    },
+    {
+      "name": "accented value",
+      "rptDef": "RC|PROGRAMMER|José Muñoz|0",
+      "expected": {
+        "empty": false,
+        "criteria": [
+          {
+            "field": "PROGRAMMER",
+            "value": "José Muñoz",
+            "n": 0
+          }
+        ],
+        "columns": [],
+        "sort": [],
+        "unknownSegments": []
+      }
+    },
+    {
+      "name": "value with a space and a comma",
+      "rptDef": "RC|STATUS|Programming Complete, Ready To Deploy|0",
+      "expected": {
+        "empty": false,
+        "criteria": [
+          {
+            "field": "STATUS",
+            "value": "Programming Complete, Ready To Deploy",
+            "n": 0
+          }
+        ],
+        "columns": [],
+        "sort": [],
+        "unknownSegments": []
+      }
+    }
+  ]
+}

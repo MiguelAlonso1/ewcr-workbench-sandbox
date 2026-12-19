@@ -1,0 +1,128 @@
+{
+  "description": "All assignments of the user on any request (open or closed), ordered by reqId ascending. ASSUMPTION: the real \"Work I'm Associated With\" screen may filter or order differently (open question in assumptions.md).",
+  "user": "Test Developer",
+  "rowCount": 17,
+  "rows": [
+    {
+      "reqId": 90001,
+      "role": "Programmer",
+      "currentRole": true,
+      "reqState": "Open"
+    },
+    {
+      "reqId": 90002,
+      "role": "Programmer Peer Reviewer",
+      "currentRole": true,
+      "reqState": "Open"
+    },
+    {
+      "reqId": 90004,
+      "role": "Programmer",
+      "currentRole": true,
+      "reqState": "Open"
+    },
+    {
+      "reqId": 90005,
+      "role": "Programmer",
+      "currentRole": true,
+      "reqState": "Open"
+    },
+    {
+      "reqId": 90008,
+      "role": "Tester",
+      "currentRole": true,
+      "reqState": "Open"
+    },
+    {
+      "reqId": 90009,
+      "role": "Programmer",
+      "currentRole": true,
+      "reqState": "Open"
+    },
+    {
+      "reqId": 90012,
+      "role": "Programmer Peer Reviewer",
+      "currentRole": true,
+      "reqState": "Open"
+    },
+    {
+      "reqId": 90014,
+      "role": "Programmer",
+      "currentRole": true,
+      "reqState": "Open"
+    },
+    {
+      "reqId": 90019,
+      "role": "Programmer",
+      "currentRole": false,
+      "reqState": "Closed"
+    },
+    {
+      "reqId": 90020,
+      "role": "Lead",
+      "currentRole": true,
+      "reqState": "Open"
+    },
+    {
+      "reqId": 90021,
+      "role": "Programmer",
+      "currentRole": true,
+      "reqState": "Open"
+    },
+    {
+      "reqId": 90022,
+      "role": "Contributor - Programming Contributor",
+      "currentRole": false,
+      "reqState": "Open"
+    },
+    {
+      "reqId": 90023,
+      "role": "Lead",
+      "currentRole": false,
+      "reqState": "Open"
+    },
+    {
+      "reqId": 90024,
+      "role": "Programmer Peer Reviewer",
+      "currentRole": false,
+      "reqState": "Open"
+    },
+    {
+      "reqId": 90025,
+      "role": "Programmer",
+      "currentRole": false,
+      "reqState": "Closed"
+    },
+    {
+      "reqId": 90026,
+      "role": "Programmer",
+      "currentRole": false,
+      "reqState": "Closed"
+    },
+    {
+      "reqId": 90027,
+      "role": "Programmer Peer Reviewer",
+      "currentRole": false,
+      "reqState": "Closed"
+    }
+  ],
+  "distinctReqIds": [
+    90001,
+    90002,
+    90004,
+    90005,
+    90008,
+    90009,
+    90012,
+    90014,
+    90019,
+    90020,
+    90021,
+    90022,
+    90023,
+    90024,
+    90025,
+    90026,
+    90027
+  ]
+}

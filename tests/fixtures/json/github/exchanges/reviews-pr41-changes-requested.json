@@ -1,0 +1,48 @@
+{
+  "name": "reviews-pr41-changes-requested",
+  "description": "Reviews of PR 41: latest decisive review is CHANGES_REQUESTED.",
+  "request": {
+    "method": "GET",
+    "path": "/repos/mock-org/mock-ernie-web/pulls/41/reviews",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer mock-token",
+      "Accept": "application/vnd.github+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "X-RateLimit-Limit": "5000",
+      "X-RateLimit-Remaining": "4987",
+      "X-RateLimit-Reset": "1797601200",
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "body": [
+      {
+        "id": 5001,
+        "user": {
+          "login": "mock-reviewer-a",
+          "id": 2001,
+          "type": "User"
+        },
+        "state": "CHANGES_REQUESTED",
+        "submitted_at": "2026-12-17T17:05:00Z",
+        "commit_id": "69ee2871fc24105eb937face87a56514135a62bc",
+        "body": "Two grid labels differ from the reference form."
+      },
+      {
+        "id": 5002,
+        "user": {
+          "login": "mock-reviewer-a",
+          "id": 2001,
+          "type": "User"
+        },
+        "state": "COMMENTED",
+        "submitted_at": "2026-12-18T08:20:00Z",
+        "commit_id": "69ee2871fc24105eb937face87a56514135a62bc",
+        "body": "Waiting for the fix."
+      }
+    ]
+  }
+}

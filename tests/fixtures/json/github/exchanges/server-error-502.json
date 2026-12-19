@@ -1,0 +1,24 @@
+{
+  "name": "server-error-502",
+  "description": "Gateway error (map to Unavailable, retry with jitter).",
+  "request": {
+    "method": "GET",
+    "path": "/repos/mock-org/mock-ernie-web/pulls",
+    "query": {
+      "state": "open"
+    },
+    "headers": {
+      "Authorization": "Bearer mock-token",
+      "Accept": "application/vnd.github+json"
+    }
+  },
+  "response": {
+    "status": 502,
+    "headers": {
+      "Content-Type": "text/html"
+    },
+    "body": {
+      "message": "Bad Gateway"
+    }
+  }
+}

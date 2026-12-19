@@ -1,0 +1,413 @@
+{
+  "description": "One row per distinct assignment name (usrName). Open = reqState Open. overdue/dueWithin7Days count distinct open requests where the person holds the CURRENT role. Hours are summed over the person's open requests as Programmer (NULL = 0). The two people named Chris Lee collapse into ONE row (ambiguousIdentity = true) because ACRS assignments carry only the display name.",
+  "today": "2026-12-18",
+  "rows": [
+    {
+      "usrName": "Anne-Marie Dupont",
+      "ambiguousIdentity": false,
+      "userRowsWithThisName": 1,
+      "active": true,
+      "openRequestsByRole": {
+        "Programmer": 12,
+        "Programmer Peer Reviewer": 11,
+        "Contributor - Programming Contributor": 0,
+        "Lead": 21,
+        "Tester": 0
+      },
+      "openRequestsWithCurrentRole": 14,
+      "overdue": 5,
+      "overdueReqIds": [
+        90039,
+        90085,
+        90095,
+        90122,
+        90131
+      ],
+      "dueWithin7Days": 5,
+      "dueWithin7DaysReqIds": [
+        90032,
+        90068,
+        90086,
+        90093,
+        90113
+      ],
+      "pendingPeerReview": 1,
+      "pendingPeerReviewReqIds": [
+        90085
+      ],
+      "programmerEstHours": 84.25,
+      "programmerActHours": 74.75,
+      "programmerRequestsWithoutEstimate": 1
+    },
+    {
+      "usrName": "Chris Lee",
+      "ambiguousIdentity": true,
+      "userRowsWithThisName": 2,
+      "active": true,
+      "openRequestsByRole": {
+        "Programmer": 10,
+        "Programmer Peer Reviewer": 1,
+        "Contributor - Programming Contributor": 5,
+        "Lead": 0,
+        "Tester": 0
+      },
+      "openRequestsWithCurrentRole": 6,
+      "overdue": 0,
+      "overdueReqIds": [],
+      "dueWithin7Days": 5,
+      "dueWithin7DaysReqIds": [
+        90015,
+        90036,
+        90044,
+        90050,
+        90126
+      ],
+      "pendingPeerReview": 1,
+      "pendingPeerReviewReqIds": [
+        90050
+      ],
+      "programmerEstHours": 58.0,
+      "programmerActHours": 47.5,
+      "programmerRequestsWithoutEstimate": 2
+    },
+    {
+      "usrName": "Diego Alvarez",
+      "ambiguousIdentity": false,
+      "userRowsWithThisName": 1,
+      "active": true,
+      "openRequestsByRole": {
+        "Programmer": 14,
+        "Programmer Peer Reviewer": 8,
+        "Contributor - Programming Contributor": 0,
+        "Lead": 22,
+        "Tester": 3
+      },
+      "openRequestsWithCurrentRole": 20,
+      "overdue": 4,
+      "overdueReqIds": [
+        90065,
+        90101,
+        90135,
+        90155
+      ],
+      "dueWithin7Days": 7,
+      "dueWithin7DaysReqIds": [
+        90051,
+        90073,
+        90083,
+        90092,
+        90108,
+        90137,
+        90153
+      ],
+      "pendingPeerReview": 1,
+      "pendingPeerReviewReqIds": [
+        90134
+      ],
+      "programmerEstHours": 134.25,
+      "programmerActHours": 74.5,
+      "programmerRequestsWithoutEstimate": 0
+    },
+    {
+      "usrName": "Fatima Al-Sayed",
+      "ambiguousIdentity": false,
+      "userRowsWithThisName": 1,
+      "active": true,
+      "openRequestsByRole": {
+        "Programmer": 8,
+        "Programmer Peer Reviewer": 10,
+        "Contributor - Programming Contributor": 0,
+        "Lead": 14,
+        "Tester": 3
+      },
+      "openRequestsWithCurrentRole": 13,
+      "overdue": 1,
+      "overdueReqIds": [
+        90081
+      ],
+      "dueWithin7Days": 7,
+      "dueWithin7DaysReqIds": [
+        90033,
+        90056,
+        90066,
+        90112,
+        90116,
+        90128,
+        90146
+      ],
+      "pendingPeerReview": 1,
+      "pendingPeerReviewReqIds": [
+        90116
+      ],
+      "programmerEstHours": 74.0,
+      "programmerActHours": 30.75,
+      "programmerRequestsWithoutEstimate": 0
+    },
+    {
+      "usrName": "Hannah Fischer",
+      "ambiguousIdentity": false,
+      "userRowsWithThisName": 1,
+      "active": true,
+      "openRequestsByRole": {
+        "Programmer": 12,
+        "Programmer Peer Reviewer": 10,
+        "Contributor - Programming Contributor": 5,
+        "Lead": 0,
+        "Tester": 0
+      },
+      "openRequestsWithCurrentRole": 11,
+      "overdue": 6,
+      "overdueReqIds": [
+        90061,
+        90079,
+        90115,
+        90121,
+        90145,
+        90151
+      ],
+      "dueWithin7Days": 2,
+      "dueWithin7DaysReqIds": [
+        90010,
+        90097
+      ],
+      "pendingPeerReview": 3,
+      "pendingPeerReviewReqIds": [
+        90010,
+        90121,
+        90145
+      ],
+      "programmerEstHours": 50.0,
+      "programmerActHours": 46.25,
+      "programmerRequestsWithoutEstimate": 1
+    },
+    {
+      "usrName": "José Muñoz",
+      "ambiguousIdentity": false,
+      "userRowsWithThisName": 1,
+      "active": true,
+      "openRequestsByRole": {
+        "Programmer": 19,
+        "Programmer Peer Reviewer": 8,
+        "Contributor - Programming Contributor": 3,
+        "Lead": 1,
+        "Tester": 1
+      },
+      "openRequestsWithCurrentRole": 13,
+      "overdue": 2,
+      "overdueReqIds": [
+        90141,
+        90159
+      ],
+      "dueWithin7Days": 4,
+      "dueWithin7DaysReqIds": [
+        90011,
+        90096,
+        90123,
+        90132
+      ],
+      "pendingPeerReview": 2,
+      "pendingPeerReviewReqIds": [
+        90054,
+        90110
+      ],
+      "programmerEstHours": 143.0,
+      "programmerActHours": 74.5,
+      "programmerRequestsWithoutEstimate": 2
+    },
+    {
+      "usrName": "Olivia Brandt",
+      "ambiguousIdentity": false,
+      "userRowsWithThisName": 1,
+      "active": true,
+      "openRequestsByRole": {
+        "Programmer": 1,
+        "Programmer Peer Reviewer": 0,
+        "Contributor - Programming Contributor": 3,
+        "Lead": 0,
+        "Tester": 0
+      },
+      "openRequestsWithCurrentRole": 1,
+      "overdue": 0,
+      "overdueReqIds": [],
+      "dueWithin7Days": 0,
+      "dueWithin7DaysReqIds": [],
+      "pendingPeerReview": 0,
+      "pendingPeerReviewReqIds": [],
+      "programmerEstHours": 0.0,
+      "programmerActHours": 0.0,
+      "programmerRequestsWithoutEstimate": 1
+    },
+    {
+      "usrName": "Priya Raman",
+      "ambiguousIdentity": false,
+      "userRowsWithThisName": 1,
+      "active": true,
+      "openRequestsByRole": {
+        "Programmer": 10,
+        "Programmer Peer Reviewer": 13,
+        "Contributor - Programming Contributor": 0,
+        "Lead": 0,
+        "Tester": 5
+      },
+      "openRequestsWithCurrentRole": 15,
+      "overdue": 1,
+      "overdueReqIds": [
+        90031
+      ],
+      "dueWithin7Days": 8,
+      "dueWithin7DaysReqIds": [
+        90076,
+        90077,
+        90103,
+        90136,
+        90148,
+        90152,
+        90156,
+        90157
+      ],
+      "pendingPeerReview": 3,
+      "pendingPeerReviewReqIds": [
+        90077,
+        90098,
+        90114
+      ],
+      "programmerEstHours": 80.25,
+      "programmerActHours": 44.0,
+      "programmerRequestsWithoutEstimate": 0
+    },
+    {
+      "usrName": "Sean O'Brien",
+      "ambiguousIdentity": false,
+      "userRowsWithThisName": 1,
+      "active": true,
+      "openRequestsByRole": {
+        "Programmer": 12,
+        "Programmer Peer Reviewer": 16,
+        "Contributor - Programming Contributor": 5,
+        "Lead": 0,
+        "Tester": 0
+      },
+      "openRequestsWithCurrentRole": 11,
+      "overdue": 2,
+      "overdueReqIds": [
+        90082,
+        90091
+      ],
+      "dueWithin7Days": 3,
+      "dueWithin7DaysReqIds": [
+        90028,
+        90037,
+        90088
+      ],
+      "pendingPeerReview": 2,
+      "pendingPeerReviewReqIds": [
+        90088,
+        90104
+      ],
+      "programmerEstHours": 66.25,
+      "programmerActHours": 23.5,
+      "programmerRequestsWithoutEstimate": 1
+    },
+    {
+      "usrName": "Test Developer",
+      "ambiguousIdentity": false,
+      "userRowsWithThisName": 1,
+      "active": true,
+      "openRequestsByRole": {
+        "Programmer": 6,
+        "Programmer Peer Reviewer": 3,
+        "Contributor - Programming Contributor": 1,
+        "Lead": 2,
+        "Tester": 1
+      },
+      "openRequestsWithCurrentRole": 10,
+      "overdue": 1,
+      "overdueReqIds": [
+        90021
+      ],
+      "dueWithin7Days": 9,
+      "dueWithin7DaysReqIds": [
+        90001,
+        90002,
+        90004,
+        90005,
+        90008,
+        90009,
+        90012,
+        90014,
+        90020
+      ],
+      "pendingPeerReview": 2,
+      "pendingPeerReviewReqIds": [
+        90002,
+        90012
+      ],
+      "programmerEstHours": 47.0,
+      "programmerActHours": 11.5,
+      "programmerRequestsWithoutEstimate": 0
+    },
+    {
+      "usrName": "Tomasz Kowalski",
+      "ambiguousIdentity": false,
+      "userRowsWithThisName": 1,
+      "active": true,
+      "openRequestsByRole": {
+        "Programmer": 12,
+        "Programmer Peer Reviewer": 7,
+        "Contributor - Programming Contributor": 0,
+        "Lead": 18,
+        "Tester": 0
+      },
+      "openRequestsWithCurrentRole": 12,
+      "overdue": 5,
+      "overdueReqIds": [
+        90035,
+        90071,
+        90105,
+        90119,
+        90125
+      ],
+      "dueWithin7Days": 5,
+      "dueWithin7DaysReqIds": [
+        90022,
+        90052,
+        90072,
+        90106,
+        90143
+      ],
+      "pendingPeerReview": 1,
+      "pendingPeerReviewReqIds": [
+        90119
+      ],
+      "programmerEstHours": 50.5,
+      "programmerActHours": 35.0,
+      "programmerRequestsWithoutEstimate": 1
+    },
+    {
+      "usrName": "Wei Zhang",
+      "ambiguousIdentity": false,
+      "userRowsWithThisName": 1,
+      "active": false,
+      "openRequestsByRole": {
+        "Programmer": 2,
+        "Programmer Peer Reviewer": 0,
+        "Contributor - Programming Contributor": 0,
+        "Lead": 0,
+        "Tester": 0
+      },
+      "openRequestsWithCurrentRole": 2,
+      "overdue": 2,
+      "overdueReqIds": [
+        90048,
+        90055
+      ],
+      "dueWithin7Days": 0,
+      "dueWithin7DaysReqIds": [],
+      "pendingPeerReview": 0,
+      "pendingPeerReviewReqIds": [],
+      "programmerEstHours": 1.0,
+      "programmerActHours": 0.5,
+      "programmerRequestsWithoutEstimate": 1
+    }
+  ]
+}

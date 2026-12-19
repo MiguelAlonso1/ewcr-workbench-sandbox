@@ -1,0 +1,147 @@
+@using MudBlazor
+@using Microsoft.AspNetCore.Components.Forms
+@inject IServiceProvider Services
+@inject IJSRuntime Js
+@inject IDialogService Dialogs
+
+<div class="attachment-panel">
+<MudPaper Outlined="true" Class="pa-4">
+    <MudStack Spacing="2">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                <MudIcon Icon="@Icons.Material.Outlined.AttachFile" Color="Color.Primary" />
+                <MudText Typo="Typo.h6" HtmlTag="h2">Attachments</MudText>
+            </MudStack>
+            <MudFileUpload @ref="uploader" T="IReadOnlyList<IBrowserFile>" FilesChanged="UploadAsync"
+                           MaximumFileCount="10" Disabled="busy">
+                <CustomContent Context="picker">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" Disabled="busy"
+                               StartIcon="@Icons.Material.Outlined.UploadFile" OnClick="picker.OpenFilePickerAsync">
+                        Add files
+                    </MudButton>
+                </CustomContent>
+            </MudFileUpload>
+        </MudStack>
+        <MudText Typo="Typo.body2">Stored on this computer · Up to 10 files per selection, 20 MB each</MudText>
+        @if (busy)
+        {
+            <MudProgressLinear Indeterminate="true" Color="Color.Primary" aria-label="Working with attachments" />
+        }
+        @foreach (var error in errors)
+        {
+            <MudAlert Severity="Severity.Error" Dense="true">@error</MudAlert>
+        }
+        @if (files.Count == 0)
+        {
+            <MudText Typo="Typo.body2">No attachments</MudText>
+        }
+        @foreach (var file in files)
+        {
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Class="attachment-row" @key="file.Path">
+                <MudIcon Icon="@Icons.Material.Outlined.Description" />
+                <MudText Typo="Typo.body2" Class="attachment-name">@file.Name</MudText>
+                @if (file.MediaType is not null)
+                {
+                    <MudIconButton Disabled="busy" Icon="@Icons.Material.Outlined.OpenInNew" title="Open attachment"
+                                   aria-label="@($"Open {file.Name}")" OnClick="() => TransferAsync(file, true)" />
+                }
+                <MudIconButton Disabled="busy" Icon="@Icons.Material.Outlined.Download" title="Save attachment"
+                               aria-label="@($"Save {file.Name}")" OnClick="() => TransferAsync(file, false)" />
+                <MudIconButton Disabled="busy" Icon="@Icons.Material.Outlined.DeleteOutline" title="Remove attachment"
+                               aria-label="@($"Remove {file.Name}")" OnClick="() => RemoveAsync(file)" />
+            </MudStack>
+        }
+    </MudStack>
+</MudPaper>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Request Item { get; set; } = null!;
+    [Parameter, EditorRequired] public Connections Options { get; set; } = null!;
+
+    private AttachmentStore store = null!;
+    private List<Attachment> files = [];
+    private readonly List<string> errors = [];
+    private MudFileUpload<IReadOnlyList<IBrowserFile>>? uploader;
+    private bool busy;
+
+    protected override void OnInitialized()
+    {
+        store = new(Item.Id, Options, Item.IsSpecDemo);
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        try { files = store.Read(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        { errors.Add("The attachment folder could not be read."); }
+    }
+
+    private async Task UploadAsync(IReadOnlyList<IBrowserFile>? selection)
+    {
+        if (selection is null || selection.Count == 0 || busy) return;
+        busy = true;
+        errors.Clear();
+        try
+        {
+            foreach (var file in selection)
+            {
+                try { await store.AddAsync(file); }
+                catch (InvalidDataException ex) { errors.Add(ex.Message); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JSException)
+                { errors.Add($"Could not attach {file.Name}."); }
+            }
+        }
+        finally
+        {
+            busy = false;
+            Refresh();
+            if (uploader is not null) await uploader.ClearAsync();
+        }
+    }
+
+    private async Task TransferAsync(Attachment file, bool preview)
+    {
+        busy = true;
+        errors.Clear();
+        try
+        {
+            if (Services.GetService(typeof(IExportBridge)) is IExportBridge bridge)
+            {
+                if (preview)
+                {
+                    if (!await bridge.OpenAsync(file.Path))
+                        errors.Add($"Windows could not open {file.Name}. You can save a copy.");
+                }
+                else
+                    await bridge.SaveAsync(file.Name, await File.ReadAllBytesAsync(file.Path));
+                return;
+            }
+
+            await using var module = await Js.InvokeAsync<IJSObjectReference>("import", "./_content/UI/attachments.js");
+            await using var stream = File.OpenRead(file.Path);
+            using var reference = new DotNetStreamReference(stream);
+            await module.InvokeVoidAsync("transfer", file.Name,
+                preview ? file.MediaType : "application/octet-stream", reference, preview);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JSException
+            or InvalidOperationException or ArgumentException or System.Runtime.InteropServices.COMException)
+        {
+            errors.Add(preview ? $"Could not open {file.Name}. You can save a copy." : $"Could not save {file.Name}.");
+        }
+        finally { busy = false; }
+    }
+
+    private async Task RemoveAsync(Attachment file)
+    {
+        if (await Dialogs.ShowMessageBoxAsync("Remove attachment?", $"Remove {file.Name} from this EWCR?",
+                yesText: "Remove", cancelText: "Cancel") is not true) return;
+        errors.Clear();
+        try { AttachmentStore.Remove(file); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        { errors.Add($"Could not remove {file.Name}."); }
+        Refresh();
+    }
+}
+

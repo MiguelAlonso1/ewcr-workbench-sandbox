@@ -1,0 +1,23 @@
+{
+  "name": "reviews-pr39-empty",
+  "description": "No reviews at all.",
+  "request": {
+    "method": "GET",
+    "path": "/repos/mock-org/mock-ernie-web/pulls/39/reviews",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer mock-token",
+      "Accept": "application/vnd.github+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "X-RateLimit-Limit": "5000",
+      "X-RateLimit-Remaining": "4987",
+      "X-RateLimit-Reset": "1797601200",
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "body": []
+  }
+}

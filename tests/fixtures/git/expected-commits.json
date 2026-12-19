@@ -1,0 +1,630 @@
+{
+  "description": "Expected results for the git adapter tests against the repository created by New-MockRepo.ps1. SHAs are deterministic (fixed names, e-mails, dates, offsets).",
+  "anchorDate": "2026-12-18",
+  "defaultBranch": "master",
+  "matcher": "case-insensitive, not preceded by a letter/digit: EWCR, optional spaces, optional one of : # -, optional spaces, exactly 5 digits not followed by a digit",
+  "commitSetRule": "work (non-merge) commits referencing the EWCR; a gap of more than 2 days between consecutive commits starts a new set",
+  "headRefs": {
+    "master": "e72eebb0fe1dec70660fc8cbb504d5dc97e58d37",
+    "origin/master": "e72eebb0fe1dec70660fc8cbb504d5dc97e58d37",
+    "origin/EWCR/90005-MockForm-P3": "158486e6350f2e4448c5ad068fa3c1389901e491",
+    "origin/EWCR/90012-MockForm-review": "69ee2871fc24105eb937face87a56514135a62bc"
+  },
+  "counts": {
+    "commits": 18,
+    "merges": 2,
+    "onMaster": 16
+  },
+  "commits": [
+    {
+      "ref": "c-root",
+      "sha": "e350fd1c3f7fa4dc6fbfaa76e6fc01977af5053d",
+      "parents": [],
+      "isMerge": false,
+      "authorName": "Test Developer",
+      "authorDate": "2026-11-02T09:00:00-05:00",
+      "subject": "Initial mock repository",
+      "ewcrs": [],
+      "onMaster": true,
+      "branches": [
+        "EWCR/90005-MockForm-P3",
+        "EWCR/90012-MockForm-review",
+        "master",
+        "origin/EWCR/90005-MockForm-P3",
+        "origin/EWCR/90012-MockForm-review",
+        "origin/master"
+      ],
+      "submoduleChange": {
+        "path": "Mock.ERNIE_V4",
+        "change": "added",
+        "oldSha": null,
+        "newSha": "1111111111111111111111111111111111111111"
+      }
+    },
+    {
+      "ref": "c-90006-a",
+      "sha": "06780e7a701c5305b9d8c4b3a1f8127bc3459847",
+      "parents": [
+        "e350fd1c3f7fa4dc6fbfaa76e6fc01977af5053d"
+      ],
+      "isMerge": false,
+      "authorName": "Sean O'Brien",
+      "authorDate": "2026-12-08T10:00:00-05:00",
+      "subject": "EWCR 90006 - Run Phase III review process prompt on frmMockForm006",
+      "ewcrs": [
+        "90006"
+      ],
+      "onMaster": true,
+      "branches": [
+        "EWCR/90005-MockForm-P3",
+        "EWCR/90012-MockForm-review",
+        "master",
+        "origin/EWCR/90005-MockForm-P3",
+        "origin/EWCR/90012-MockForm-review",
+        "origin/master"
+      ],
+      "submoduleChange": null
+    },
+    {
+      "ref": "c-90019-a",
+      "sha": "22b30961922725ca12fd816774f78460d4276fce",
+      "parents": [
+        "06780e7a701c5305b9d8c4b3a1f8127bc3459847"
+      ],
+      "isMerge": false,
+      "authorName": "Test Developer",
+      "authorDate": "2026-12-09T11:30:00-05:00",
+      "subject": "EWCR 90019 - Run Phase III review process prompt on frmMockForm019",
+      "ewcrs": [
+        "90019"
+      ],
+      "onMaster": true,
+      "branches": [
+        "EWCR/90005-MockForm-P3",
+        "EWCR/90012-MockForm-review",
+        "master",
+        "origin/EWCR/90005-MockForm-P3",
+        "origin/EWCR/90012-MockForm-review",
+        "origin/master"
+      ],
+      "submoduleChange": null
+    },
+    {
+      "ref": "c-90001-a",
+      "sha": "f85c5940d4ce2a0267358dca670960814b79507c",
+      "parents": [
+        "22b30961922725ca12fd816774f78460d4276fce"
+      ],
+      "isMerge": false,
+      "authorName": "Test Developer",
+      "authorDate": "2026-12-10T09:15:00-05:00",
+      "subject": "EWCR 90001 - Run Phase III review process prompt on frmMockForm001",
+      "ewcrs": [
+        "90001"
+      ],
+      "onMaster": true,
+      "branches": [
+        "EWCR/90005-MockForm-P3",
+        "EWCR/90012-MockForm-review",
+        "master",
+        "origin/EWCR/90005-MockForm-P3",
+        "origin/EWCR/90012-MockForm-review",
+        "origin/master"
+      ],
+      "submoduleChange": null
+    },
+    {
+      "ref": "c-90002-a",
+      "sha": "3859382bf3385f33f0a85947b6cb398ac2c66187",
+      "parents": [
+        "f85c5940d4ce2a0267358dca670960814b79507c"
+      ],
+      "isMerge": false,
+      "authorName": "Jose Munoz",
+      "authorDate": "2026-12-11T14:20:00-05:00",
+      "subject": "EWCR 90002: Run Phase III review process prompt on frmMockForm002",
+      "ewcrs": [
+        "90002"
+      ],
+      "onMaster": true,
+      "branches": [
+        "EWCR/90005-MockForm-P3",
+        "EWCR/90012-MockForm-review",
+        "master",
+        "origin/EWCR/90005-MockForm-P3",
+        "origin/EWCR/90012-MockForm-review",
+        "origin/master"
+      ],
+      "submoduleChange": null
+    },
+    {
+      "ref": "c-90003-a",
+      "sha": "d24d6c938d4d7b837afe762791b26afe801bc923",
+      "parents": [
+        "3859382bf3385f33f0a85947b6cb398ac2c66187"
+      ],
+      "isMerge": false,
+      "authorName": "Sean O'Brien",
+      "authorDate": "2026-12-11T16:45:00-05:00",
+      "subject": "EWCR 90003 : Run Phase III review process prompt on frmMockForm003",
+      "ewcrs": [
+        "90003"
+      ],
+      "onMaster": true,
+      "branches": [
+        "EWCR/90005-MockForm-P3",
+        "EWCR/90012-MockForm-review",
+        "master",
+        "origin/EWCR/90005-MockForm-P3",
+        "origin/EWCR/90012-MockForm-review",
+        "origin/master"
+      ],
+      "submoduleChange": null
+    },
+    {
+      "ref": "c-90008-a",
+      "sha": "0b5bb90ae75a0663c66c3b8cfae32807443bd258",
+      "parents": [
+        "d24d6c938d4d7b837afe762791b26afe801bc923"
+      ],
+      "isMerge": false,
+      "authorName": "Anne-Marie Dupont",
+      "authorDate": "2026-12-12T10:10:00-05:00",
+      "subject": "EWCR 90008 - Run Phase III review process prompt on frmMockForm008",
+      "ewcrs": [
+        "90008"
+      ],
+      "onMaster": true,
+      "branches": [
+        "EWCR/90005-MockForm-P3",
+        "EWCR/90012-MockForm-review",
+        "master",
+        "origin/EWCR/90005-MockForm-P3",
+        "origin/EWCR/90012-MockForm-review",
+        "origin/master"
+      ],
+      "submoduleChange": null
+    },
+    {
+      "ref": "c-90014-a",
+      "sha": "58aff9cb9873cffced5aae672e49342d0506b25e",
+      "parents": [
+        "0b5bb90ae75a0663c66c3b8cfae32807443bd258"
+      ],
+      "isMerge": false,
+      "authorName": "Anne-Marie Dupont",
+      "authorDate": "2026-12-12T15:30:00-05:00",
+      "subject": "EWCR 90014 - Run Phase III review process prompt on frmMockForm014",
+      "ewcrs": [
+        "90014"
+      ],
+      "onMaster": true,
+      "branches": [
+        "EWCR/90005-MockForm-P3",
+        "EWCR/90012-MockForm-review",
+        "master",
+        "origin/EWCR/90005-MockForm-P3",
+        "origin/EWCR/90012-MockForm-review",
+        "origin/master"
+      ],
+      "submoduleChange": null
+    },
+    {
+      "ref": "c-90004-a",
+      "sha": "4a18376c653a8020b7ceb632eab4245997ea097b",
+      "parents": [
+        "d24d6c938d4d7b837afe762791b26afe801bc923"
+      ],
+      "isMerge": false,
+      "authorName": "Test Developer",
+      "authorDate": "2026-12-14T09:40:00-05:00",
+      "subject": "ewcr90004 Run Phase III review process prompt on frmMockForm004",
+      "ewcrs": [
+        "90004"
+      ],
+      "onMaster": true,
+      "branches": [
+        "EWCR/90005-MockForm-P3",
+        "EWCR/90012-MockForm-review",
+        "master",
+        "origin/EWCR/90005-MockForm-P3",
+        "origin/EWCR/90012-MockForm-review",
+        "origin/master"
+      ],
+      "submoduleChange": null
+    },
+    {
+      "ref": "m-origin-1",
+      "sha": "0ad5508386b78421be51513ce648789026669b1d",
+      "parents": [
+        "4a18376c653a8020b7ceb632eab4245997ea097b",
+        "58aff9cb9873cffced5aae672e49342d0506b25e"
+      ],
+      "isMerge": true,
+      "authorName": "Test Developer",
+      "authorDate": "2026-12-14T10:05:00-05:00",
+      "subject": "Merge origin/master into master",
+      "ewcrs": [],
+      "onMaster": true,
+      "branches": [
+        "EWCR/90005-MockForm-P3",
+        "EWCR/90012-MockForm-review",
+        "master",
+        "origin/EWCR/90005-MockForm-P3",
+        "origin/EWCR/90012-MockForm-review",
+        "origin/master"
+      ],
+      "submoduleChange": null
+    },
+    {
+      "ref": "c-90009-90010",
+      "sha": "cf8b234fddfdce0cef8f0f6604fbc68fe910c722",
+      "parents": [
+        "0ad5508386b78421be51513ce648789026669b1d"
+      ],
+      "isMerge": false,
+      "authorName": "Test Developer",
+      "authorDate": "2026-12-14T13:00:00-05:00",
+      "subject": "EWCR 90009 and EWCR 90010 - Extract shared MockGrid helper",
+      "ewcrs": [
+        "90009",
+        "90010"
+      ],
+      "onMaster": true,
+      "branches": [
+        "EWCR/90005-MockForm-P3",
+        "EWCR/90012-MockForm-review",
+        "master",
+        "origin/EWCR/90005-MockForm-P3",
+        "origin/EWCR/90012-MockForm-review",
+        "origin/master"
+      ],
+      "submoduleChange": null
+    },
+    {
+      "ref": "c-90011-a",
+      "sha": "df6c3c3f90273649d339f84b35a9ed32c887f708",
+      "parents": [
+        "cf8b234fddfdce0cef8f0f6604fbc68fe910c722"
+      ],
+      "isMerge": false,
+      "authorName": "Jose Munoz",
+      "authorDate": "2026-12-15T09:00:00-05:00",
+      "subject": "EWCR 90011 - Update Mock.ERNIE_V4 submodule pointer and run Phase III review process prompt on frmMockForm011",
+      "ewcrs": [
+        "90011"
+      ],
+      "onMaster": true,
+      "branches": [
+        "EWCR/90005-MockForm-P3",
+        "EWCR/90012-MockForm-review",
+        "master",
+        "origin/EWCR/90005-MockForm-P3",
+        "origin/EWCR/90012-MockForm-review",
+        "origin/master"
+      ],
+      "submoduleChange": {
+        "path": "Mock.ERNIE_V4",
+        "change": "modified",
+        "oldSha": "1111111111111111111111111111111111111111",
+        "newSha": "2222222222222222222222222222222222222222"
+      }
+    },
+    {
+      "ref": "c-docs-a",
+      "sha": "5c13ca8f6bbf26126665e32da8f55fbe3efbb1d7",
+      "parents": [
+        "0ad5508386b78421be51513ce648789026669b1d"
+      ],
+      "isMerge": false,
+      "authorName": "Anne-Marie Dupont",
+      "authorDate": "2026-12-15T12:00:00-05:00",
+      "subject": "Update mock documentation index",
+      "ewcrs": [],
+      "onMaster": true,
+      "branches": [
+        "EWCR/90005-MockForm-P3",
+        "EWCR/90012-MockForm-review",
+        "master",
+        "origin/EWCR/90005-MockForm-P3",
+        "origin/EWCR/90012-MockForm-review",
+        "origin/master"
+      ],
+      "submoduleChange": null
+    },
+    {
+      "ref": "c-90006-b",
+      "sha": "43a123632708c4dfc4a072e37e4279d8beb8ab07",
+      "parents": [
+        "df6c3c3f90273649d339f84b35a9ed32c887f708"
+      ],
+      "isMerge": false,
+      "authorName": "Sean O'Brien",
+      "authorDate": "2026-12-15T15:10:00-05:00",
+      "subject": "EWCR 90006 - Rework after review round 1 on frmMockForm006",
+      "ewcrs": [
+        "90006"
+      ],
+      "onMaster": true,
+      "branches": [
+        "EWCR/90005-MockForm-P3",
+        "EWCR/90012-MockForm-review",
+        "master",
+        "origin/EWCR/90005-MockForm-P3",
+        "origin/EWCR/90012-MockForm-review",
+        "origin/master"
+      ],
+      "submoduleChange": null
+    },
+    {
+      "ref": "c-90015-a",
+      "sha": "c31f34ac3d247501f049b390d3d013f06e899c04",
+      "parents": [
+        "43a123632708c4dfc4a072e37e4279d8beb8ab07"
+      ],
+      "isMerge": false,
+      "authorName": "Test Developer",
+      "authorDate": "2026-12-16T10:00:00-05:00",
+      "subject": "EWCR 90015 - Run Phase III review process prompt on frmMockForm015",
+      "ewcrs": [
+        "90015"
+      ],
+      "onMaster": true,
+      "branches": [
+        "EWCR/90005-MockForm-P3",
+        "EWCR/90012-MockForm-review",
+        "master",
+        "origin/EWCR/90005-MockForm-P3",
+        "origin/EWCR/90012-MockForm-review",
+        "origin/master"
+      ],
+      "submoduleChange": null
+    },
+    {
+      "ref": "m-origin-2",
+      "sha": "e72eebb0fe1dec70660fc8cbb504d5dc97e58d37",
+      "parents": [
+        "c31f34ac3d247501f049b390d3d013f06e899c04",
+        "5c13ca8f6bbf26126665e32da8f55fbe3efbb1d7"
+      ],
+      "isMerge": true,
+      "authorName": "Test Developer",
+      "authorDate": "2026-12-16T16:30:00-05:00",
+      "subject": "Merge origin/master into EWCR 90004 rework",
+      "ewcrs": [
+        "90004"
+      ],
+      "onMaster": true,
+      "branches": [
+        "EWCR/90005-MockForm-P3",
+        "EWCR/90012-MockForm-review",
+        "master",
+        "origin/EWCR/90005-MockForm-P3",
+        "origin/EWCR/90012-MockForm-review",
+        "origin/master"
+      ],
+      "submoduleChange": null
+    },
+    {
+      "ref": "c-90005-a",
+      "sha": "158486e6350f2e4448c5ad068fa3c1389901e491",
+      "parents": [
+        "e72eebb0fe1dec70660fc8cbb504d5dc97e58d37"
+      ],
+      "isMerge": false,
+      "authorName": "Test Developer",
+      "authorDate": "2026-12-17T09:00:00-05:00",
+      "subject": "EWCR 90005 - Run Phase III review process prompt on frmMockForm005",
+      "ewcrs": [
+        "90005"
+      ],
+      "onMaster": false,
+      "branches": [
+        "EWCR/90005-MockForm-P3",
+        "origin/EWCR/90005-MockForm-P3"
+      ],
+      "submoduleChange": null
+    },
+    {
+      "ref": "c-90012-a",
+      "sha": "69ee2871fc24105eb937face87a56514135a62bc",
+      "parents": [
+        "e72eebb0fe1dec70660fc8cbb504d5dc97e58d37"
+      ],
+      "isMerge": false,
+      "authorName": "Jose Munoz",
+      "authorDate": "2026-12-17T10:30:00-05:00",
+      "subject": "EWCR 90012 - Peer review notes for frmMockForm012",
+      "ewcrs": [
+        "90012"
+      ],
+      "onMaster": false,
+      "branches": [
+        "EWCR/90012-MockForm-review",
+        "origin/EWCR/90012-MockForm-review"
+      ],
+      "submoduleChange": null
+    }
+  ],
+  "byEwcr": {
+    "90001": {
+      "commitRefs": [
+        "c-90001-a"
+      ],
+      "anyOnMaster": true,
+      "newestCommitDate": "2026-12-10T09:15:00-05:00",
+      "commitSetsOnWorkCommits": [
+        [
+          "c-90001-a"
+        ]
+      ]
+    },
+    "90002": {
+      "commitRefs": [
+        "c-90002-a"
+      ],
+      "anyOnMaster": true,
+      "newestCommitDate": "2026-12-11T14:20:00-05:00",
+      "commitSetsOnWorkCommits": [
+        [
+          "c-90002-a"
+        ]
+      ]
+    },
+    "90003": {
+      "commitRefs": [
+        "c-90003-a"
+      ],
+      "anyOnMaster": true,
+      "newestCommitDate": "2026-12-11T16:45:00-05:00",
+      "commitSetsOnWorkCommits": [
+        [
+          "c-90003-a"
+        ]
+      ]
+    },
+    "90004": {
+      "commitRefs": [
+        "c-90004-a",
+        "m-origin-2"
+      ],
+      "anyOnMaster": true,
+      "newestCommitDate": "2026-12-16T16:30:00-05:00",
+      "commitSetsOnWorkCommits": [
+        [
+          "c-90004-a"
+        ]
+      ]
+    },
+    "90005": {
+      "commitRefs": [
+        "c-90005-a"
+      ],
+      "anyOnMaster": false,
+      "newestCommitDate": "2026-12-17T09:00:00-05:00",
+      "commitSetsOnWorkCommits": [
+        [
+          "c-90005-a"
+        ]
+      ]
+    },
+    "90006": {
+      "commitRefs": [
+        "c-90006-a",
+        "c-90006-b"
+      ],
+      "anyOnMaster": true,
+      "newestCommitDate": "2026-12-15T15:10:00-05:00",
+      "commitSetsOnWorkCommits": [
+        [
+          "c-90006-a"
+        ],
+        [
+          "c-90006-b"
+        ]
+      ]
+    },
+    "90008": {
+      "commitRefs": [
+        "c-90008-a"
+      ],
+      "anyOnMaster": true,
+      "newestCommitDate": "2026-12-12T10:10:00-05:00",
+      "commitSetsOnWorkCommits": [
+        [
+          "c-90008-a"
+        ]
+      ]
+    },
+    "90009": {
+      "commitRefs": [
+        "c-90009-90010"
+      ],
+      "anyOnMaster": true,
+      "newestCommitDate": "2026-12-14T13:00:00-05:00",
+      "commitSetsOnWorkCommits": [
+        [
+          "c-90009-90010"
+        ]
+      ]
+    },
+    "90010": {
+      "commitRefs": [
+        "c-90009-90010"
+      ],
+      "anyOnMaster": true,
+      "newestCommitDate": "2026-12-14T13:00:00-05:00",
+      "commitSetsOnWorkCommits": [
+        [
+          "c-90009-90010"
+        ]
+      ]
+    },
+    "90011": {
+      "commitRefs": [
+        "c-90011-a"
+      ],
+      "anyOnMaster": true,
+      "newestCommitDate": "2026-12-15T09:00:00-05:00",
+      "commitSetsOnWorkCommits": [
+        [
+          "c-90011-a"
+        ]
+      ]
+    },
+    "90012": {
+      "commitRefs": [
+        "c-90012-a"
+      ],
+      "anyOnMaster": false,
+      "newestCommitDate": "2026-12-17T10:30:00-05:00",
+      "commitSetsOnWorkCommits": [
+        [
+          "c-90012-a"
+        ]
+      ]
+    },
+    "90014": {
+      "commitRefs": [
+        "c-90014-a"
+      ],
+      "anyOnMaster": true,
+      "newestCommitDate": "2026-12-12T15:30:00-05:00",
+      "commitSetsOnWorkCommits": [
+        [
+          "c-90014-a"
+        ]
+      ]
+    },
+    "90015": {
+      "commitRefs": [
+        "c-90015-a"
+      ],
+      "anyOnMaster": true,
+      "newestCommitDate": "2026-12-16T10:00:00-05:00",
+      "commitSetsOnWorkCommits": [
+        [
+          "c-90015-a"
+        ]
+      ]
+    },
+    "90019": {
+      "commitRefs": [
+        "c-90019-a"
+      ],
+      "anyOnMaster": true,
+      "newestCommitDate": "2026-12-09T11:30:00-05:00",
+      "commitSetsOnWorkCommits": [
+        [
+          "c-90019-a"
+        ]
+      ]
+    }
+  },
+  "notes": [
+    "Mock.ERNIE_V4 is a gitlink (mode 160000) with no checked-out repository; it stands in for a real submodule pointer. Commit c-90011-a changes it (old 1111..., new 2222...).",
+    "m-origin-1 is a merge of origin/master whose subject has no EWCR; m-origin-2 is a merge of origin/master whose subject mentions EWCR 90004 and must still be reported as a merge, not as work.",
+    "c-90005-a and c-90012-a exist only on origin branches (onMaster = false).",
+    "c-90009-90010 references two EWCRs and must be returned for both."
+  ]
+}

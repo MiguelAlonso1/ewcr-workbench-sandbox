@@ -1,0 +1,10 @@
+::deep .attachment-row {
+    border-block-start: 1px solid var(--mud-palette-divider);
+    min-inline-size: 0;
+}
+
+::deep .attachment-name {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}

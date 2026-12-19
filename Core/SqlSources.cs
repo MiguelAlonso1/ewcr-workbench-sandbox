@@ -1,0 +1,170 @@
+using System.Data;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Microsoft.Data.SqlClient;
+
+namespace Workbench;
+
+public sealed record SqlSourceOptions(string Server, string Database, bool TrustServerCertificate = false);
+public sealed record SqlSourceResult(Requests Requests, IReadOnlyList<string> UnavailableSources);
+
+public static class SqlSources
+{
+    // Fixed SELECT statements are the only SQL surface. Catalog expressions remain data.
+    private static readonly (string Table, string Select)[] AcrsQueries =
+    [
+        ("tblUsers", """
+            SELECT usrId, loginName, usrName, active,
+                   CASE WHEN loginName = @login OR (loginName = @shortLogin AND NOT EXISTS (
+                        SELECT 1 FROM dbo.tblUsers WHERE loginName = @login
+                   )) THEN usrEMail END AS usrEMail,
+                   defaultSystem, mgrName, admin, eMailAssigned, lastLoginGMT, feVersion,
+                   autoWatchEntered, autoWatchLead, sortOrderHistory, sortOrderAttach FROM dbo.tblUsers
+            """),
+        ("tblRequests", "SELECT * FROM dbo.tblRequests"),
+        ("tblRequestDateTime", "SELECT * FROM dbo.tblRequestDateTime"),
+        ("tblRequestAssignments", "SELECT intSysId, usrName, role, dueDate, currentRole FROM dbo.tblRequestAssignments"),
+        ("tblRequestMilestones", "SELECT intSysId, status, environment, enteredDateGMT FROM dbo.tblRequestMilestones"),
+        ("tblHistory", "SELECT intSysId, noteType, dateEnteredGMT, enteredBy, note FROM dbo.tblHistory"),
+        ("tblObstacles", "SELECT intSysId, status, obstacleDesc FROM dbo.tblObstacles"),
+        ("tblUserMRV", """
+            SELECT m.usrId, m.intSysId, m.lastViewedGMT FROM dbo.tblUserMRV AS m
+            WHERE EXISTS (SELECT 1 FROM dbo.tblUsers AS u
+                WHERE u.usrId = m.usrId AND (u.loginName = @login OR u.loginName = @shortLogin))
+            """),
+        ("tblReportFields", "SELECT fldName, displayFldName, fldType, rptGrp, sqlFldName FROM dbo.tblReportFields"),
+        ("tblReportDefs", """
+            SELECT d.rptId, d.rptType, d.usrId, d.org, d.rptDesc, d.lastRunGMT, d.views, d.rptDef
+            FROM dbo.tblReportDefs AS d
+            WHERE @includeSandboxReports = 1 OR d.rptType = N'O' OR EXISTS (
+                SELECT 1 FROM dbo.tblUsers AS u
+                WHERE u.usrId = d.usrId AND (u.loginName = @login OR
+                    (u.loginName = @shortLogin AND NOT EXISTS (SELECT 1 FROM dbo.tblUsers WHERE loginName = @login)))
+            )
+            """),
+        ("tblReleases", "SELECT * FROM dbo.tblReleases")
+    ];
+
+    private const string ErnieQuery = """
+        SELECT UserName, UserFirstName, UserLastName, UserType, DisabledUser, Email, Phone,
+               AetnaID, Notes, UserLocation, AdministratorRights, DeveloperRights,
+               AccessAdvancedFunctions, MarketingAdmin, TestUser, ReadOnlyUser, ReadOnlyQuote,
+               CorpUser, SalesAccess, ApplicationOwner, ProposalOwner, Medical, Dental, Vision
+        FROM dbo.tblUserNew
+        WHERE UserName = @shortLogin OR UserName = @login
+        """;
+
+    public static async Task<SqlSourceResult> LoadAsync(SqlSourceOptions acrs, SqlSourceOptions ernie,
+        string login, CancellationToken token = default, DateTime? asOfUtc = null, bool includeSandboxReports = false)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(login);
+        var errors = new List<string>();
+        var tables = new Dictionary<string, JsonElement[]>(StringComparer.Ordinal);
+        var ernieTask = ReadErnieAsync(ernie, login, token);
+        bool canReadAllReports = includeSandboxReports && IsSandbox(acrs, "Acrs") && IsSandbox(ernie, "Ernie");
+        try
+        {
+            await using var connection = Connect(acrs);
+            await connection.OpenAsync(token);
+            foreach (var (table, select) in AcrsQueries)
+            {
+                try
+                {
+                    tables.Add(table, await ReadRowsAsync(connection, select, login, token, canReadAllReports));
+                }
+                catch (SqlException ex) when (ex.Number is 207 or 208 or 229 && connection.State == ConnectionState.Open)
+                {
+                    errors.Add($"ACRS · {table}");
+                }
+            }
+        }
+        catch (Exception ex) when (ex is SqlException or ArgumentException or InvalidOperationException)
+        {
+            errors.Add("ACRS");
+        }
+        var (profiles, ernieUnavailable) = await ernieTask;
+        if (ernieUnavailable)
+            errors.Add("ERNIE");
+        var utc = asOfUtc ?? DateTime.UtcNow;
+        return new(new Requests(table => tables.GetValueOrDefault(table) ?? [],
+            profiles, login, utc.ToLocalTime(), utc), errors);
+    }
+
+    private static async Task<(JsonElement[] Profiles, bool Unavailable)> ReadErnieAsync(
+        SqlSourceOptions options, string login, CancellationToken token)
+    {
+        try
+        {
+            await using var connection = Connect(options);
+            await connection.OpenAsync(token);
+            var profiles = await ReadRowsAsync(connection, ErnieQuery, login, token);
+            return profiles.Length <= 1 ? (profiles, false) : ([], true);
+        }
+        catch (Exception ex) when (ex is SqlException or ArgumentException or InvalidOperationException)
+        {
+            return ([], true);
+        }
+    }
+
+    public static bool IsSandbox(SqlSourceOptions options, string source) =>
+        source is "Acrs" or "Ernie" &&
+        StringComparer.OrdinalIgnoreCase.Equals(options.Server, @"(localdb)\MSSQLLocalDB") &&
+        Regex.IsMatch(options.Database, $@"\AEwcrSql{source}_[0-9a-fA-F]{{32}}\z", RegexOptions.CultureInvariant);
+
+    private static SqlConnection Connect(SqlSourceOptions options)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(options.Server);
+        ArgumentException.ThrowIfNullOrWhiteSpace(options.Database);
+        var connection = new SqlConnectionStringBuilder
+        {
+            DataSource = options.Server,
+            InitialCatalog = options.Database,
+            IntegratedSecurity = true,
+            Encrypt = SqlConnectionEncryptOption.Mandatory,
+            TrustServerCertificate = options.TrustServerCertificate,
+            ApplicationIntent = ApplicationIntent.ReadOnly,
+            ApplicationName = "EWCR Workbench",
+            ConnectTimeout = 6,
+            ConnectRetryCount = 0
+        };
+        return new SqlConnection(connection.ConnectionString);
+    }
+
+    private static async Task<JsonElement[]> ReadRowsAsync(SqlConnection connection, string select,
+        string login, CancellationToken token, bool includeSandboxReports = false)
+    {
+        await using var transaction = (SqlTransaction)await connection.BeginTransactionAsync(token);
+        try
+        {
+            using var command = new SqlCommand(select, connection, transaction) { CommandTimeout = 15 };
+            command.Parameters.Add("@login", SqlDbType.NVarChar, 256).Value = login;
+            command.Parameters.Add("@shortLogin", SqlDbType.NVarChar, 256).Value = login[(login.LastIndexOf('\\') + 1)..];
+            command.Parameters.Add("@includeSandboxReports", SqlDbType.Bit).Value = includeSandboxReports;
+            await using var reader = await command.ExecuteReaderAsync(token);
+            var names = Enumerable.Range(0, reader.FieldCount).Select(reader.GetName).ToArray();
+            var rows = new List<JsonElement>();
+            while (await reader.ReadAsync(token))
+            {
+                var row = new Dictionary<string, object?>(StringComparer.Ordinal);
+                for (int index = 0; index < names.Length; index++)
+                {
+                    var value = reader.GetValue(index);
+                    row.Add(names[index], value switch
+                    {
+                        DBNull => null,
+                        DateTime dt when names[index].EndsWith("GMT", StringComparison.OrdinalIgnoreCase)
+                            => DateTime.SpecifyKind(dt, DateTimeKind.Utc),
+                        _ => value
+                    });
+                }
+                rows.Add(JsonSerializer.SerializeToElement(row));
+            }
+            return rows.ToArray();
+        }
+        finally
+        {
+            if (transaction.Connection is not null)
+                await transaction.RollbackAsync(CancellationToken.None);
+        }
+    }
+}

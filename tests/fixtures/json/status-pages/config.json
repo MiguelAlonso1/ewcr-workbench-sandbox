@@ -1,0 +1,45 @@
+{
+  "title": "Mock team status",
+  "todayTitle": "Today",
+  "org": "Mock team - Test Developer",
+  "apps": [
+    {
+      "key": "MockWeb",
+      "short": "Web",
+      "name": "Mock Web app",
+      "color": [
+        "#1d4ed8",
+        "#93c5fd"
+      ]
+    },
+    {
+      "key": "MockV4",
+      "short": "V4",
+      "name": "Mock V4 app",
+      "color": [
+        "#115e59",
+        "#5eead4"
+      ]
+    },
+    {
+      "key": "MockProposal",
+      "short": "Proposal",
+      "name": "Mock Proposal app",
+      "color": [
+        "#7e22ce",
+        "#d8b4fe"
+      ]
+    },
+    {
+      "key": "All",
+      "short": "Cross-app",
+      "name": "Cross-app",
+      "color": [
+        "#475569",
+        "#cbd5e1"
+      ]
+    }
+  ],
+  "workItemUrl": "https://example.test/workitems/{id}",
+  "search": "Mock status board used by the EWCR Workbench tests."
+}

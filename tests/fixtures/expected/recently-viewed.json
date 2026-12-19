@@ -1,0 +1,67 @@
+{
+  "description": "tblUserMRV rows of the user ordered by lastViewedGMT descending.",
+  "user": "Test Developer",
+  "rowCount": 15,
+  "rows": [
+    {
+      "reqId": 90001,
+      "lastViewedGMT": "2026-12-18T12:00:00Z"
+    },
+    {
+      "reqId": 90002,
+      "lastViewedGMT": "2026-12-18T10:00:00Z"
+    },
+    {
+      "reqId": 90004,
+      "lastViewedGMT": "2026-12-18T08:00:00Z"
+    },
+    {
+      "reqId": 90005,
+      "lastViewedGMT": "2026-12-17T17:00:00Z"
+    },
+    {
+      "reqId": 90012,
+      "lastViewedGMT": "2026-12-17T11:00:00Z"
+    },
+    {
+      "reqId": 90020,
+      "lastViewedGMT": "2026-12-17T07:00:00Z"
+    },
+    {
+      "reqId": 90021,
+      "lastViewedGMT": "2026-12-16T12:00:00Z"
+    },
+    {
+      "reqId": 90025,
+      "lastViewedGMT": "2026-12-16T09:00:00Z"
+    },
+    {
+      "reqId": 90003,
+      "lastViewedGMT": "2026-12-15T12:00:00Z"
+    },
+    {
+      "reqId": 90008,
+      "lastViewedGMT": "2026-12-14T13:00:00Z"
+    },
+    {
+      "reqId": 90030,
+      "lastViewedGMT": "2026-12-13T13:00:00Z"
+    },
+    {
+      "reqId": 90033,
+      "lastViewedGMT": "2026-12-12T12:00:00Z"
+    },
+    {
+      "reqId": 90041,
+      "lastViewedGMT": "2026-12-11T11:00:00Z"
+    },
+    {
+      "reqId": 90055,
+      "lastViewedGMT": "2026-12-10T05:00:00Z"
+    },
+    {
+      "reqId": 90060,
+      "lastViewedGMT": "2026-12-08T23:00:00Z"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "name": "pulls-by-head-90012",
+  "description": "Pull requests whose head branch is EWCR/90012-MockForm-review (exact head filter).",
+  "request": {
+    "method": "GET",
+    "path": "/repos/mock-org/mock-ernie-web/pulls",
+    "query": {
+      "state": "all",
+      "head": "mock-org:EWCR/90012-MockForm-review"
+    },
+    "headers": {
+      "Authorization": "Bearer mock-token",
+      "Accept": "application/vnd.github+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "X-RateLimit-Limit": "5000",
+      "X-RateLimit-Remaining": "4987",
+      "X-RateLimit-Reset": "1797601200",
+      "Content-Type": "application/json; charset=utf-8",
+      "ETag": "W/\"etag-pulls-90012\""
+    },
+    "body": [
+      {
+        "number": 41,
+        "state": "open",
+        "title": "EWCR 90012 - Peer review notes for frmMockForm012",
+        "draft": false,
+        "user": {
+          "login": "mock-dev-a",
+          "id": 1001,
+          "type": "User"
+        },
+        "head": {
+          "ref": "EWCR/90012-MockForm-review",
+          "sha": "69ee2871fc24105eb937face87a56514135a62bc"
+        },
+        "base": {
+          "ref": "master"
+        },
+        "created_at": "2026-12-17T15:40:00Z",
+        "updated_at": "2026-12-18T09:10:00Z",
+        "merged_at": null,
+        "html_url": "https://github.test/mock-org/mock-ernie-web/pull/41",
+        "url": "https://api.github.test/repos/mock-org/mock-ernie-web/pulls/41"
+      }
+    ]
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "description": "Recorded GitHub REST exchanges (own simple format, not WireMock-native: register one stub per file; match method + path + the query keys listed in request.query; headers in response.headers are returned as-is). Base URL https://api.github.test, repository mock-org/mock-ernie-web. All data invented.",
+  "baseUrl": "https://api.github.test",
+  "repository": "mock-org/mock-ernie-web",
+  "exchanges": [
+    {
+      "name": "pulls-by-head-90012",
+      "method": "GET",
+      "path": "/repos/mock-org/mock-ernie-web/pulls",
+      "query": {
+        "state": "all",
+        "head": "mock-org:EWCR/90012-MockForm-review"
+      },
+      "status": 200,
+      "description": "Pull requests whose head branch is EWCR/90012-MockForm-review (exact head filter).",
+      "file": "exchanges/pulls-by-head-90012.json"
+    },
+    {
+      "name": "pulls-by-head-90013-empty",
+      "method": "GET",
+      "path": "/repos/mock-org/mock-ernie-web/pulls",
+      "query": {
+        "state": "all",
+        "head": "mock-org:EWCR/90013-MockForm-review"
+      },
+      "status": 200,
+      "description": "Empty list: no pull request for EWCR 90013 (valid answer, not an error).",
+      "file": "exchanges/pulls-by-head-90013-empty.json"
+    },
+    {
+      "name": "pulls-list-page1",
+      "method": "GET",
+      "path": "/repos/mock-org/mock-ernie-web/pulls",
+      "query": {
+        "state": "all",
+        "per_page": "3",
+        "page": "1"
+      },
+      "status": 200,
+      "description": "First page of all pull requests (3 per page) with a Link header.",
+      "file": "exchanges/pulls-list-page1.json"
+    },
+    {
+      "name": "pulls-list-page2",
+      "method": "GET",
+      "path": "/repos/mock-org/mock-ernie-web/pulls",
+      "query": {
+        "state": "all",
+        "per_page": "3",
+        "page": "2"
+      },
+      "status": 200,
+      "description": "Second page (has next, prev, first, last).",
+      "file": "exchanges/pulls-list-page2.json"
+    },
+    {
+      "name": "pulls-list-page3",
+      "method": "GET",
+      "path": "/repos/mock-org/mock-ernie-web/pulls",
+      "query": {
+        "state": "all",
+        "per_page": "3",
+        "page": "3"
+      },
+      "status": 200,
+      "description": "Third page.",
+      "file": "exchanges/pulls-list-page3.json"
+    },
+    {
+      "name": "pulls-list-page4-last",
+      "method": "GET",
+      "path": "/repos/mock-org/mock-ernie-web/pulls",
+      "query": {
+        "state": "all",
+        "per_page": "3",
+        "page": "4"
+      },
+      "status": 200,
+      "description": "Last page: no next link.",
+      "file": "exchanges/pulls-list-page4-last.json"
+    },
+    {
+      "name": "pulls-not-modified",
+      "method": "GET",
+      "path": "/repos/mock-org/mock-ernie-web/pulls",
+      "query": {
+        "state": "all",
+        "head": "mock-org:EWCR/90012-MockForm-review"
+      },
+      "status": 304,
+      "description": "Conditional request with If-None-Match: 304 and no body (use the cached copy).",
+      "file": "exchanges/pulls-not-modified.json"
+    },
+    {
+      "name": "reviews-pr41-changes-requested",
+      "method": "GET",
+      "path": "/repos/mock-org/mock-ernie-web/pulls/41/reviews",
+      "query": {},
+      "status": 200,
+      "description": "Reviews of PR 41: latest decisive review is CHANGES_REQUESTED.",
+      "file": "exchanges/reviews-pr41-changes-requested.json"
+    },
+    {
+      "name": "reviews-pr40-approved",
+      "method": "GET",
+      "path": "/repos/mock-org/mock-ernie-web/pulls/40/reviews",
+      "query": {},
+      "status": 200,
+      "description": "Reviews of PR 40: APPROVED.",
+      "file": "exchanges/reviews-pr40-approved.json"
+    },
+    {
+      "name": "reviews-pr39-empty",
+      "method": "GET",
+      "path": "/repos/mock-org/mock-ernie-web/pulls/39/reviews",
+      "query": {},
+      "status": 200,
+      "description": "No reviews at all.",
+      "file": "exchanges/reviews-pr39-empty.json"
+    },
+    {
+      "name": "check-runs-failed",
+      "method": "GET",
+      "path": "/repos/mock-org/mock-ernie-web/commits/69ee2871fc24105eb937face87a56514135a62bc/check-runs",
+      "query": {},
+      "status": 200,
+      "description": "Check runs of the head commit of PR 41: one failure.",
+      "file": "exchanges/check-runs-failed.json"
+    },
+    {
+      "name": "check-runs-none",
+      "method": "GET",
+      "path": "/repos/mock-org/mock-ernie-web/commits/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/check-runs",
+      "query": {},
+      "status": 200,
+      "description": "Repository without CI: zero check runs (do not show a checks section).",
+      "file": "exchanges/check-runs-none.json"
+    },
+    {
+      "name": "rate-limit-403",
+      "method": "GET",
+      "path": "/repos/mock-org/mock-ernie-web/pulls",
+      "query": {
+        "state": "all"
+      },
+      "status": 403,
+      "description": "Unauthenticated call from the shared egress IP: 403 with X-RateLimit-Remaining 0 (map to Unavailable/rate-limited, retry after Reset).",
+      "file": "exchanges/rate-limit-403.json"
+    },
+    {
+      "name": "unauthorized-401",
+      "method": "GET",
+      "path": "/repos/mock-org/mock-ernie-web/pulls",
+      "query": {
+        "state": "all"
+      },
+      "status": 401,
+      "description": "Bad or expired token: 401 (map to Unauthorized, never to NotFound).",
+      "file": "exchanges/unauthorized-401.json"
+    },
+    {
+      "name": "forbidden-sso-403",
+      "method": "GET",
+      "path": "/repos/mock-org/mock-ernie-web/pulls",
+      "query": {
+        "state": "all"
+      },
+      "status": 403,
+      "description": "403 without rate-limit headers because the organisation requires SSO authorisation of the token (map to Unauthorized).",
+      "file": "exchanges/forbidden-sso-403.json"
+    },
+    {
+      "name": "not-found-404",
+      "method": "GET",
+      "path": "/repos/mock-org/mock-private-repo/pulls",
+      "query": {
+        "state": "all"
+      },
+      "status": 404,
+      "description": "Repository not visible to the token: GitHub answers 404 (treat as Unauthorized/Unknown, not as \"no pull requests\").",
+      "file": "exchanges/not-found-404.json"
+    },
+    {
+      "name": "server-error-502",
+      "method": "GET",
+      "path": "/repos/mock-org/mock-ernie-web/pulls",
+      "query": {
+        "state": "open"
+      },
+      "status": 502,
+      "description": "Gateway error (map to Unavailable, retry with jitter).",
+      "file": "exchanges/server-error-502.json"
+    }
+  ]
+}

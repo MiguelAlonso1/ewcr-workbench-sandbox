@@ -1,0 +1,288 @@
+{
+  "description": "Counts by status ordered by tblStatus.orderBy. allSystems uses the ERNIE Web order; perSystem uses each system's own order (system Other has no Pending Coding Estimate / Pending Test / In UAT).",
+  "totalRequests": 160,
+  "allSystems": [
+    {
+      "status": "Pending Coding Estimate",
+      "orderBy": 10,
+      "total": 11,
+      "open": 11,
+      "closed": 0
+    },
+    {
+      "status": "Pending Programming",
+      "orderBy": 20,
+      "total": 32,
+      "open": 31,
+      "closed": 1
+    },
+    {
+      "status": "Programming In Progress",
+      "orderBy": 30,
+      "total": 46,
+      "open": 46,
+      "closed": 0
+    },
+    {
+      "status": "Pending Programming Peer Review",
+      "orderBy": 40,
+      "total": 17,
+      "open": 17,
+      "closed": 0
+    },
+    {
+      "status": "Programming Complete, Ready To Deploy",
+      "orderBy": 50,
+      "total": 11,
+      "open": 11,
+      "closed": 0
+    },
+    {
+      "status": "Pending Test",
+      "orderBy": 60,
+      "total": 7,
+      "open": 7,
+      "closed": 0
+    },
+    {
+      "status": "In UAT",
+      "orderBy": 70,
+      "total": 6,
+      "open": 6,
+      "closed": 0
+    },
+    {
+      "status": "Implemented",
+      "orderBy": 80,
+      "total": 30,
+      "open": 0,
+      "closed": 30
+    }
+  ],
+  "perSystem": {
+    "ERNIE Web": [
+      {
+        "status": "Pending Coding Estimate",
+        "orderBy": 10,
+        "total": 9,
+        "open": 9,
+        "closed": 0
+      },
+      {
+        "status": "Pending Programming",
+        "orderBy": 20,
+        "total": 25,
+        "open": 24,
+        "closed": 1
+      },
+      {
+        "status": "Programming In Progress",
+        "orderBy": 30,
+        "total": 35,
+        "open": 35,
+        "closed": 0
+      },
+      {
+        "status": "Pending Programming Peer Review",
+        "orderBy": 40,
+        "total": 14,
+        "open": 14,
+        "closed": 0
+      },
+      {
+        "status": "Programming Complete, Ready To Deploy",
+        "orderBy": 50,
+        "total": 9,
+        "open": 9,
+        "closed": 0
+      },
+      {
+        "status": "Pending Test",
+        "orderBy": 60,
+        "total": 4,
+        "open": 4,
+        "closed": 0
+      },
+      {
+        "status": "In UAT",
+        "orderBy": 70,
+        "total": 5,
+        "open": 5,
+        "closed": 0
+      },
+      {
+        "status": "Implemented",
+        "orderBy": 80,
+        "total": 18,
+        "open": 0,
+        "closed": 18
+      }
+    ],
+    "ERNIE V4": [
+      {
+        "status": "Pending Coding Estimate",
+        "orderBy": 10,
+        "total": 2,
+        "open": 2,
+        "closed": 0
+      },
+      {
+        "status": "Pending Programming",
+        "orderBy": 20,
+        "total": 5,
+        "open": 5,
+        "closed": 0
+      },
+      {
+        "status": "Programming In Progress",
+        "orderBy": 30,
+        "total": 8,
+        "open": 8,
+        "closed": 0
+      },
+      {
+        "status": "Pending Programming Peer Review",
+        "orderBy": 40,
+        "total": 2,
+        "open": 2,
+        "closed": 0
+      },
+      {
+        "status": "Programming Complete, Ready To Deploy",
+        "orderBy": 50,
+        "total": 0,
+        "open": 0,
+        "closed": 0
+      },
+      {
+        "status": "Pending Test",
+        "orderBy": 60,
+        "total": 1,
+        "open": 1,
+        "closed": 0
+      },
+      {
+        "status": "In UAT",
+        "orderBy": 70,
+        "total": 1,
+        "open": 1,
+        "closed": 0
+      },
+      {
+        "status": "Implemented",
+        "orderBy": 80,
+        "total": 6,
+        "open": 0,
+        "closed": 6
+      }
+    ],
+    "ERNIE Proposal": [
+      {
+        "status": "Pending Coding Estimate",
+        "orderBy": 10,
+        "total": 0,
+        "open": 0,
+        "closed": 0
+      },
+      {
+        "status": "Pending Programming",
+        "orderBy": 20,
+        "total": 1,
+        "open": 1,
+        "closed": 0
+      },
+      {
+        "status": "Programming In Progress",
+        "orderBy": 30,
+        "total": 3,
+        "open": 3,
+        "closed": 0
+      },
+      {
+        "status": "Pending Programming Peer Review",
+        "orderBy": 40,
+        "total": 1,
+        "open": 1,
+        "closed": 0
+      },
+      {
+        "status": "Programming Complete, Ready To Deploy",
+        "orderBy": 50,
+        "total": 1,
+        "open": 1,
+        "closed": 0
+      },
+      {
+        "status": "Pending Test",
+        "orderBy": 60,
+        "total": 2,
+        "open": 2,
+        "closed": 0
+      },
+      {
+        "status": "In UAT",
+        "orderBy": 70,
+        "total": 0,
+        "open": 0,
+        "closed": 0
+      },
+      {
+        "status": "Implemented",
+        "orderBy": 80,
+        "total": 5,
+        "open": 0,
+        "closed": 5
+      }
+    ],
+    "Other": [
+      {
+        "status": "Pending Programming",
+        "orderBy": 1,
+        "total": 1,
+        "open": 1,
+        "closed": 0
+      },
+      {
+        "status": "Programming In Progress",
+        "orderBy": 2,
+        "total": 0,
+        "open": 0,
+        "closed": 0
+      },
+      {
+        "status": "Pending Programming Peer Review",
+        "orderBy": 3,
+        "total": 0,
+        "open": 0,
+        "closed": 0
+      },
+      {
+        "status": "Programming Complete, Ready To Deploy",
+        "orderBy": 4,
+        "total": 1,
+        "open": 1,
+        "closed": 0
+      },
+      {
+        "status": "Implemented",
+        "orderBy": 5,
+        "total": 1,
+        "open": 0,
+        "closed": 1
+      }
+    ]
+  },
+  "bySystem": {
+    "ERNIE Web": 119,
+    "ERNIE V4": 25,
+    "ERNIE Proposal": 13,
+    "Other": 3
+  },
+  "byEnvironment": {
+    "Programming": 117,
+    "Test": 7,
+    "UAT": 5,
+    "Stage": 1,
+    "Prod": 30
+  }
+}

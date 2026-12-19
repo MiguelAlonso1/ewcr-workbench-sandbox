@@ -1,0 +1,25 @@
+{
+  "name": "not-found-404",
+  "description": "Repository not visible to the token: GitHub answers 404 (treat as Unauthorized/Unknown, not as \"no pull requests\").",
+  "request": {
+    "method": "GET",
+    "path": "/repos/mock-org/mock-private-repo/pulls",
+    "query": {
+      "state": "all"
+    },
+    "headers": {
+      "Authorization": "Bearer mock-token",
+      "Accept": "application/vnd.github+json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "message": "Not Found",
+      "documentation_url": "https://docs.github.test/rest"
+    }
+  }
+}

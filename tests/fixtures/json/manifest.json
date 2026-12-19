@@ -1,0 +1,50 @@
+{
+  "description": "Mock data package for the EWCR Developer Workbench. All data is invented. Used by Ewcr.Infrastructure.Fakes (this folder as tests/fixtures/).",
+  "anchorDate": "2026-12-18",
+  "anchorLocalTime": "2026-12-18T08:00:00",
+  "anchorUtc": "2026-12-18T13:00:00Z",
+  "utcOffsetAssumed": "-05:00 (America/New_York, standard time)",
+  "currentUser": {
+    "login": "AETH\\N900001",
+    "usrName": "Test Developer"
+  },
+  "seed": 20261218,
+  "generator": "generator/New-MockData.ps1",
+  "ewcrRange": "90001-90160 (plus 90161 = tracker-only EWCR that is deliberately not in ACRS)",
+  "tables": {
+    "tblRequests": 160,
+    "tblRequestDateTime": 155,
+    "tblRequestAssignments": 417,
+    "tblUsers": 13,
+    "tblStatus": 29,
+    "tblRequestMilestones": 230,
+    "tblHistory": 194,
+    "tblObstacles": 12,
+    "tblUserMRV": 25,
+    "tblReleases": 6,
+    "tblReportFields": 53,
+    "tblReportDefs": 18,
+    "tblUserNew": 13
+  },
+  "jsonFiles": {
+    "acrs/tblRequests.json": 160,
+    "acrs/tblRequestDateTime.json": 155,
+    "acrs/tblRequestAssignments.json": 417,
+    "acrs/tblUsers.json": 13,
+    "acrs/tblStatus.json": 29,
+    "acrs/tblRequestMilestones.json": 230,
+    "acrs/tblHistory.json": 194,
+    "acrs/tblObstacles.json": 12,
+    "acrs/tblUserMRV.json": 25,
+    "acrs/tblReleases.json": 6,
+    "acrs/tblReportFields.json": 53,
+    "acrs/tblReportDefs.json": 18,
+    "ernie/tblUserNew.json": 13,
+    "status-pages/data.json": 21,
+    "status-pages/config.json": 4,
+    "github/exchanges": 17
+  },
+  "people": 14,
+  "requests": 160,
+  "gitCommits": 18
+}

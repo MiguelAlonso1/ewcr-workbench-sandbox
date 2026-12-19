@@ -1,0 +1,161 @@
+@using System.Text.Json
+@using Microsoft.AspNetCore.Components.Forms
+@using MudBlazor
+@inject IJSRuntime JS
+
+<div class="profile-page">
+    <MudText Typo="Typo.h4" HtmlTag="h1">Developer profile</MudText>
+    <MudCard Outlined="true" Elevation="0">
+        <MudCardContent>
+            <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="4">
+                <MudAvatar Color="Color.Primary" Class="profile-portrait">
+                    @if (User.Photo.Length > 0)
+                    {
+                        <MudImage Alt="@User.Name" Src="@User.Photo" />
+                    }
+                    else
+                    {
+                        @User.Initials
+                    }
+                </MudAvatar>
+                <MudStack Spacing="1">
+                    <MudText Typo="Typo.h5" HtmlTag="h2">@User.Name</MudText>
+                    <MudText Typo="Typo.body2">Windows account · @Environment.UserDomainName\@Environment.UserName</MudText>
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
+                        <div class="photo-upload">
+                            <MudFileUpload T="IBrowserFile" Accept="image/png,image/jpeg,image/webp" OnFilesChanged="Upload">
+                                <CustomContent Context="picker">
+                                    <MudButton Color="Color.Primary" Variant="Variant.Filled" StartIcon="@Icons.Material.Outlined.PhotoCamera"
+                                               OnClick="@(() => picker.OpenFilePickerAsync())">Upload picture</MudButton>
+                                </CustomContent>
+                            </MudFileUpload>
+                        </div>
+                        @if (User.Photo.Length > 0)
+                        {
+                            <MudButton Color="Color.Primary" OnClick='() => Save(User with { Photo = "" })'>Remove picture</MudButton>
+                        }
+                    </MudStack>
+                    <MudText Typo="Typo.caption">JPG, PNG or WebP · up to 5 MB · saved on this PC</MudText>
+                    @if (notice.Length > 0)
+                    {
+                        <MudText Typo="Typo.body2" role="status">@notice</MudText>
+                    }
+                </MudStack>
+            </MudStack>
+        </MudCardContent>
+    </MudCard>
+
+    <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center">
+        <MudText Typo="Typo.h5" HtmlTag="h2">Work identity</MudText>
+        <MudChip T="string" Variant="Variant.Outlined" Size="Size.Small">@Source</MudChip>
+    </MudStack>
+    <MudGrid Spacing="3">
+        <MudItem xs="12" md="6">
+            <MudCard Outlined="true" Elevation="0">
+                <MudCardContent>
+                    <MudText Typo="Typo.subtitle2" HtmlTag="h3">ACRS · tblUsers</MudText>
+                    @if (acrs.ValueKind != JsonValueKind.Object)
+                    {
+                        <MudText Typo="Typo.body2">No matching work account.</MudText>
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.h6">@Data.UserName</MudText>
+                        <dl class="profile-fields">
+                            @foreach (var field in workFields)
+                            {
+                                <dt>@field.Label</dt><dd>@Value(acrs, field.Key)</dd>
+                            }
+                            <dt>My current work</dt><dd>@CurrentWorkCount requests</dd>
+                        </dl>
+                    }
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" md="6">
+            <MudCard Outlined="true" Elevation="0">
+                <MudCardContent>
+                    <MudText Typo="Typo.subtitle2" HtmlTag="h3">ERNIE · tblUserNew</MudText>
+                    @if (Data.OwnErnie.ValueKind != JsonValueKind.Object)
+                    {
+                        <MudText Typo="Typo.body2">No matching ERNIE profile available.</MudText>
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.h6">@Data.Profile.UserType</MudText>
+                        <dl class="profile-fields">
+                            @foreach (var field in ernieFields)
+                            {
+                                <dt>@field.Label</dt><dd>@Value(Data.OwnErnie, field.Key)</dd>
+                            }
+                        </dl>
+                    }
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+    </MudGrid>
+</div>
+
+@code {
+    [Parameter,EditorRequired] public Requests Data {get;set;}=null!;
+    [Parameter,EditorRequired] public Account User {get;set;}=null!;
+    [Parameter] public string Source {get;set;}="";
+    [Parameter] public EventCallback<Account> Changed {get;set;}
+    private JsonElement acrs;
+    private string notice="";
+    private int CurrentWorkCount => Data.ActiveWork.Count;
+    private static readonly (string Label,string Key)[] workFields=[
+        ("Login","loginName"),("User ID","usrId"),("Email","usrEMail"),("Manager","mgrName"),
+        ("Default system","defaultSystem"),("Active","active"),("Administrator","admin"),
+        ("Assignment emails","eMailAssigned"),("Watch submitted items","autoWatchEntered"),
+        ("Watch as lead","autoWatchLead"),("History order","sortOrderHistory"),
+        ("Attachment order","sortOrderAttach"),("Last login (UTC)","lastLoginGMT"),("Client version","feVersion")];
+    private static readonly (string Label,string Key)[] ernieFields=[
+        ("User name","UserName"),("First name","UserFirstName"),("Last name","UserLastName"),
+        ("Office","UserLocation"),("Phone","Phone"),("Email","Email"),("Employee ID","AetnaID"),
+        ("Developer rights","DeveloperRights"),("Advanced functions","AccessAdvancedFunctions"),
+        ("Administrator","AdministratorRights"),("Medical","Medical"),("Dental","Dental"),("Vision","Vision")];
+    protected override void OnParametersSet()
+    {
+        acrs = Data.AcrsRows("tblUsers").FirstOrDefault(row =>
+            row.TryGetProperty("usrId",out var id) && id.TryGetInt32(out var number) && number==Data.Profile.UserId);
+    }
+    private static string Value(JsonElement row,string key)
+    {
+        if (!row.TryGetProperty(key,out var value)) return "—";
+        return value.ValueKind switch {
+            JsonValueKind.Null => "—", JsonValueKind.True => "Yes", JsonValueKind.False => "No",
+            _ => value.ToString()
+        };
+    }
+    private async Task Upload(InputFileChangeEventArgs args)
+    {
+        const int limit=5*1024*1024;
+        if (args.File.Size is <=0 or >limit || args.File.ContentType is not ("image/jpeg" or "image/png" or "image/webp"))
+        {
+            notice="Choose a JPG, PNG or WebP under 5 MB.";
+            return;
+        }
+        try
+        {
+            if (!await JS.InvokeAsync<bool>("workbench.validPhoto")) { notice="This image could not be decoded."; return; }
+            await using var stream=args.File.OpenReadStream(limit);
+            using var buffer=new MemoryStream();
+            await stream.CopyToAsync(buffer);
+            await Save(User with { Photo=$"data:{args.File.ContentType};base64,{Convert.ToBase64String(buffer.ToArray())}" });
+        }
+        catch(Exception ex) when(ex is IOException or JSException or InvalidOperationException)
+        { notice="Unable to read this image. Try another picture."; }
+    }
+    private async Task Save(Account next)
+    {
+        try
+        {
+            next.Save();
+            await Changed.InvokeAsync(next);
+            notice=next.Photo.Length==0?"Picture removed.":"Picture saved.";
+        }
+        catch(Exception ex) when(ex is IOException or UnauthorizedAccessException) { notice="Could not save this picture locally."; }
+    }
+}
+

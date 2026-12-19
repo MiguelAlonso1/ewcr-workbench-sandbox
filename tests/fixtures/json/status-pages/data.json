@@ -1,0 +1,678 @@
+{
+  "asOf": "2026-12-18",
+  "items": [
+    {
+      "app": "MockWeb",
+      "title": "Run Phase III review process prompt on frmMockForm001",
+      "kind": "Phase III",
+      "status": "in-progress",
+      "waitingOn": "",
+      "due": "2026-12-23",
+      "ado": [
+        71001
+      ],
+      "refs": [
+        "EWCR 90001"
+      ],
+      "links": [
+        {
+          "label": "Grid conversion",
+          "href": "file:///C:/mock/worktrees/90001/docs/review/MockForm001/grid-conversion.md"
+        },
+        {
+          "label": "Parity scan",
+          "href": "file:///C:/mock/worktrees/90001/docs/review/MockForm001/parity-scan.md"
+        },
+        {
+          "label": "P3 chain log",
+          "href": "file:///C:/mock/worktrees/90001/docs/review/MockForm001/Phase3/MockForm.P3-chain.yaml"
+        }
+      ],
+      "lastUpdate": "2026-12-17",
+      "closed": "",
+      "done": "Grid conversion and parity scan finished",
+      "next": "Hand check, then move ACRS to peer review",
+      "notes": "",
+      "acrs": {
+        "status": "Programming In Progress",
+        "environment": "Programming",
+        "role": "Programmer",
+        "current": true,
+        "assignedTo": "Test Developer",
+        "targetDate": "2026-12-23",
+        "lastUpd": "2026-12-13",
+        "syncedAt": "2026-12-18T12:32:00Z"
+      }
+    },
+    {
+      "app": "MockWeb",
+      "title": "Run review process prompt on frmMockForm002",
+      "kind": "Peer review",
+      "status": "in-progress",
+      "waitingOn": "",
+      "due": "2026-12-22",
+      "ado": [
+        71002
+      ],
+      "refs": [
+        "EWCR 90002"
+      ],
+      "links": [
+        {
+          "label": "Robot report",
+          "href": "file:///C:/mock/peer-reviews/90002/robot/report.md"
+        }
+      ],
+      "lastUpdate": "2026-12-17",
+      "closed": "",
+      "done": "Static review finished",
+      "next": "Robot run and verdict",
+      "notes": "",
+      "acrs": {
+        "status": "Pending Programming Peer Review",
+        "environment": "Programming",
+        "role": "Programmer Peer Reviewer",
+        "current": true,
+        "assignedTo": "Test Developer",
+        "targetDate": "2026-12-22",
+        "lastUpd": "2026-12-14",
+        "syncedAt": "2026-12-18T12:32:00Z"
+      }
+    },
+    {
+      "app": "MockWeb",
+      "title": "Fix returned items on frmMockForm003",
+      "kind": "Phase III",
+      "status": "done",
+      "waitingOn": "",
+      "due": "",
+      "ado": [
+        71003
+      ],
+      "refs": [
+        "EWCR 90003"
+      ],
+      "links": [
+        {
+          "label": "Ticket comment",
+          "href": "file:///C:/mock/peer-reviews/90003/ticket-comment.txt"
+        }
+      ],
+      "lastUpdate": "2026-12-09",
+      "closed": "2026-12-09",
+      "done": "Committed to master",
+      "next": "",
+      "notes": "",
+      "acrs": {
+        "status": "Implemented",
+        "environment": "Prod",
+        "role": null,
+        "current": false,
+        "assignedTo": null,
+        "targetDate": "2026-12-16",
+        "lastUpd": "2026-12-16",
+        "syncedAt": "2026-12-18T12:32:00Z"
+      }
+    },
+    {
+      "app": "MockWeb",
+      "title": "Convert grids on frmMockForm004",
+      "kind": "Phase III",
+      "status": "in-progress",
+      "waitingOn": "",
+      "due": "2026-12-21",
+      "ado": [
+        71004
+      ],
+      "refs": [
+        "EWCR 90004"
+      ],
+      "links": [
+        {
+          "label": "Hand check",
+          "href": "file:///C:/mock/peer-reviews/90004/HAND-CHECK.md"
+        },
+        {
+          "label": "V4 vs Web",
+          "href": "file:///C:/mock/peer-reviews/90004/visual-check/compare.html"
+        }
+      ],
+      "lastUpdate": "2026-12-12",
+      "closed": "",
+      "done": "Pending changes wired",
+      "next": "Fix two grid findings",
+      "notes": "",
+      "acrs": {
+        "status": "Programming In Progress",
+        "environment": "Programming",
+        "role": "Programmer",
+        "current": true,
+        "assignedTo": "Test Developer",
+        "targetDate": "2026-12-21",
+        "lastUpd": "2026-12-15",
+        "syncedAt": "2026-12-18T12:32:00Z"
+      }
+    },
+    {
+      "app": "MockWeb",
+      "title": "Update export columns on frmMockForm005",
+      "kind": "Phase III",
+      "status": "next",
+      "waitingOn": "",
+      "due": "2026-12-22",
+      "ado": [
+        71005
+      ],
+      "refs": [
+        "EWCR 90005"
+      ],
+      "links": [],
+      "lastUpdate": "2026-12-17",
+      "closed": "",
+      "done": "",
+      "next": "Merge the branch into master after the review",
+      "notes": "",
+      "acrs": {
+        "status": "Programming In Progress",
+        "environment": "Programming",
+        "role": "Programmer",
+        "current": true,
+        "assignedTo": "Test Developer",
+        "targetDate": "2026-12-22",
+        "lastUpd": "2026-12-16",
+        "syncedAt": "2026-12-18T12:32:00Z"
+      }
+    },
+    {
+      "app": "MockWeb",
+      "title": "Add pending-changes tracking to frmMockForm006",
+      "kind": "Rework",
+      "status": "done",
+      "waitingOn": "",
+      "due": "",
+      "ado": [
+        71006
+      ],
+      "refs": [
+        "EWCR 90006"
+      ],
+      "links": [
+        {
+          "label": "Ticket comment",
+          "href": "file:///C:/mock/peer-reviews/90006/ticket-comment.txt"
+        }
+      ],
+      "lastUpdate": "2026-12-17",
+      "closed": "2026-12-17",
+      "done": "Both reviewer findings fixed",
+      "next": "",
+      "notes": "",
+      "returnedBy": "José Muñoz",
+      "returnRound": 1,
+      "acrs": {
+        "status": "Implemented",
+        "environment": "Prod",
+        "role": null,
+        "current": false,
+        "assignedTo": null,
+        "targetDate": "2026-12-17",
+        "lastUpd": "2026-12-18",
+        "syncedAt": "2026-12-18T12:32:00Z"
+      }
+    },
+    {
+      "app": "MockWeb",
+      "title": "Run Phase III review process prompt on frmMockForm008",
+      "kind": "Phase III",
+      "status": "waiting",
+      "waitingOn": "UAT sign-off",
+      "due": "2026-12-24",
+      "ado": [
+        71007
+      ],
+      "refs": [
+        "EWCR 90008"
+      ],
+      "links": [],
+      "lastUpdate": "2026-12-16",
+      "closed": "",
+      "done": "",
+      "next": "Ask UAT for a date",
+      "notes": "",
+      "acrs": {
+        "status": "In UAT",
+        "environment": "UAT",
+        "role": "Tester",
+        "current": true,
+        "assignedTo": "Test Developer",
+        "targetDate": "2026-12-24",
+        "lastUpd": "2026-12-14",
+        "syncedAt": "2026-12-18T12:32:00Z"
+      }
+    },
+    {
+      "app": "MockWeb",
+      "title": "Run review process prompt on frmMockForm009",
+      "kind": "Phase III",
+      "status": "next",
+      "waitingOn": "",
+      "due": "2026-12-18",
+      "ado": [
+        71008
+      ],
+      "refs": [
+        "EWCR 90009"
+      ],
+      "links": [
+        {
+          "label": "Mock report",
+          "href": "file:///C:/mock/peer-reviews/90009/mock/report.md"
+        }
+      ],
+      "lastUpdate": "2026-12-17",
+      "closed": "",
+      "done": "",
+      "next": "Run the review chain",
+      "notes": "",
+      "acrs": {
+        "status": "Programming In Progress",
+        "environment": "Programming",
+        "role": "Programmer",
+        "current": true,
+        "assignedTo": "Test Developer",
+        "targetDate": "2026-12-23",
+        "lastUpd": "2026-12-15",
+        "syncedAt": "2026-12-18T12:32:00Z"
+      }
+    },
+    {
+      "app": "MockWeb",
+      "title": "Fix returned items on frmMockForm010",
+      "kind": "Peer review",
+      "status": "next",
+      "waitingOn": "",
+      "due": "2026-12-21",
+      "ado": [
+        71009
+      ],
+      "refs": [
+        "EWCR 90010"
+      ],
+      "links": [],
+      "lastUpdate": "2026-12-16",
+      "closed": "",
+      "done": "",
+      "next": "Read the commit and the report",
+      "notes": "",
+      "acrs": {
+        "status": "Pending Programming Peer Review",
+        "environment": "Programming",
+        "role": null,
+        "current": false,
+        "assignedTo": "Hannah Fischer",
+        "targetDate": "2026-12-21",
+        "lastUpd": "2026-12-15",
+        "syncedAt": "2026-12-18T12:32:00Z"
+      }
+    },
+    {
+      "app": "MockWeb",
+      "title": "Update export columns on frmMockForm012",
+      "kind": "Peer review",
+      "status": "in-progress",
+      "waitingOn": "",
+      "due": "2026-12-22",
+      "ado": [
+        71010
+      ],
+      "refs": [
+        "EWCR 90012"
+      ],
+      "links": [
+        {
+          "label": "Mock report",
+          "href": "file:///C:/mock/peer-reviews/90012/mock/report.md"
+        },
+        {
+          "label": "Ticket comment",
+          "href": "file:///C:/mock/peer-reviews/90012/ticket-comment.txt"
+        }
+      ],
+      "lastUpdate": "2026-12-17",
+      "closed": "",
+      "done": "Review branch pushed",
+      "next": "Answer the reviewer comments",
+      "notes": "",
+      "acrs": {
+        "status": "Pending Programming Peer Review",
+        "environment": "Programming",
+        "role": "Programmer Peer Reviewer",
+        "current": true,
+        "assignedTo": "Test Developer",
+        "targetDate": "2026-12-22",
+        "lastUpd": "2026-12-17",
+        "syncedAt": "2026-12-18T12:32:00Z"
+      }
+    },
+    {
+      "app": "MockWeb",
+      "title": "Run Phase III review process prompt on frmMockForm014",
+      "kind": "Phase III",
+      "status": "in-progress",
+      "waitingOn": "",
+      "due": "2026-12-22",
+      "ado": [
+        71011
+      ],
+      "refs": [
+        "EWCR 90014"
+      ],
+      "links": [
+        {
+          "label": "P3 chain log",
+          "href": "file:///C:/mock/worktrees/90014/docs/review/MockForm014/Phase3/MockForm.P3-chain.yaml"
+        }
+      ],
+      "lastUpdate": "2026-12-17",
+      "closed": "",
+      "done": "Chain steps 1 to 4 done",
+      "next": "Steps 5 to 7",
+      "notes": "",
+      "acrs": {
+        "status": "Programming In Progress",
+        "environment": "Programming",
+        "role": "Programmer",
+        "current": true,
+        "assignedTo": "Test Developer",
+        "targetDate": "2026-12-22",
+        "lastUpd": "2026-12-16",
+        "syncedAt": "2026-12-18T12:32:00Z"
+      }
+    },
+    {
+      "app": "MockWeb",
+      "title": "Update export columns on frmMockForm019",
+      "kind": "Phase III",
+      "status": "done",
+      "waitingOn": "",
+      "due": "",
+      "ado": [
+        71012
+      ],
+      "refs": [
+        "EWCR 90019"
+      ],
+      "links": [
+        {
+          "label": "Hand check",
+          "href": "file:///C:/mock/peer-reviews/90019/HAND-CHECK.md"
+        },
+        {
+          "label": "Ticket comment",
+          "href": "file:///C:/mock/peer-reviews/90019/ticket-comment.txt"
+        }
+      ],
+      "lastUpdate": "2026-12-18",
+      "closed": "2026-12-18",
+      "done": "Verified and committed",
+      "next": "",
+      "notes": "",
+      "acrs": {
+        "status": "Implemented",
+        "environment": "Prod",
+        "role": "Programmer",
+        "current": false,
+        "assignedTo": null,
+        "targetDate": "2026-12-17",
+        "lastUpd": "2026-12-18",
+        "syncedAt": "2026-12-18T12:32:00Z"
+      }
+    },
+    {
+      "app": "MockWeb",
+      "title": "Add pending-changes tracking to frmMockForm020",
+      "kind": "Rework",
+      "status": "planned",
+      "waitingOn": "",
+      "due": "2026-12-21",
+      "ado": [
+        71013
+      ],
+      "refs": [
+        "EWCR 90020"
+      ],
+      "links": [],
+      "lastUpdate": "2026-12-17",
+      "closed": "",
+      "done": "",
+      "next": "Fix the findings from round 2",
+      "notes": "",
+      "returnedBy": "Priya Raman",
+      "returnRound": 2,
+      "acrs": {
+        "status": "Programming Complete, Ready To Deploy",
+        "environment": "Programming",
+        "role": "Lead",
+        "current": true,
+        "assignedTo": "Test Developer",
+        "targetDate": "2026-12-21",
+        "lastUpd": "2026-12-16",
+        "syncedAt": "2026-12-18T12:32:00Z"
+      }
+    },
+    {
+      "app": "MockWeb",
+      "title": "Run Phase III review process prompt on frmMockForm021",
+      "kind": "Phase III",
+      "status": "planned",
+      "waitingOn": "",
+      "due": "2026-12-11",
+      "ado": [
+        71014
+      ],
+      "refs": [
+        "EWCR 90021"
+      ],
+      "links": [
+        {
+          "label": "Parity scan",
+          "href": "file:///C:/mock/worktrees/90021/docs/review/MockForm021/parity-scan.md"
+        }
+      ],
+      "lastUpdate": "2026-11-20",
+      "closed": "",
+      "done": "",
+      "next": "Start the chain",
+      "notes": "Stale on purpose: last update and ACRS sync are more than 14 days old.",
+      "acrs": {
+        "status": "Pending Programming",
+        "environment": "Programming",
+        "role": "Programmer",
+        "current": true,
+        "assignedTo": "Test Developer",
+        "targetDate": "2026-12-11",
+        "lastUpd": "2026-12-07",
+        "syncedAt": "2026-11-20T12:32:00Z"
+      }
+    },
+    {
+      "app": "MockV4",
+      "title": "Run Phase III review process prompt on frmMockForm022",
+      "kind": "Follow-up",
+      "status": "planned",
+      "waitingOn": "",
+      "due": "2026-12-24",
+      "ado": [
+        71015
+      ],
+      "refs": [
+        "EWCR 90022"
+      ],
+      "links": [],
+      "lastUpdate": "2026-12-15",
+      "closed": "",
+      "done": "",
+      "next": "Answer the contributor question",
+      "notes": "",
+      "acrs": {
+        "status": "Programming In Progress",
+        "environment": "Programming",
+        "role": "Contributor - Programming Contributor",
+        "current": false,
+        "assignedTo": "Tomasz Kowalski",
+        "targetDate": "2026-12-24",
+        "lastUpd": "2026-12-13",
+        "syncedAt": "2026-12-18T12:32:00Z"
+      }
+    },
+    {
+      "app": "MockWeb",
+      "title": "Run review process prompt on frmMockForm023",
+      "kind": "Follow-up",
+      "status": "blocked",
+      "waitingOn": "Test data from QA",
+      "due": "2026-12-30",
+      "ado": [
+        71016
+      ],
+      "refs": [
+        "EWCR 90023"
+      ],
+      "links": [],
+      "lastUpdate": "2026-12-16",
+      "closed": "",
+      "done": "",
+      "next": "Continue once test data arrives",
+      "notes": "",
+      "acrs": {
+        "status": "Programming In Progress",
+        "environment": "Programming",
+        "role": "Lead",
+        "current": false,
+        "assignedTo": "Priya Raman",
+        "targetDate": "2026-12-30",
+        "lastUpd": "2026-12-09",
+        "syncedAt": "2026-12-18T12:32:00Z"
+      }
+    },
+    {
+      "app": "MockWeb",
+      "title": "Fix returned items on frmMockForm024",
+      "kind": "Peer review",
+      "status": "waiting",
+      "waitingOn": "Programmer to answer the findings",
+      "due": "2027-01-08",
+      "ado": [
+        71017
+      ],
+      "refs": [
+        "EWCR 90024"
+      ],
+      "links": [],
+      "lastUpdate": "2026-12-16",
+      "closed": "",
+      "done": "",
+      "next": "Re-check after the programmer answers",
+      "notes": "",
+      "acrs": {
+        "status": "Programming In Progress",
+        "environment": "Programming",
+        "role": "Programmer Peer Reviewer",
+        "current": false,
+        "assignedTo": "Fatima Al-Sayed",
+        "targetDate": "2027-01-08",
+        "lastUpd": "2026-12-14",
+        "syncedAt": "2026-12-18T12:32:00Z"
+      }
+    },
+    {
+      "app": "MockWeb",
+      "title": "Convert grids on frmMockForm025",
+      "kind": "Phase III",
+      "status": "done",
+      "waitingOn": "",
+      "due": "",
+      "ado": [
+        71018
+      ],
+      "refs": [
+        "EWCR 90025"
+      ],
+      "links": [
+        {
+          "label": "Ticket comment",
+          "href": "file:///C:/mock/peer-reviews/90025/ticket-comment.txt"
+        }
+      ],
+      "lastUpdate": "2026-12-02",
+      "closed": "2026-12-02",
+      "done": "Committed to master",
+      "next": "",
+      "notes": "",
+      "acrs": {
+        "status": "Implemented",
+        "environment": "Prod",
+        "role": "Programmer",
+        "current": false,
+        "assignedTo": null,
+        "targetDate": "2026-12-02",
+        "lastUpd": "2026-12-03",
+        "syncedAt": "2026-12-18T12:32:00Z"
+      }
+    },
+    {
+      "app": "MockWeb",
+      "title": "Run Phase III review process prompt on frmMockForm161",
+      "kind": "Phase III",
+      "status": "planned",
+      "waitingOn": "",
+      "due": "",
+      "ado": [
+        71019
+      ],
+      "refs": [
+        "EWCR 90161"
+      ],
+      "links": [],
+      "lastUpdate": "2026-12-17",
+      "closed": "",
+      "done": "",
+      "next": "Request is not in ACRS yet",
+      "notes": "Not in ACRS on purpose (tracker-only item)."
+    },
+    {
+      "app": "All",
+      "title": "Weekly notes for the team meeting",
+      "kind": "Follow-up",
+      "status": "next",
+      "waitingOn": "",
+      "due": "2026-12-21",
+      "ado": [],
+      "refs": [],
+      "links": [],
+      "lastUpdate": "2026-12-17",
+      "closed": "",
+      "done": "",
+      "next": "Collect the items",
+      "notes": ""
+    },
+    {
+      "app": "All",
+      "title": "Upgrade the UI library in the mock apps",
+      "kind": "Upgrade",
+      "status": "in-progress",
+      "waitingOn": "",
+      "due": "",
+      "ado": [
+        71900
+      ],
+      "refs": [],
+      "links": [],
+      "lastUpdate": "2026-12-16",
+      "closed": "",
+      "done": "Web app upgraded on a branch",
+      "next": "V4 and Proposal",
+      "notes": ""
+    }
+  ]
+}

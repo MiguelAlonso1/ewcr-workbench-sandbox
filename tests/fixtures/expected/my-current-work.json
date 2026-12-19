@@ -1,0 +1,114 @@
+{
+  "description": "Port of acrs\\my-current-work.sql for AETH\\N900001 (Test Developer): assignments of the user whose request has dateImplemented IS NULL, ordered by currentRole DESC, targetDate ASC (NULL first), reqId. One row PER ASSIGNMENT (a request with two roles appears twice); the app shows distinct requests.",
+  "user": "Test Developer",
+  "rowCount": 13,
+  "rows": [
+    {
+      "reqId": 90021,
+      "role": "Programmer",
+      "currentRole": true,
+      "targetDate": "2026-12-11",
+      "status": "Pending Programming"
+    },
+    {
+      "reqId": 90004,
+      "role": "Programmer",
+      "currentRole": true,
+      "targetDate": "2026-12-21",
+      "status": "Programming In Progress"
+    },
+    {
+      "reqId": 90020,
+      "role": "Lead",
+      "currentRole": true,
+      "targetDate": "2026-12-21",
+      "status": "Programming Complete, Ready To Deploy"
+    },
+    {
+      "reqId": 90002,
+      "role": "Programmer Peer Reviewer",
+      "currentRole": true,
+      "targetDate": "2026-12-22",
+      "status": "Pending Programming Peer Review"
+    },
+    {
+      "reqId": 90005,
+      "role": "Programmer",
+      "currentRole": true,
+      "targetDate": "2026-12-22",
+      "status": "Programming In Progress"
+    },
+    {
+      "reqId": 90012,
+      "role": "Programmer Peer Reviewer",
+      "currentRole": true,
+      "targetDate": "2026-12-22",
+      "status": "Pending Programming Peer Review"
+    },
+    {
+      "reqId": 90014,
+      "role": "Programmer",
+      "currentRole": true,
+      "targetDate": "2026-12-22",
+      "status": "Programming In Progress"
+    },
+    {
+      "reqId": 90001,
+      "role": "Programmer",
+      "currentRole": true,
+      "targetDate": "2026-12-23",
+      "status": "Programming In Progress"
+    },
+    {
+      "reqId": 90009,
+      "role": "Programmer",
+      "currentRole": true,
+      "targetDate": "2026-12-23",
+      "status": "Programming In Progress"
+    },
+    {
+      "reqId": 90008,
+      "role": "Tester",
+      "currentRole": true,
+      "targetDate": "2026-12-24",
+      "status": "In UAT"
+    },
+    {
+      "reqId": 90022,
+      "role": "Contributor - Programming Contributor",
+      "currentRole": false,
+      "targetDate": "2026-12-24",
+      "status": "Programming In Progress"
+    },
+    {
+      "reqId": 90023,
+      "role": "Lead",
+      "currentRole": false,
+      "targetDate": "2026-12-30",
+      "status": "Programming In Progress"
+    },
+    {
+      "reqId": 90024,
+      "role": "Programmer Peer Reviewer",
+      "currentRole": false,
+      "targetDate": "2027-01-08",
+      "status": "Programming In Progress"
+    }
+  ],
+  "distinctReqIds": [
+    90021,
+    90004,
+    90020,
+    90002,
+    90005,
+    90012,
+    90014,
+    90001,
+    90009,
+    90008,
+    90022,
+    90023,
+    90024
+  ],
+  "quirk": "A request that is reqState = Closed but has no dateImplemented (cancelled, EWCR 90047 assigned to José Muñoz) still appears in My Current Work of its assignee because the real query filters only on dateImplemented. Kept on purpose."
+}

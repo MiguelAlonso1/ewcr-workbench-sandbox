@@ -1,0 +1,160 @@
+{
+  "description": "Requests in status Pending Programming Peer Review (reqState Open). waitingDays = whole days between the latest milestone that entered this status (tblRequestMilestones.enteredDateGMT, UTC) and the anchor instant 2026-12-18T13:00:00Z (08:00 local). Sorted by waitingDays descending, then reqId.",
+  "anchorUtc": "2026-12-18T13:00:00Z",
+  "rowCount": 17,
+  "rows": [
+    {
+      "reqId": 90145,
+      "system": "ERNIE Web",
+      "programmer": "Sean O'Brien",
+      "reviewer": "Hannah Fischer",
+      "waitingSinceGMT": "2026-12-03T12:00:00Z",
+      "waitingDays": 15,
+      "targetDate": "2026-11-19"
+    },
+    {
+      "reqId": 90134,
+      "system": "ERNIE Web",
+      "programmer": "Tomasz Kowalski",
+      "reviewer": "Diego Alvarez",
+      "waitingSinceGMT": "2026-12-06T11:00:00Z",
+      "waitingDays": 12,
+      "targetDate": "2027-01-15"
+    },
+    {
+      "reqId": 90050,
+      "system": "ERNIE Web",
+      "programmer": "Chris Lee",
+      "reviewer": "Chris Lee",
+      "waitingSinceGMT": "2026-12-09T07:00:00Z",
+      "waitingDays": 9,
+      "targetDate": "2026-12-23"
+    },
+    {
+      "reqId": 90121,
+      "system": "ERNIE Web",
+      "programmer": "Priya Raman",
+      "reviewer": "Hannah Fischer",
+      "waitingSinceGMT": "2026-12-09T12:00:00Z",
+      "waitingDays": 9,
+      "targetDate": "2026-11-09"
+    },
+    {
+      "reqId": 90119,
+      "system": "ERNIE Proposal",
+      "programmer": "Diego Alvarez",
+      "reviewer": "Tomasz Kowalski",
+      "waitingSinceGMT": "2026-12-10T06:00:00Z",
+      "waitingDays": 8,
+      "targetDate": "2026-10-30"
+    },
+    {
+      "reqId": 90054,
+      "system": "ERNIE Web",
+      "programmer": "Hannah Fischer",
+      "reviewer": "José Muñoz",
+      "waitingSinceGMT": "2026-12-11T10:00:00Z",
+      "waitingDays": 7,
+      "targetDate": "2026-12-18"
+    },
+    {
+      "reqId": 90116,
+      "system": "ERNIE V4",
+      "programmer": "Tomasz Kowalski",
+      "reviewer": "Fatima Al-Sayed",
+      "waitingSinceGMT": "2026-12-12T10:00:00Z",
+      "waitingDays": 6,
+      "targetDate": "2026-12-21"
+    },
+    {
+      "reqId": 90114,
+      "system": "ERNIE Web",
+      "programmer": "José Muñoz",
+      "reviewer": "Priya Raman",
+      "waitingSinceGMT": "2026-12-13T13:00:00Z",
+      "waitingDays": 5,
+      "targetDate": "2026-12-30"
+    },
+    {
+      "reqId": 90002,
+      "system": "ERNIE Web",
+      "programmer": "José Muñoz",
+      "reviewer": "Test Developer",
+      "waitingSinceGMT": "2026-12-14T12:00:00Z",
+      "waitingDays": 4,
+      "targetDate": "2026-12-22"
+    },
+    {
+      "reqId": 90110,
+      "system": "ERNIE Web",
+      "programmer": "Diego Alvarez",
+      "reviewer": "José Muñoz",
+      "waitingSinceGMT": "2026-12-14T09:00:00Z",
+      "waitingDays": 4,
+      "targetDate": null
+    },
+    {
+      "reqId": 90010,
+      "system": "ERNIE Web",
+      "programmer": "Fatima Al-Sayed",
+      "reviewer": "Hannah Fischer",
+      "waitingSinceGMT": "2026-12-15T09:00:00Z",
+      "waitingDays": 3,
+      "targetDate": "2026-12-21"
+    },
+    {
+      "reqId": 90104,
+      "system": "ERNIE Web",
+      "programmer": "Anne-Marie Dupont",
+      "reviewer": "Sean O'Brien",
+      "waitingSinceGMT": "2026-12-15T10:00:00Z",
+      "waitingDays": 3,
+      "targetDate": "2026-12-31"
+    },
+    {
+      "reqId": 90098,
+      "system": "ERNIE Web",
+      "programmer": "Tomasz Kowalski",
+      "reviewer": "Priya Raman",
+      "waitingSinceGMT": "2026-12-16T13:00:00Z",
+      "waitingDays": 2,
+      "targetDate": "2027-02-15"
+    },
+    {
+      "reqId": 90012,
+      "system": "ERNIE Web",
+      "programmer": "José Muñoz",
+      "reviewer": "Test Developer",
+      "waitingSinceGMT": "2026-12-17T06:00:00Z",
+      "waitingDays": 1,
+      "targetDate": "2026-12-22"
+    },
+    {
+      "reqId": 90085,
+      "system": "ERNIE Web",
+      "programmer": "Priya Raman",
+      "reviewer": "Anne-Marie Dupont",
+      "waitingSinceGMT": "2026-12-17T09:00:00Z",
+      "waitingDays": 1,
+      "targetDate": "2026-10-28"
+    },
+    {
+      "reqId": 90088,
+      "system": "ERNIE V4",
+      "programmer": "Hannah Fischer",
+      "reviewer": "Sean O'Brien",
+      "waitingSinceGMT": "2026-12-17T11:00:00Z",
+      "waitingDays": 1,
+      "targetDate": "2026-12-22"
+    },
+    {
+      "reqId": 90077,
+      "system": "ERNIE Web",
+      "programmer": "Anne-Marie Dupont",
+      "reviewer": "Priya Raman",
+      "waitingSinceGMT": "2026-12-18T11:00:00Z",
+      "waitingDays": 0,
+      "targetDate": "2026-12-25"
+    }
+  ]
+}

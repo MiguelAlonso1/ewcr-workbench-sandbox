@@ -1,0 +1,89 @@
+{
+  "description": "Status and role mapping used by the unit tests. orderBy comes from tblStatus (ERNIE Web order). currentRole = the role whose assignment has currentRole = 1 while the request is in that status (a fallback to Programmer applies when the role is not assigned). displayGroup and the short role names are MOCK conventions to be confirmed (assumptions.md).",
+  "statuses": [
+    {
+      "status": "Pending Coding Estimate",
+      "orderBy": 10,
+      "environment": "Programming",
+      "currentRole": "Lead",
+      "displayGroup": "planning"
+    },
+    {
+      "status": "Pending Programming",
+      "orderBy": 20,
+      "environment": "Programming",
+      "currentRole": "Programmer",
+      "displayGroup": "queued"
+    },
+    {
+      "status": "Programming In Progress",
+      "orderBy": 30,
+      "environment": "Programming",
+      "currentRole": "Programmer",
+      "displayGroup": "active"
+    },
+    {
+      "status": "Pending Programming Peer Review",
+      "orderBy": 40,
+      "environment": "Programming",
+      "currentRole": "Programmer Peer Reviewer",
+      "displayGroup": "review"
+    },
+    {
+      "status": "Programming Complete, Ready To Deploy",
+      "orderBy": 50,
+      "environment": "Programming",
+      "currentRole": "Lead",
+      "displayGroup": "ready"
+    },
+    {
+      "status": "Pending Test",
+      "orderBy": 60,
+      "environment": "Test",
+      "currentRole": "Tester",
+      "displayGroup": "testing"
+    },
+    {
+      "status": "In UAT",
+      "orderBy": 70,
+      "environment": "UAT",
+      "currentRole": "Tester",
+      "displayGroup": "testing"
+    },
+    {
+      "status": "Implemented",
+      "orderBy": 80,
+      "environment": "Prod",
+      "currentRole": null,
+      "displayGroup": "done"
+    }
+  ],
+  "roles": [
+    {
+      "acrsRole": "Programmer",
+      "shortName": "Programmer",
+      "sortOrder": 1
+    },
+    {
+      "acrsRole": "Programmer Peer Reviewer",
+      "shortName": "Peer reviewer",
+      "sortOrder": 2
+    },
+    {
+      "acrsRole": "Lead",
+      "shortName": "Lead",
+      "sortOrder": 3
+    },
+    {
+      "acrsRole": "Tester",
+      "shortName": "Tester",
+      "sortOrder": 4
+    },
+    {
+      "acrsRole": "Contributor - Programming Contributor",
+      "shortName": "Contributor",
+      "sortOrder": 5
+    }
+  ],
+  "unknownStatusBehaviour": "A status that is not in tblStatus maps to displayGroup \"unknown\", sorts last and is shown with its source text unchanged."
+}

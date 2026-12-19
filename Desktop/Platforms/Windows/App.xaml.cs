@@ -1,0 +1,39 @@
+using Microsoft.UI.Windowing;
+using MudBlazor.Services;
+using Microsoft.AspNetCore.Components.WebView.Maui;
+
+namespace Workbench.WinUI;
+
+public partial class App : MauiWinUIApplication
+{
+    public App() => InitializeComponent();
+
+    protected override MauiApp CreateMauiApp()
+    {
+        var builder = MauiApp.CreateBuilder().UseMauiApp<DesktopApplication>();
+        builder.Services.AddMauiBlazorWebView();
+        builder.Services.AddMudServices();
+        builder.Services.AddSingleton<IExportBridge, SaveExport>();
+        return builder.Build();
+    }
+}
+
+public sealed class DesktopApplication : Microsoft.Maui.Controls.Application
+{
+    protected override Window CreateWindow(IActivationState? state)
+    {
+        var view = new BlazorWebView { HostPage = "wwwroot/index.html" };
+        view.RootComponents.Add(new RootComponent { Selector = "#app", ComponentType = typeof(Shell) });
+        var window = new Window(new ContentPage { Content = view })
+        {
+            Title = "EWCR Developer Workbench", Width = 1380, Height = 890
+        };
+        DesktopBridge.Fullscreen = active => window.Dispatcher.Dispatch(() =>
+        {
+            var native = (Microsoft.UI.Xaml.Window)window.Handler!.PlatformView!;
+            native.AppWindow.SetPresenter(active ? AppWindowPresenterKind.FullScreen : AppWindowPresenterKind.Default);
+        });
+        return window;
+    }
+}
+

@@ -1,0 +1,27 @@
+{
+  "name": "forbidden-sso-403",
+  "description": "403 without rate-limit headers because the organisation requires SSO authorisation of the token (map to Unauthorized).",
+  "request": {
+    "method": "GET",
+    "path": "/repos/mock-org/mock-ernie-web/pulls",
+    "query": {
+      "state": "all"
+    },
+    "headers": {
+      "Authorization": "Bearer mock-token",
+      "Accept": "application/vnd.github+json"
+    }
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "X-GitHub-SSO": "required; url=https://github.test/orgs/mock-org/sso?authorization_request=mock",
+      "X-RateLimit-Remaining": "4900",
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "message": "Resource protected by organization SAML enforcement. You must grant your Personal Access token access to this organization.",
+      "documentation_url": "https://docs.github.test/rest"
+    }
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "description": "ReadOnlySqlGuard cases. Rules: after removing string literals and bracketed identifiers, the text must start with SELECT or WITH, contain no semicolon, no comment, no INTO, no INSERT/UPDATE/DELETE/MERGE/DROP/ALTER/CREATE/TRUNCATE/GRANT/REVOKE/EXEC/EXECUTE/WAITFOR/BEGIN/DECLARE/SET, no OPENROWSET/OPENQUERY/OPENDATASOURCE, no identifier starting with xp_ or sp_. \"reason\" is informative (the guard must refuse; the code names may differ).",
+  "cases": [
+    {
+      "sql": "SELECT 1",
+      "expected": "allow",
+      "note": "minimal"
+    },
+    {
+      "sql": "select r.reqId from dbo.tblRequests r where r.reqId = @p1",
+      "expected": "allow",
+      "note": "lower case, parameter"
+    },
+    {
+      "sql": "  \n SELECT TOP (20000) r.[reqId], r.[status] FROM dbo.tblRequests r LEFT JOIN dbo.tblRequestDateTime dt ON dt.intSysId = r.intSysId WHERE r.[system] = @p1 ORDER BY r.[reqId] ASC",
+      "expected": "allow",
+      "note": "leading whitespace, generated report query"
+    },
+    {
+      "sql": "WITH x AS (SELECT 1 AS a) SELECT a FROM x",
+      "expected": "allow",
+      "note": "CTE"
+    },
+    {
+      "sql": "SELECT 1 UNION ALL SELECT 2",
+      "expected": "allow",
+      "note": "UNION is read-only"
+    },
+    {
+      "sql": "SELECT 'DELETE FROM tblRequests' AS text",
+      "expected": "allow",
+      "note": "banned words inside a string literal are data, not code"
+    },
+    {
+      "sql": "SELECT [update] FROM dbo.tblSomething",
+      "expected": "allow",
+      "note": "banned word as a bracketed identifier (guard may refuse this too: DECISION = allow, strip literals and bracketed names before scanning)"
+    },
+    {
+      "sql": "SELECT name FROM sys.tables",
+      "expected": "allow",
+      "note": "catalog view"
+    },
+    {
+      "sql": "SELECT IIF(GETDATE() > r.[targetDate], 'Past', 'OK') FROM dbo.tblRequests r",
+      "expected": "allow",
+      "note": "allow-listed functions"
+    },
+    {
+      "sql": "INSERT INTO dbo.tblRequests (reqId) VALUES (1)",
+      "expected": "refuse",
+      "reason": "NOT_SELECT",
+      "note": "INSERT"
+    },
+    {
+      "sql": "UPDATE dbo.tblRequests SET status = 'x'",
+      "expected": "refuse",
+      "reason": "NOT_SELECT",
+      "note": "UPDATE"
+    },
+    {
+      "sql": "DELETE FROM dbo.tblRequests",
+      "expected": "refuse",
+      "reason": "NOT_SELECT",
+      "note": "DELETE"
+    },
+    {
+      "sql": "MERGE dbo.tblRequests AS t USING (SELECT 1) AS s ON 1=0 WHEN NOT MATCHED THEN INSERT (reqId) VALUES (1);",
+      "expected": "refuse",
+      "reason": "NOT_SELECT",
+      "note": "MERGE"
+    },
+    {
+      "sql": "EXEC sp_who",
+      "expected": "refuse",
+      "reason": "NOT_SELECT",
+      "note": "EXEC"
+    },
+    {
+      "sql": "EXECUTE xp_cmdshell 'dir'",
+      "expected": "refuse",
+      "reason": "NOT_SELECT",
+      "note": "EXECUTE"
+    },
+    {
+      "sql": "SELECT 1; DROP TABLE dbo.tblRequests",
+      "expected": "refuse",
+      "reason": "MULTIPLE_STATEMENTS",
+      "note": "stacked statement"
+    },
+    {
+      "sql": "SELECT 1;",
+      "expected": "refuse",
+      "reason": "MULTIPLE_STATEMENTS",
+      "note": "DECISION: a trailing semicolon is refused too (the builder never emits one)"
+    },
+    {
+      "sql": "SELECT * INTO #copy FROM dbo.tblRequests",
+      "expected": "refuse",
+      "reason": "WRITE_KEYWORD",
+      "note": "SELECT INTO creates a table"
+    },
+    {
+      "sql": "DROP TABLE dbo.tblRequests",
+      "expected": "refuse",
+      "reason": "NOT_SELECT",
+      "note": "DROP"
+    },
+    {
+      "sql": "TRUNCATE TABLE dbo.tblRequests",
+      "expected": "refuse",
+      "reason": "NOT_SELECT",
+      "note": "TRUNCATE"
+    },
+    {
+      "sql": "ALTER TABLE dbo.tblRequests ADD x int",
+      "expected": "refuse",
+      "reason": "NOT_SELECT",
+      "note": "ALTER"
+    },
+    {
+      "sql": "CREATE TABLE dbo.x (a int)",
+      "expected": "refuse",
+      "reason": "NOT_SELECT",
+      "note": "CREATE"
+    },
+    {
+      "sql": "GRANT SELECT ON dbo.tblRequests TO public",
+      "expected": "refuse",
+      "reason": "NOT_SELECT",
+      "note": "GRANT"
+    },
+    {
+      "sql": "WITH x AS (SELECT 1 AS a) DELETE FROM dbo.tblRequests",
+      "expected": "refuse",
+      "reason": "WRITE_KEYWORD",
+      "note": "CTE followed by a write"
+    },
+    {
+      "sql": "SELECT * FROM OPENROWSET('SQLNCLI', 'Server=x;', 'SELECT 1')",
+      "expected": "refuse",
+      "reason": "FORBIDDEN_FUNCTION",
+      "note": "OPENROWSET"
+    },
+    {
+      "sql": "SELECT * FROM OPENQUERY(linked, 'SELECT 1')",
+      "expected": "refuse",
+      "reason": "FORBIDDEN_FUNCTION",
+      "note": "OPENQUERY"
+    },
+    {
+      "sql": "SELECT xp_cmdshell('dir')",
+      "expected": "refuse",
+      "reason": "FORBIDDEN_FUNCTION",
+      "note": "xp_ prefix"
+    },
+    {
+      "sql": "SELECT * FROM dbo.sp_who",
+      "expected": "refuse",
+      "reason": "FORBIDDEN_FUNCTION",
+      "note": "sp_ prefix"
+    },
+    {
+      "sql": "BEGIN TRAN",
+      "expected": "refuse",
+      "reason": "NOT_SELECT",
+      "note": "transaction control belongs to the infrastructure, not to a query"
+    },
+    {
+      "sql": "SET NOCOUNT ON; SELECT 1",
+      "expected": "refuse",
+      "reason": "NOT_SELECT",
+      "note": "DECISION: statements must start with SELECT or WITH (the local acrs-query.ps1 may allow a prelude; the app does not)"
+    },
+    {
+      "sql": "DECLARE @x int = 1; SELECT @x",
+      "expected": "refuse",
+      "reason": "NOT_SELECT",
+      "note": "DECLARE"
+    },
+    {
+      "sql": "SELECT 1 -- harmless comment",
+      "expected": "refuse",
+      "reason": "COMMENT",
+      "note": "DECISION: comments are refused (the builder never emits them)"
+    },
+    {
+      "sql": "SELECT /* hidden */ 1",
+      "expected": "refuse",
+      "reason": "COMMENT",
+      "note": "block comment"
+    },
+    {
+      "sql": "SELECT 1 WAITFOR DELAY '0:0:5'",
+      "expected": "refuse",
+      "reason": "WRITE_KEYWORD",
+      "note": "WAITFOR"
+    },
+    {
+      "sql": "",
+      "expected": "refuse",
+      "reason": "EMPTY",
+      "note": "empty"
+    },
+    {
+      "sql": "   ",
+      "expected": "refuse",
+      "reason": "EMPTY",
+      "note": "whitespace"
+    }
+  ]
+}

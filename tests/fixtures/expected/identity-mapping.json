@@ -1,0 +1,240 @@
+{
+  "description": "Identity mapping. Windows login -> tblUsers.loginName (case-insensitive) -> usrName -> assignments. ERNIE profile: tblUserNew.UserName = login without domain (case-insensitive). Two people share the display name \"Chris Lee\": a lookup by usrName cannot tell them apart.",
+  "people": [
+    {
+      "windowsLogin": "AETH\\N900001",
+      "usrName": "Test Developer",
+      "acrs": "Found",
+      "acrsUsrId": 1,
+      "acrsActive": true,
+      "usrNameAmbiguous": true,
+      "ernie": "Found",
+      "ernieUserName": "N900001",
+      "ernieDisabled": false,
+      "note": "Current user for all tests."
+    },
+    {
+      "windowsLogin": "AETH\\N900002",
+      "usrName": "José Muñoz",
+      "acrs": "Found",
+      "acrsUsrId": 2,
+      "acrsActive": true,
+      "usrNameAmbiguous": true,
+      "ernie": "Found",
+      "ernieUserName": "N900002",
+      "ernieDisabled": false,
+      "note": "Accented name."
+    },
+    {
+      "windowsLogin": "AETH\\N900003",
+      "usrName": "Sean O'Brien",
+      "acrs": "Found",
+      "acrsUsrId": 3,
+      "acrsActive": true,
+      "usrNameAmbiguous": true,
+      "ernie": "Found",
+      "ernieUserName": "N900003",
+      "ernieDisabled": false,
+      "note": "Apostrophe in the name; text with 'quotes'."
+    },
+    {
+      "windowsLogin": "AETH\\N900004",
+      "usrName": "Anne-Marie Dupont",
+      "acrs": "Found",
+      "acrsUsrId": 4,
+      "acrsActive": true,
+      "usrNameAmbiguous": true,
+      "ernie": "Found",
+      "ernieUserName": "N900004",
+      "ernieDisabled": false,
+      "note": "Hyphen in the first name."
+    },
+    {
+      "windowsLogin": "AETH\\N900005",
+      "usrName": "Chris Lee",
+      "acrs": "Found",
+      "acrsUsrId": 5,
+      "acrsActive": true,
+      "usrNameAmbiguous": true,
+      "ernie": "Found",
+      "ernieUserName": "N900005",
+      "ernieDisabled": false,
+      "note": "First of two people named Chris Lee."
+    },
+    {
+      "windowsLogin": "AETH\\N900006",
+      "usrName": "Chris Lee",
+      "acrs": "Found",
+      "acrsUsrId": 6,
+      "acrsActive": true,
+      "usrNameAmbiguous": true,
+      "ernie": "Found",
+      "ernieUserName": "N900006",
+      "ernieDisabled": false,
+      "note": "Second person named Chris Lee (different login)."
+    },
+    {
+      "windowsLogin": "AETH\\N900007",
+      "usrName": "Priya Raman",
+      "acrs": "Found",
+      "acrsUsrId": 7,
+      "acrsActive": true,
+      "usrNameAmbiguous": true,
+      "ernie": "Found",
+      "ernieUserName": "N900007",
+      "ernieDisabled": false,
+      "note": ""
+    },
+    {
+      "windowsLogin": "AETH\\N900008",
+      "usrName": "Tomasz Kowalski",
+      "acrs": "Found",
+      "acrsUsrId": 8,
+      "acrsActive": true,
+      "usrNameAmbiguous": true,
+      "ernie": "Found",
+      "ernieUserName": "N900008",
+      "ernieDisabled": false,
+      "note": ""
+    },
+    {
+      "windowsLogin": "AETH\\N900009",
+      "usrName": "Fatima Al-Sayed",
+      "acrs": "Found",
+      "acrsUsrId": 9,
+      "acrsActive": true,
+      "usrNameAmbiguous": true,
+      "ernie": "Found",
+      "ernieUserName": "N900009",
+      "ernieDisabled": false,
+      "note": ""
+    },
+    {
+      "windowsLogin": "AETH\\N900010",
+      "usrName": "Wei Zhang",
+      "acrs": "Found",
+      "acrsUsrId": 10,
+      "acrsActive": false,
+      "usrNameAmbiguous": true,
+      "ernie": "Found",
+      "ernieUserName": "N900010",
+      "ernieDisabled": true,
+      "note": "Disabled user (left the team)."
+    },
+    {
+      "windowsLogin": "AETH\\N900011",
+      "usrName": "Olivia Brandt",
+      "acrs": "Found",
+      "acrsUsrId": 11,
+      "acrsActive": true,
+      "usrNameAmbiguous": true,
+      "ernie": "NotFound",
+      "ernieUserName": null,
+      "ernieDisabled": null,
+      "note": "In ACRS only (no ERNIE profile row)."
+    },
+    {
+      "windowsLogin": "AETH\\N900012",
+      "usrName": null,
+      "acrs": "NotFound",
+      "acrsUsrId": null,
+      "acrsActive": null,
+      "usrNameAmbiguous": false,
+      "ernie": "Found",
+      "ernieUserName": "N900012",
+      "ernieDisabled": false,
+      "note": "In ERNIE only (no ACRS user row)."
+    },
+    {
+      "windowsLogin": "aeth\\n900013",
+      "usrName": "Hannah Fischer",
+      "acrs": "Found",
+      "acrsUsrId": 12,
+      "acrsActive": true,
+      "usrNameAmbiguous": true,
+      "ernie": "Found",
+      "ernieUserName": "N900013",
+      "ernieDisabled": false,
+      "note": "ACRS login stored in lower case (case-insensitive match test)."
+    },
+    {
+      "windowsLogin": "AETH\\N900014",
+      "usrName": "Diego Alvarez",
+      "acrs": "Found",
+      "acrsUsrId": 13,
+      "acrsActive": true,
+      "usrNameAmbiguous": true,
+      "ernie": "Found",
+      "ernieUserName": "N900014",
+      "ernieDisabled": false,
+      "note": ""
+    }
+  ],
+  "loginLookups": [
+    {
+      "input": "AETH\\N900001",
+      "expectedUsrId": 1,
+      "expectedUsrName": "Test Developer",
+      "note": "exact"
+    },
+    {
+      "input": "aeth\\n900001",
+      "expectedUsrId": 1,
+      "expectedUsrName": "Test Developer",
+      "note": "case-insensitive"
+    },
+    {
+      "input": "N900001",
+      "expectedUsrId": 1,
+      "expectedUsrName": "Test Developer",
+      "note": "login without the domain (the real query uses LIKE '%' + login)"
+    },
+    {
+      "input": "AETH\\N900013",
+      "expectedUsrId": 12,
+      "expectedUsrName": "Hannah Fischer",
+      "note": "stored in lower case in tblUsers"
+    },
+    {
+      "input": "AETH\\N900012",
+      "expectedUsrId": null,
+      "expectedUsrName": null,
+      "note": "in ERNIE only: ACRS NotFound"
+    },
+    {
+      "input": "AETH\\N900099",
+      "expectedUsrId": null,
+      "expectedUsrName": null,
+      "note": "unknown"
+    }
+  ],
+  "ambiguousName": {
+    "usrName": "Chris Lee",
+    "logins": [
+      "AETH\\N900005",
+      "AETH\\N900006"
+    ],
+    "assignmentReqIds": [
+      90015,
+      90031,
+      90034,
+      90036,
+      90044,
+      90050,
+      90063,
+      90072,
+      90081,
+      90099,
+      90105,
+      90108,
+      90117,
+      90124,
+      90126,
+      90135,
+      90144,
+      90146,
+      90154
+    ],
+    "expected": "The identity resolver must report the name as ambiguous (usrNameAmbiguous = true) and the app must show a warning or let the user pick; it must never silently merge or silently choose one."
+  }
+}

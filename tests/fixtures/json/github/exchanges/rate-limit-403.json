@@ -1,0 +1,28 @@
+{
+  "name": "rate-limit-403",
+  "description": "Unauthenticated call from the shared egress IP: 403 with X-RateLimit-Remaining 0 (map to Unavailable/rate-limited, retry after Reset).",
+  "request": {
+    "method": "GET",
+    "path": "/repos/mock-org/mock-ernie-web/pulls",
+    "query": {
+      "state": "all"
+    },
+    "headers": {
+      "Accept": "application/vnd.github+json"
+    }
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "X-RateLimit-Limit": "60",
+      "X-RateLimit-Remaining": "0",
+      "X-RateLimit-Reset": "1797601200",
+      "X-RateLimit-Resource": "core",
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "message": "API rate limit exceeded for 203.0.113.9. (But here's the good news: Authenticated requests get a higher rate limit.)",
+      "documentation_url": "https://docs.github.test/rest/overview/resources-in-the-rest-api#rate-limiting"
+    }
+  }
+}

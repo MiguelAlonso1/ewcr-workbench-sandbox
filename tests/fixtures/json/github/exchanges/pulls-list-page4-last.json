@@ -1,0 +1,98 @@
+{
+  "name": "pulls-list-page4-last",
+  "description": "Last page: no next link.",
+  "request": {
+    "method": "GET",
+    "path": "/repos/mock-org/mock-ernie-web/pulls",
+    "query": {
+      "state": "all",
+      "per_page": "3",
+      "page": "4"
+    },
+    "headers": {
+      "Authorization": "Bearer mock-token",
+      "Accept": "application/vnd.github+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "X-RateLimit-Limit": "5000",
+      "X-RateLimit-Remaining": "4987",
+      "X-RateLimit-Reset": "1797601200",
+      "Content-Type": "application/json; charset=utf-8",
+      "Link": "<https://api.github.test/repos/mock-org/mock-ernie-web/pulls?state=all&per_page=3&page=3>; rel=\"prev\", <https://api.github.test/repos/mock-org/mock-ernie-web/pulls?state=all&per_page=3&page=1>; rel=\"first\""
+    },
+    "body": [
+      {
+        "number": 24,
+        "state": "closed",
+        "title": "EWCR 90124 - Peer review notes",
+        "draft": false,
+        "user": {
+          "login": "mock-dev-c",
+          "id": 1003,
+          "type": "User"
+        },
+        "head": {
+          "ref": "EWCR/90124-MockForm-review",
+          "sha": "dddddddddddddddddddddddddddddddddddddddd"
+        },
+        "base": {
+          "ref": "master"
+        },
+        "created_at": "2026-11-20T10:00:00Z",
+        "updated_at": "2026-11-22T10:00:00Z",
+        "merged_at": "2026-11-22T10:00:00Z",
+        "html_url": "https://github.test/mock-org/mock-ernie-web/pull/24",
+        "url": "https://api.github.test/repos/mock-org/mock-ernie-web/pulls/24"
+      },
+      {
+        "number": 23,
+        "state": "closed",
+        "title": "EWCR 90123 - Peer review notes",
+        "draft": false,
+        "user": {
+          "login": "mock-dev-c",
+          "id": 1003,
+          "type": "User"
+        },
+        "head": {
+          "ref": "EWCR/90123-MockForm-review",
+          "sha": "dddddddddddddddddddddddddddddddddddddddd"
+        },
+        "base": {
+          "ref": "master"
+        },
+        "created_at": "2026-11-20T10:00:00Z",
+        "updated_at": "2026-11-22T10:00:00Z",
+        "merged_at": "2026-11-22T10:00:00Z",
+        "html_url": "https://github.test/mock-org/mock-ernie-web/pull/23",
+        "url": "https://api.github.test/repos/mock-org/mock-ernie-web/pulls/23"
+      },
+      {
+        "number": 22,
+        "state": "closed",
+        "title": "EWCR 90122 - Peer review notes",
+        "draft": false,
+        "user": {
+          "login": "mock-dev-c",
+          "id": 1003,
+          "type": "User"
+        },
+        "head": {
+          "ref": "EWCR/90122-MockForm-review",
+          "sha": "dddddddddddddddddddddddddddddddddddddddd"
+        },
+        "base": {
+          "ref": "master"
+        },
+        "created_at": "2026-11-20T10:00:00Z",
+        "updated_at": "2026-11-22T10:00:00Z",
+        "merged_at": "2026-11-22T10:00:00Z",
+        "html_url": "https://github.test/mock-org/mock-ernie-web/pull/22",
+        "url": "https://api.github.test/repos/mock-org/mock-ernie-web/pulls/22"
+      }
+    ]
+  }
+}

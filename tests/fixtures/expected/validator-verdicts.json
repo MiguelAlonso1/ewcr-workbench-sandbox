@@ -1,0 +1,664 @@
+{
+  "description": "Verdicts of the expression allow-list validator. catalogFields: one verdict per tblReportFields row (3 are deliberately invalid). cases: extra stand-alone expressions. primaryReason = the first violation found scanning left to right; the app may report more reasons but must reject exactly these.",
+  "reasonCodes": [
+    "EMPTY_EXPRESSION",
+    "MULTIPLE_STATEMENTS",
+    "COMMENT_NOT_ALLOWED",
+    "SUBQUERY",
+    "FUNCTION_NOT_ALLOWED",
+    "KEYWORD_NOT_ALLOWED",
+    "IDENTIFIER_NOT_ALLOWED",
+    "BARE_IDENTIFIER_NOT_ALLOWED",
+    "QUALIFIED_NAME_NOT_ALLOWED",
+    "INVALID_REFERENCE",
+    "UNKNOWN_COLUMN",
+    "VARIABLE_NOT_ALLOWED",
+    "UNBALANCED_PARENTHESES",
+    "UNKNOWN_CHARACTER"
+  ],
+  "allowList": {
+    "aliases": [
+      "r",
+      "dt",
+      "rl",
+      "lkTd"
+    ],
+    "functions": [
+      "ISNULL",
+      "IIF",
+      "DATEDIFF",
+      "GETDATE",
+      "CONVERT"
+    ],
+    "keywords": [
+      "CASE",
+      "WHEN",
+      "THEN",
+      "ELSE",
+      "END",
+      "AND",
+      "OR",
+      "NOT",
+      "IS",
+      "NULL"
+    ],
+    "dateParts": [
+      "DAY",
+      "WEEK",
+      "MONTH",
+      "YEAR",
+      "HOUR",
+      "MINUTE"
+    ],
+    "types": [
+      "VARCHAR",
+      "NVARCHAR",
+      "INT",
+      "DATE",
+      "DATETIME",
+      "DECIMAL",
+      "REAL",
+      "BIT"
+    ]
+  },
+  "catalogFields": [
+    {
+      "fldName": "REQID",
+      "sqlFldName": "r.[reqId]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "SYSTEM",
+      "sqlFldName": "r.[system]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "REQSTATE",
+      "sqlFldName": "r.[reqState]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "STATUS",
+      "sqlFldName": "r.[status]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "ENVIRONMENT",
+      "sqlFldName": "r.[environment]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "PRIORITY",
+      "sqlFldName": "r.[priority]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "TYPEOFCHANGE",
+      "sqlFldName": "r.[typeOfChange]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "REASON",
+      "sqlFldName": "r.[reason]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "SIMPLEDESC",
+      "sqlFldName": "r.[simpleDesc]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "DETAILDESC",
+      "sqlFldName": "r.[detailDesc]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "REQUESTEDBY",
+      "sqlFldName": "r.[requestedBy]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "ASSIGNEDTO",
+      "sqlFldName": "r.[assignedTo]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "ENTEREDDATE",
+      "sqlFldName": "r.[enteredDateGMT]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "LASTUPD",
+      "sqlFldName": "r.[lastUpdGMT]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "PROGRAMMER",
+      "sqlFldName": "r.[programmer]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "PGMRPEER",
+      "sqlFldName": "r.[pgmrPeerReviewer]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "LEAD",
+      "sqlFldName": "r.[lead]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "ESTPGMRHRS",
+      "sqlFldName": "dt.[estPgmrTime]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "ACTPGMRHRS",
+      "sqlFldName": "dt.[actPgmrTime]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "PGMRDUE",
+      "sqlFldName": "dt.[pgmrDueDate]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "PGMRCOMP",
+      "sqlFldName": "dt.[pgmrCompleteDate]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "PEERDUE",
+      "sqlFldName": "dt.[pgmrPeerReviewerDueDate]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "PEERCOMP",
+      "sqlFldName": "dt.[pgmrPeerReviewerCompleteDate]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "PGMRNOTES",
+      "sqlFldName": "r.[pgmrNotes]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "CONTRIB1",
+      "sqlFldName": "r.[contributor1]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "IMPDIRRATE",
+      "sqlFldName": "r.[impactDirectRateCalc]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "AFFMED",
+      "sqlFldName": "r.[affectsMedical]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "AFFVIS",
+      "sqlFldName": "r.[affectsVision]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "HOTFIX",
+      "sqlFldName": "r.[hotfixRequested]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "TGTDATE",
+      "sqlFldName": "r.[targetDate]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "DATEIMPL",
+      "sqlFldName": "r.[dateImplemented]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "RELEASEDESC",
+      "sqlFldName": "r.[releaseDesc]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "RELDATE",
+      "sqlFldName": "rl.[releaseDate]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "DATEINSTAGE",
+      "sqlFldName": "r.[dateInStage]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "TESTSCEN",
+      "sqlFldName": "r.[testingScenarios]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "HASTESTPLAN",
+      "sqlFldName": "r.[hasTestPlan]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "TESTOBSOPEN",
+      "sqlFldName": "r.[testingObstaclesOpen]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "REQUIRESUAT",
+      "sqlFldName": "r.[requiresUAT]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "DATEINUAT",
+      "sqlFldName": "r.[dateInUAT]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "DEPLOYNOTES",
+      "sqlFldName": "r.[deployNotes]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "WORKAROUND",
+      "sqlFldName": "r.[workaround]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "AFFACCTS",
+      "sqlFldName": "r.[affectedAccts]",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "PASTDUE",
+      "sqlFldName": "IIF(GetDate() > r.[targetDate], 'Past', 'OK')",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "ACTHRS0",
+      "sqlFldName": "ISNULL(dt.[actPgmrTime],0)",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "DAYSTOTGT",
+      "sqlFldName": "DATEDIFF(day, GETDATE(), r.[targetDate])",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "HRSVAR",
+      "sqlFldName": "ISNULL(dt.[actPgmrTime],0) - ISNULL(dt.[estPgmrTime],0)",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "AGEDAYS",
+      "sqlFldName": "DATEDIFF(day, r.[enteredDateGMT], GETDATE())",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "STATEGRP",
+      "sqlFldName": "CASE WHEN r.[reqState] = 'Closed' THEN 'Done' WHEN r.[priority] = 'Critical' THEN 'Hot' ELSE 'Active' END",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "TGTMONTH",
+      "sqlFldName": "CONVERT(varchar(7), r.[targetDate], 120)",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "IMPACTCNT",
+      "sqlFldName": "CONVERT(int, r.[impactDirectRateCalc]) + CONVERT(int, r.[impactDirectForms]) + CONVERT(int, r.[impactDirectReporting])",
+      "valid": true,
+      "primaryReason": null,
+      "reasons": []
+    },
+    {
+      "fldName": "BADCHAIN",
+      "sqlFldName": "r.[status]; DELETE FROM tblRequests",
+      "valid": false,
+      "primaryReason": "MULTIPLE_STATEMENTS",
+      "reasons": [
+        "MULTIPLE_STATEMENTS",
+        "KEYWORD_NOT_ALLOWED",
+        "IDENTIFIER_NOT_ALLOWED"
+      ]
+    },
+    {
+      "fldName": "BADSUBQ",
+      "sqlFldName": "(SELECT TOP 1 loginName FROM tblUsers)",
+      "valid": false,
+      "primaryReason": "SUBQUERY",
+      "reasons": [
+        "SUBQUERY",
+        "KEYWORD_NOT_ALLOWED",
+        "IDENTIFIER_NOT_ALLOWED"
+      ]
+    },
+    {
+      "fldName": "BADXP",
+      "sqlFldName": "xp_cmdshell('dir')",
+      "valid": false,
+      "primaryReason": "FUNCTION_NOT_ALLOWED",
+      "reasons": [
+        "FUNCTION_NOT_ALLOWED"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "expression": "r.[status]",
+      "expectedValid": true,
+      "primaryReason": null
+    },
+    {
+      "expression": "r.[targetDate]",
+      "expectedValid": true,
+      "primaryReason": null
+    },
+    {
+      "expression": "dt.[actPgmrTime]",
+      "expectedValid": true,
+      "primaryReason": null
+    },
+    {
+      "expression": "rl.[releaseDate]",
+      "expectedValid": true,
+      "primaryReason": null
+    },
+    {
+      "expression": "lkTd.[anyColumn]",
+      "expectedValid": true,
+      "primaryReason": null
+    },
+    {
+      "expression": "IIF(GetDate() > r.[targetDate], 'Past', 'OK')",
+      "expectedValid": true,
+      "primaryReason": null
+    },
+    {
+      "expression": "ISNULL(dt.[actPgmrTime],0)",
+      "expectedValid": true,
+      "primaryReason": null
+    },
+    {
+      "expression": "DATEDIFF(day, GETDATE(), r.[targetDate])",
+      "expectedValid": true,
+      "primaryReason": null
+    },
+    {
+      "expression": "DATEDIFF(day, r.[enteredDateGMT], GETDATE()) / 7",
+      "expectedValid": true,
+      "primaryReason": null
+    },
+    {
+      "expression": "CONVERT(varchar(10), r.[targetDate], 101)",
+      "expectedValid": true,
+      "primaryReason": null
+    },
+    {
+      "expression": "CONVERT(int, r.[hotfixRequested]) * 2 + 1",
+      "expectedValid": true,
+      "primaryReason": null
+    },
+    {
+      "expression": "CASE WHEN r.[priority] = 'High' THEN 1 WHEN r.[priority] = 'Critical' THEN 2 ELSE 0 END",
+      "expectedValid": true,
+      "primaryReason": null
+    },
+    {
+      "expression": "'literal with ''quote'' inside'",
+      "expectedValid": true,
+      "primaryReason": null
+    },
+    {
+      "expression": "ISNULL(dt.[estPgmrTime],0) - ISNULL(dt.[actPgmrTime],0)",
+      "expectedValid": true,
+      "primaryReason": null
+    },
+    {
+      "expression": "(r.[reqId] + 1) * 2",
+      "expectedValid": true,
+      "primaryReason": null
+    },
+    {
+      "expression": "r.[targetDate] IS NULL",
+      "expectedValid": true,
+      "primaryReason": null
+    },
+    {
+      "expression": "r.[status]; DELETE FROM tblRequests",
+      "expectedValid": false,
+      "primaryReason": "MULTIPLE_STATEMENTS"
+    },
+    {
+      "expression": "r.[status]; --",
+      "expectedValid": false,
+      "primaryReason": "MULTIPLE_STATEMENTS"
+    },
+    {
+      "expression": "(SELECT TOP 1 loginName FROM tblUsers)",
+      "expectedValid": false,
+      "primaryReason": "SUBQUERY"
+    },
+    {
+      "expression": "xp_cmdshell('dir')",
+      "expectedValid": false,
+      "primaryReason": "FUNCTION_NOT_ALLOWED"
+    },
+    {
+      "expression": "r.[status] -- comment",
+      "expectedValid": false,
+      "primaryReason": "COMMENT_NOT_ALLOWED"
+    },
+    {
+      "expression": "r.[status] /* comment */",
+      "expectedValid": false,
+      "primaryReason": "COMMENT_NOT_ALLOWED"
+    },
+    {
+      "expression": "status",
+      "expectedValid": false,
+      "primaryReason": "IDENTIFIER_NOT_ALLOWED"
+    },
+    {
+      "expression": "[status]",
+      "expectedValid": false,
+      "primaryReason": "BARE_IDENTIFIER_NOT_ALLOWED"
+    },
+    {
+      "expression": "tblRequests.[status]",
+      "expectedValid": false,
+      "primaryReason": "IDENTIFIER_NOT_ALLOWED"
+    },
+    {
+      "expression": "master..sysobjects",
+      "expectedValid": false,
+      "primaryReason": "IDENTIFIER_NOT_ALLOWED"
+    },
+    {
+      "expression": "dbo.fn_secret(r.[reqId])",
+      "expectedValid": false,
+      "primaryReason": "IDENTIFIER_NOT_ALLOWED"
+    },
+    {
+      "expression": "OPENROWSET('SQLNCLI', 'x', 'y')",
+      "expectedValid": false,
+      "primaryReason": "FUNCTION_NOT_ALLOWED"
+    },
+    {
+      "expression": "@@version",
+      "expectedValid": false,
+      "primaryReason": "VARIABLE_NOT_ALLOWED"
+    },
+    {
+      "expression": "@x",
+      "expectedValid": false,
+      "primaryReason": "VARIABLE_NOT_ALLOWED"
+    },
+    {
+      "expression": "r.[doesNotExist]",
+      "expectedValid": false,
+      "primaryReason": "UNKNOWN_COLUMN"
+    },
+    {
+      "expression": "dt.[nope]",
+      "expectedValid": false,
+      "primaryReason": "UNKNOWN_COLUMN"
+    },
+    {
+      "expression": "x.[status]",
+      "expectedValid": false,
+      "primaryReason": "IDENTIFIER_NOT_ALLOWED"
+    },
+    {
+      "expression": "r.status",
+      "expectedValid": false,
+      "primaryReason": "INVALID_REFERENCE"
+    },
+    {
+      "expression": "r.[status] UNION SELECT 1",
+      "expectedValid": false,
+      "primaryReason": "KEYWORD_NOT_ALLOWED"
+    },
+    {
+      "expression": "(r.[reqId]",
+      "expectedValid": false,
+      "primaryReason": "UNBALANCED_PARENTHESES"
+    },
+    {
+      "expression": "r.[reqId])",
+      "expectedValid": false,
+      "primaryReason": "UNBALANCED_PARENTHESES"
+    },
+    {
+      "expression": "EXEC sp_who",
+      "expectedValid": false,
+      "primaryReason": "KEYWORD_NOT_ALLOWED"
+    },
+    {
+      "expression": "",
+      "expectedValid": false,
+      "primaryReason": "EMPTY_EXPRESSION"
+    },
+    {
+      "expression": "   ",
+      "expectedValid": false,
+      "primaryReason": "EMPTY_EXPRESSION"
+    },
+    {
+      "expression": "r.[status] + `\"x`\"",
+      "expectedValid": false,
+      "primaryReason": "UNKNOWN_CHARACTER"
+    },
+    {
+      "expression": "SUSER_SNAME()",
+      "expectedValid": false,
+      "primaryReason": "FUNCTION_NOT_ALLOWED"
+    },
+    {
+      "expression": "GETDATE(); WAITFOR DELAY '0:0:5'",
+      "expectedValid": false,
+      "primaryReason": "MULTIPLE_STATEMENTS"
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+@using MudBlazor
+@using System.Text.RegularExpressions
+@implements IDisposable
+
+<MudStack Spacing="4">
+    <MudStack Spacing="1">
+        @if (Item.IsSpecDemo)
+        {
+            <MudAlert Severity="Severity.Info" Dense="true">Specification example · December 18, 2026</MudAlert>
+        }
+        <MudText Typo="Typo.h4" HtmlTag="h1">EWCR @Item.Id</MudText>
+        <MudText Typo="Typo.h6" HtmlTag="p">@Item.Title</MudText>
+    </MudStack>
+    <MudGrid Spacing="3">
+        <MudItem xs="12" lg="6">
+            <DetailCard Title="ACRS" Icon="@Icons.Material.Outlined.Assignment">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="1">
+                    <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Small">@Item.Status</MudChip>
+                    @if (Offline)
+                    {
+                        <MudChip T="string" Color="Color.Warning" Variant="Variant.Outlined" Size="Size.Small">Cached</MudChip>
+                    }
+                </MudStack>
+                <MudText Typo="Typo.body2">@Item.SystemName · @Item.Environment</MudText>
+                <MudText Typo="Typo.body2">@Item.Description</MudText>
+                <MudText Typo="Typo.body2">Target · @(Item.Target?.ToString("MMM d, yyyy") ?? "Unscheduled")</MudText>
+                <MudText Typo="Typo.body2">Developer · @Item.Developer</MudText>
+                @foreach (var assignment in Item.Assignments)
+                {
+                    <MudText Typo="Typo.body2">@assignment.Role · @assignment.UserName @(assignment.Current ? "(current)" : "")</MudText>
+                }
+                @foreach (var obstacle in Item.Obstacles)
+                {
+                    <MudAlert Severity="Severity.Warning" Dense="true">@obstacle</MudAlert>
+                }
+            </DetailCard>
+        </MudItem>
+        <MudItem xs="12" lg="6">
+            <DetailCard Title="Reconciliation" Icon="@Icons.Material.Outlined.FactCheck">
+                @if (loading)
+                {
+                    <MudText Typo="Typo.body2" role="status">Checking Git and GitHub…</MudText>
+                    <MudProgressLinear Indeterminate="true" Color="Color.Primary" aria-label="Checking evidence" />
+                    <MudSkeleton SkeletonType="SkeletonType.Text" Width="80%" />
+                    <MudSkeleton SkeletonType="SkeletonType.Text" Width="60%" />
+                }
+                @if (Result is { } evidence)
+                {
+                    <MudText Typo="Typo.subtitle2">@evidence.Finding</MudText>
+                    <MudText Typo="Typo.body2">@evidence.Explanation</MudText>
+                    <MudDivider />
+                    <MudText Typo="Typo.subtitle2" HtmlTag="h3">Tracker @(Options.Mode == "Sandbox" ? "· sample" : "")</MudText>
+                    @foreach (var entry in evidence.Tracker.Split("\n\n", StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        <MudText Typo="Typo.body2">@entry</MudText>
+                    }
+                    @foreach (var link in evidence.Links)
+                    {
+                        <DetailLink Text="@link" />
+                    }
+                }
+                else if (!loading)
+                {
+                    <MudText Typo="Typo.body2">No evidence available</MudText>
+                }
+            </DetailCard>
+        </MudItem>
+        @if (Result is { } sources)
+        {
+            <MudItem xs="12" md="6">
+                <DetailCard Title="@GitTitle" Icon="@Icons.Material.Outlined.Commit">
+                    @if (sources.Commits.Count == 0)
+                    {
+                        <MudText Typo="Typo.body2">No matching commits available</MudText>
+                    }
+                    @foreach (var commit in sources.Commits)
+                    {
+                        <DetailLink Text="@commit" Href="@commitLinks.GetValueOrDefault(commit)" />
+                        @if (!commitLinks.ContainsKey(commit) && SearchCommit(commit) is { } search)
+                        {
+                            <DetailLink Text="Search GitHub for this commit" Href="@search" />
+                        }
+                    }
+                </DetailCard>
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <DetailCard Title="GitHub reviews" Icon="@Icons.Custom.Brands.GitHub">
+                    @if (!string.IsNullOrWhiteSpace(Options.Repository))
+                    {
+                        <DetailLink Text="@Options.Repository" Href="@($"https://github.com/{Options.Repository}")" />
+                    }
+                    @if (sources.Reviews.Count == 0)
+                    {
+                        <MudText Typo="Typo.body2">No recorded reviews</MudText>
+                    }
+                    @foreach (var review in sources.Reviews)
+                    {
+                        <DetailLink Text="@review" />
+                    }
+                </DetailCard>
+            </MudItem>
+        }
+        <MudItem xs="12" md="6">
+            <DetailCard Title="Timeline" Icon="@Icons.Material.Outlined.Timeline">
+                @if (Item.Timeline.Count == 0)
+                {
+                    <MudText Typo="Typo.body2">No recorded milestones</MudText>
+                }
+                @foreach (var milestone in Item.Timeline)
+                {
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                        <MudIcon Icon="@Icons.Material.Outlined.Schedule" Size="Size.Small" Color="Color.Secondary" />
+                        <MudText Typo="Typo.body2">@milestone</MudText>
+                    </MudStack>
+                }
+            </DetailCard>
+        </MudItem>
+        <MudItem xs="12" md="6">
+            <AttachmentPanel Item="Item" Options="Options" />
+        </MudItem>
+    </MudGrid>
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired] public Request Item { get; set; } = null!;
+    [Parameter] public Evidence? Evidence { get; set; }
+    [Parameter] public bool Offline { get; set; }
+    [Parameter, EditorRequired] public Connections Options { get; set; } = null!;
+    [Parameter] public EventCallback<(int Id, bool Flag)> Checked { get; set; }
+
+    private readonly CancellationTokenSource cancel = new();
+    private Dictionary<string, string> commitLinks = [];
+    private EvidenceResult? Result;
+    private bool loading;
+    private string GitTitle => Options.Recorded ? "Git · recorded" :
+        Options.GitFolder.Length == 0 ? "Git · disconnected" : "Git · local checkout";
+
+    private string? SearchCommit(string commit)
+    {
+        if (Item.IsSpecDemo || !Regex.IsMatch(Options.Repository, @"\A[A-Za-z0-9-]+/(?!\.{1,2}\z)[A-Za-z0-9_.-]+\z"))
+            return null;
+        var match = Regex.Match(commit, @"^(?:(?:On origin/master|Branch only|Ancestry unknown) · )?([a-f0-9]{8,40}) · ");
+        if (!match.Success) return null;
+        var query = Uri.EscapeDataString($"repo:{Options.Repository} {match.Groups[1].Value}");
+        return $"https://github.com/search?q={query}&type=commits";
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var token = cancel.Token;
+        var recorded = Evidence?.Get(Item.Id, Item.Closed);
+        if (Options.Recorded || Item.IsSpecDemo)
+        {
+            Result = recorded;
+            if (!Item.IsSpecDemo && recorded!=null)
+                commitLinks = CommitLinks.Recorded(recorded.Commits);
+            return;
+        }
+
+        loading = true;
+        try
+        {
+            var result = await LiveEvidence.Read(Options, Item, recorded, token);
+            try
+            {
+                commitLinks = await CommitLinks.ResolveAsync(Options, Item.Id, result.Commits, token);
+            }
+            catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException)
+            {
+                commitLinks = [];
+            }
+            if (token.IsCancellationRequested) return;
+            Result = result;
+            await Checked.InvokeAsync((Item.Id, Result.Finding.Contains('_')));
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        finally { loading = false; }
+    }
+
+    public void Dispose()
+    {
+        cancel.Cancel();
+        cancel.Dispose();
+    }
+}
+

@@ -1,0 +1,532 @@
+[
+  {
+    "fldName": "REQID",
+    "fldType": "I",
+    "displayFldName": "Req #",
+    "sqlFldName": "r.[reqId]",
+    "default": true,
+    "memoFld": false,
+    "rptGrp": "H",
+    "fldChk": null
+  },
+  {
+    "fldName": "SYSTEM",
+    "fldType": "S",
+    "displayFldName": "System",
+    "sqlFldName": "r.[system]",
+    "default": true,
+    "memoFld": false,
+    "rptGrp": "H",
+    "fldChk": null
+  },
+  {
+    "fldName": "REQSTATE",
+    "fldType": "S",
+    "displayFldName": "State",
+    "sqlFldName": "r.[reqState]",
+    "default": true,
+    "memoFld": false,
+    "rptGrp": "H",
+    "fldChk": null
+  },
+  {
+    "fldName": "STATUS",
+    "fldType": "S",
+    "displayFldName": "Status",
+    "sqlFldName": "r.[status]",
+    "default": true,
+    "memoFld": false,
+    "rptGrp": "H",
+    "fldChk": null
+  },
+  {
+    "fldName": "ENVIRONMENT",
+    "fldType": "S",
+    "displayFldName": "Environment",
+    "sqlFldName": "r.[environment]",
+    "default": true,
+    "memoFld": false,
+    "rptGrp": "H",
+    "fldChk": null
+  },
+  {
+    "fldName": "PRIORITY",
+    "fldType": "S",
+    "displayFldName": "Priority",
+    "sqlFldName": "r.[priority]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "H",
+    "fldChk": null
+  },
+  {
+    "fldName": "TYPEOFCHANGE",
+    "fldType": "S",
+    "displayFldName": "Type Of Change",
+    "sqlFldName": "r.[typeOfChange]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "H",
+    "fldChk": null
+  },
+  {
+    "fldName": "REASON",
+    "fldType": "S",
+    "displayFldName": "Reason",
+    "sqlFldName": "r.[reason]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "H",
+    "fldChk": null
+  },
+  {
+    "fldName": "SIMPLEDESC",
+    "fldType": "S",
+    "displayFldName": "Description",
+    "sqlFldName": "r.[simpleDesc]",
+    "default": true,
+    "memoFld": false,
+    "rptGrp": "H",
+    "fldChk": null
+  },
+  {
+    "fldName": "DETAILDESC",
+    "fldType": "T",
+    "displayFldName": "Detail Description",
+    "sqlFldName": "r.[detailDesc]",
+    "default": false,
+    "memoFld": true,
+    "rptGrp": "H",
+    "fldChk": null
+  },
+  {
+    "fldName": "REQUESTEDBY",
+    "fldType": "S",
+    "displayFldName": "Requested By",
+    "sqlFldName": "r.[requestedBy]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "H",
+    "fldChk": null
+  },
+  {
+    "fldName": "ASSIGNEDTO",
+    "fldType": "S",
+    "displayFldName": "Assigned To",
+    "sqlFldName": "r.[assignedTo]",
+    "default": true,
+    "memoFld": false,
+    "rptGrp": "H",
+    "fldChk": null
+  },
+  {
+    "fldName": "ENTEREDDATE",
+    "fldType": "D",
+    "displayFldName": "Entered (UTC)",
+    "sqlFldName": "r.[enteredDateGMT]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "H",
+    "fldChk": null
+  },
+  {
+    "fldName": "LASTUPD",
+    "fldType": "D",
+    "displayFldName": "Last Updated (UTC)",
+    "sqlFldName": "r.[lastUpdGMT]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "H",
+    "fldChk": null
+  },
+  {
+    "fldName": "PROGRAMMER",
+    "fldType": "S",
+    "displayFldName": "Programmer",
+    "sqlFldName": "r.[programmer]",
+    "default": true,
+    "memoFld": false,
+    "rptGrp": "D",
+    "fldChk": null
+  },
+  {
+    "fldName": "PGMRPEER",
+    "fldType": "S",
+    "displayFldName": "Peer Reviewer",
+    "sqlFldName": "r.[pgmrPeerReviewer]",
+    "default": true,
+    "memoFld": false,
+    "rptGrp": "D",
+    "fldChk": null
+  },
+  {
+    "fldName": "LEAD",
+    "fldType": "S",
+    "displayFldName": "Lead",
+    "sqlFldName": "r.[lead]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "D",
+    "fldChk": null
+  },
+  {
+    "fldName": "ESTPGMRHRS",
+    "fldType": "R",
+    "displayFldName": "Est Pgmr Hrs",
+    "sqlFldName": "dt.[estPgmrTime]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "D",
+    "fldChk": null
+  },
+  {
+    "fldName": "ACTPGMRHRS",
+    "fldType": "R",
+    "displayFldName": "Act Pgmr Hrs",
+    "sqlFldName": "dt.[actPgmrTime]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "D",
+    "fldChk": null
+  },
+  {
+    "fldName": "PGMRDUE",
+    "fldType": "D",
+    "displayFldName": "Pgmr Due",
+    "sqlFldName": "dt.[pgmrDueDate]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "D",
+    "fldChk": null
+  },
+  {
+    "fldName": "PGMRCOMP",
+    "fldType": "D",
+    "displayFldName": "Pgmr Complete",
+    "sqlFldName": "dt.[pgmrCompleteDate]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "D",
+    "fldChk": null
+  },
+  {
+    "fldName": "PEERDUE",
+    "fldType": "D",
+    "displayFldName": "Peer Due",
+    "sqlFldName": "dt.[pgmrPeerReviewerDueDate]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "D",
+    "fldChk": null
+  },
+  {
+    "fldName": "PEERCOMP",
+    "fldType": "D",
+    "displayFldName": "Peer Complete",
+    "sqlFldName": "dt.[pgmrPeerReviewerCompleteDate]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "D",
+    "fldChk": null
+  },
+  {
+    "fldName": "PGMRNOTES",
+    "fldType": "T",
+    "displayFldName": "Programmer Notes",
+    "sqlFldName": "r.[pgmrNotes]",
+    "default": false,
+    "memoFld": true,
+    "rptGrp": "D",
+    "fldChk": null
+  },
+  {
+    "fldName": "CONTRIB1",
+    "fldType": "S",
+    "displayFldName": "Contributor 1",
+    "sqlFldName": "r.[contributor1]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "B",
+    "fldChk": null
+  },
+  {
+    "fldName": "IMPDIRRATE",
+    "fldType": "B",
+    "displayFldName": "Direct Impact: Rate Calc",
+    "sqlFldName": "r.[impactDirectRateCalc]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "I",
+    "fldChk": null
+  },
+  {
+    "fldName": "AFFMED",
+    "fldType": "B",
+    "displayFldName": "Affects Medical",
+    "sqlFldName": "r.[affectsMedical]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "I",
+    "fldChk": null
+  },
+  {
+    "fldName": "AFFVIS",
+    "fldType": "B",
+    "displayFldName": "Affects Vision",
+    "sqlFldName": "r.[affectsVision]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "I",
+    "fldChk": null
+  },
+  {
+    "fldName": "HOTFIX",
+    "fldType": "B",
+    "displayFldName": "Hotfix Requested",
+    "sqlFldName": "r.[hotfixRequested]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "I",
+    "fldChk": null
+  },
+  {
+    "fldName": "TGTDATE",
+    "fldType": "D",
+    "displayFldName": "Target Date",
+    "sqlFldName": "r.[targetDate]",
+    "default": true,
+    "memoFld": false,
+    "rptGrp": "R",
+    "fldChk": null
+  },
+  {
+    "fldName": "DATEIMPL",
+    "fldType": "D",
+    "displayFldName": "Date Implemented",
+    "sqlFldName": "r.[dateImplemented]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "R",
+    "fldChk": null
+  },
+  {
+    "fldName": "RELEASEDESC",
+    "fldType": "S",
+    "displayFldName": "Release",
+    "sqlFldName": "r.[releaseDesc]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "R",
+    "fldChk": null
+  },
+  {
+    "fldName": "RELDATE",
+    "fldType": "D",
+    "displayFldName": "Release Date",
+    "sqlFldName": "rl.[releaseDate]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "R",
+    "fldChk": null
+  },
+  {
+    "fldName": "DATEINSTAGE",
+    "fldType": "D",
+    "displayFldName": "Date In Stage",
+    "sqlFldName": "r.[dateInStage]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "S",
+    "fldChk": null
+  },
+  {
+    "fldName": "TESTSCEN",
+    "fldType": "I",
+    "displayFldName": "Test Scenarios",
+    "sqlFldName": "r.[testingScenarios]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "T",
+    "fldChk": null
+  },
+  {
+    "fldName": "HASTESTPLAN",
+    "fldType": "B",
+    "displayFldName": "Has Test Plan",
+    "sqlFldName": "r.[hasTestPlan]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "T",
+    "fldChk": null
+  },
+  {
+    "fldName": "TESTOBSOPEN",
+    "fldType": "I",
+    "displayFldName": "Open Test Obstacles",
+    "sqlFldName": "r.[testingObstaclesOpen]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "T",
+    "fldChk": null
+  },
+  {
+    "fldName": "REQUIRESUAT",
+    "fldType": "B",
+    "displayFldName": "Requires UAT",
+    "sqlFldName": "r.[requiresUAT]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "U",
+    "fldChk": null
+  },
+  {
+    "fldName": "DATEINUAT",
+    "fldType": "D",
+    "displayFldName": "Date In UAT",
+    "sqlFldName": "r.[dateInUAT]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "U",
+    "fldChk": null
+  },
+  {
+    "fldName": "DEPLOYNOTES",
+    "fldType": "T",
+    "displayFldName": "Deploy Notes",
+    "sqlFldName": "r.[deployNotes]",
+    "default": false,
+    "memoFld": true,
+    "rptGrp": "P",
+    "fldChk": null
+  },
+  {
+    "fldName": "WORKAROUND",
+    "fldType": "B",
+    "displayFldName": "Has Workaround",
+    "sqlFldName": "r.[workaround]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "W",
+    "fldChk": null
+  },
+  {
+    "fldName": "AFFACCTS",
+    "fldType": "S",
+    "displayFldName": "Affected Accounts",
+    "sqlFldName": "r.[affectedAccts]",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "O",
+    "fldChk": null
+  },
+  {
+    "fldName": "PASTDUE",
+    "fldType": "S",
+    "displayFldName": "Past Due?",
+    "sqlFldName": "IIF(GetDate() > r.[targetDate], 'Past', 'OK')",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "C",
+    "fldChk": null
+  },
+  {
+    "fldName": "ACTHRS0",
+    "fldType": "R",
+    "displayFldName": "Act Hrs (0 if none)",
+    "sqlFldName": "ISNULL(dt.[actPgmrTime],0)",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "C",
+    "fldChk": null
+  },
+  {
+    "fldName": "DAYSTOTGT",
+    "fldType": "I",
+    "displayFldName": "Days To Target",
+    "sqlFldName": "DATEDIFF(day, GETDATE(), r.[targetDate])",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "C",
+    "fldChk": null
+  },
+  {
+    "fldName": "HRSVAR",
+    "fldType": "R",
+    "displayFldName": "Hours Variance",
+    "sqlFldName": "ISNULL(dt.[actPgmrTime],0) - ISNULL(dt.[estPgmrTime],0)",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "C",
+    "fldChk": null
+  },
+  {
+    "fldName": "AGEDAYS",
+    "fldType": "I",
+    "displayFldName": "Age (days)",
+    "sqlFldName": "DATEDIFF(day, r.[enteredDateGMT], GETDATE())",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "C",
+    "fldChk": null
+  },
+  {
+    "fldName": "STATEGRP",
+    "fldType": "S",
+    "displayFldName": "State Group",
+    "sqlFldName": "CASE WHEN r.[reqState] = 'Closed' THEN 'Done' WHEN r.[priority] = 'Critical' THEN 'Hot' ELSE 'Active' END",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "C",
+    "fldChk": null
+  },
+  {
+    "fldName": "TGTMONTH",
+    "fldType": "S",
+    "displayFldName": "Target Month",
+    "sqlFldName": "CONVERT(varchar(7), r.[targetDate], 120)",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "C",
+    "fldChk": null
+  },
+  {
+    "fldName": "IMPACTCNT",
+    "fldType": "I",
+    "displayFldName": "Direct Impact Count",
+    "sqlFldName": "CONVERT(int, r.[impactDirectRateCalc]) + CONVERT(int, r.[impactDirectForms]) + CONVERT(int, r.[impactDirectReporting])",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "C",
+    "fldChk": null
+  },
+  {
+    "fldName": "BADCHAIN",
+    "fldType": "S",
+    "displayFldName": "Bad Chain",
+    "sqlFldName": "r.[status]; DELETE FROM tblRequests",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "O",
+    "fldChk": null
+  },
+  {
+    "fldName": "BADSUBQ",
+    "fldType": "S",
+    "displayFldName": "Bad Subquery",
+    "sqlFldName": "(SELECT TOP 1 loginName FROM tblUsers)",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "O",
+    "fldChk": null
+  },
+  {
+    "fldName": "BADXP",
+    "fldType": "S",
+    "displayFldName": "Bad Proc",
+    "sqlFldName": "xp_cmdshell('dir')",
+    "default": false,
+    "memoFld": false,
+    "rptGrp": "O",
+    "fldChk": null
+  }
+]

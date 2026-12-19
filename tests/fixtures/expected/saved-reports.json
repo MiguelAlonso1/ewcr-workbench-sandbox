@@ -1,0 +1,3889 @@
+{
+  "description": "Golden result of every saved report (tblReportDefs): parsed definition, plain-words fragments, resolved columns in order, unsupported parts, runnable flag and the Req # of every row in order. M/A rows follow My Current Work / Associated With of the owner (distinct requests); U/O rows apply the criteria to all requests. Sorting: the OB segments in priority order, then Req # ascending as the final tie-break (rule of the report engine); NULL sorts first ascending. status: Ok | EmptyDefinition | NotRunnable (criterion on an unknown or rejected field: refuse to run, never widen the result) | NoRunnableColumns. clockDependentColumns use GETDATE(): values are computed for 2026-12-18T08:00 local (inject the clock into the SQL builder).",
+  "anchor": "2026-12-18T08:00:00",
+  "reports": [
+    {
+      "rptId": 9001,
+      "rptType": "M",
+      "owner": "Test Developer",
+      "org": null,
+      "rptDesc": "My Current Work layout",
+      "rptDef": "FS|REQID|0|70:FS|SYSTEM|1|80:FS|STATUS|2|170:FS|ASSIGNEDTO|3|120:FS|TGTDATE|4|90:FS|PRIORITY|5|70:FS|SIMPLEDESC|6|320",
+      "parsed": {
+        "criteria": [],
+        "columns": [
+          {
+            "field": "REQID",
+            "position": 0,
+            "width": 70
+          },
+          {
+            "field": "SYSTEM",
+            "position": 1,
+            "width": 80
+          },
+          {
+            "field": "STATUS",
+            "position": 2,
+            "width": 170
+          },
+          {
+            "field": "ASSIGNEDTO",
+            "position": 3,
+            "width": 120
+          },
+          {
+            "field": "TGTDATE",
+            "position": 4,
+            "width": 90
+          },
+          {
+            "field": "PRIORITY",
+            "position": 5,
+            "width": 70
+          },
+          {
+            "field": "SIMPLEDESC",
+            "position": 6,
+            "width": 320
+          }
+        ],
+        "sort": [],
+        "unknownSegments": []
+      },
+      "wordsCriteria": [],
+      "wordsSort": [],
+      "status": "Ok",
+      "runnable": true,
+      "columns": [
+        {
+          "field": "REQID",
+          "display": "Req #",
+          "type": "I",
+          "width": 70,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "SYSTEM",
+          "display": "System",
+          "type": "S",
+          "width": 80,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "STATUS",
+          "display": "Status",
+          "type": "S",
+          "width": 170,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "ASSIGNEDTO",
+          "display": "Assigned To",
+          "type": "S",
+          "width": 120,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "TGTDATE",
+          "display": "Target Date",
+          "type": "D",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PRIORITY",
+          "display": "Priority",
+          "type": "S",
+          "width": 70,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "SIMPLEDESC",
+          "display": "Description",
+          "type": "S",
+          "width": 320,
+          "memo": false,
+          "volatile": false
+        }
+      ],
+      "unsupportedParts": [],
+      "clockDependentColumns": [],
+      "rowCount": 13,
+      "rows": [
+        90021,
+        90004,
+        90020,
+        90002,
+        90005,
+        90012,
+        90014,
+        90001,
+        90009,
+        90008,
+        90022,
+        90023,
+        90024
+      ],
+      "firstRows": [
+        {
+          "reqId": 90021,
+          "cells": {
+            "REQID": 90021,
+            "SYSTEM": "ERNIE Web",
+            "STATUS": "Pending Programming",
+            "ASSIGNEDTO": "Test Developer",
+            "TGTDATE": "2026-12-11",
+            "PRIORITY": "Medium",
+            "SIMPLEDESC": "Run Phase III review process prompt on frmMockForm021"
+          }
+        },
+        {
+          "reqId": 90004,
+          "cells": {
+            "REQID": 90004,
+            "SYSTEM": "ERNIE Web",
+            "STATUS": "Programming In Progress",
+            "ASSIGNEDTO": "Test Developer",
+            "TGTDATE": "2026-12-21",
+            "PRIORITY": "Medium",
+            "SIMPLEDESC": "Convert grids on frmMockForm004"
+          }
+        },
+        {
+          "reqId": 90020,
+          "cells": {
+            "REQID": 90020,
+            "SYSTEM": "ERNIE Web",
+            "STATUS": "Programming Complete, Ready To Deploy",
+            "ASSIGNEDTO": "Test Developer",
+            "TGTDATE": "2026-12-21",
+            "PRIORITY": "Low",
+            "SIMPLEDESC": "Add pending-changes tracking to frmMockForm020"
+          }
+        },
+        {
+          "reqId": 90002,
+          "cells": {
+            "REQID": 90002,
+            "SYSTEM": "ERNIE Web",
+            "STATUS": "Pending Programming Peer Review",
+            "ASSIGNEDTO": "Test Developer",
+            "TGTDATE": "2026-12-22",
+            "PRIORITY": "Critical",
+            "SIMPLEDESC": "Run review process prompt on frmMockForm002"
+          }
+        },
+        {
+          "reqId": 90005,
+          "cells": {
+            "REQID": 90005,
+            "SYSTEM": "ERNIE Web",
+            "STATUS": "Programming In Progress",
+            "ASSIGNEDTO": "Test Developer",
+            "TGTDATE": "2026-12-22",
+            "PRIORITY": "High",
+            "SIMPLEDESC": "Update export columns on frmMockForm005"
+          }
+        }
+      ]
+    },
+    {
+      "rptId": 9002,
+      "rptType": "A",
+      "owner": "Test Developer",
+      "org": null,
+      "rptDesc": "Work I'm Associated With layout",
+      "rptDef": "FS|REQID|0|70:FS|SYSTEM|1|80:FS|REQSTATE|2|60:FS|STATUS|3|170:FS|PROGRAMMER|4|120:FS|PGMRPEER|5|120:FS|TGTDATE|6|90:FS|DATEIMPL|7|90:FS|SIMPLEDESC|8|300:OB|REQID|Descending|0",
+      "parsed": {
+        "criteria": [],
+        "columns": [
+          {
+            "field": "REQID",
+            "position": 0,
+            "width": 70
+          },
+          {
+            "field": "SYSTEM",
+            "position": 1,
+            "width": 80
+          },
+          {
+            "field": "REQSTATE",
+            "position": 2,
+            "width": 60
+          },
+          {
+            "field": "STATUS",
+            "position": 3,
+            "width": 170
+          },
+          {
+            "field": "PROGRAMMER",
+            "position": 4,
+            "width": 120
+          },
+          {
+            "field": "PGMRPEER",
+            "position": 5,
+            "width": 120
+          },
+          {
+            "field": "TGTDATE",
+            "position": 6,
+            "width": 90
+          },
+          {
+            "field": "DATEIMPL",
+            "position": 7,
+            "width": 90
+          },
+          {
+            "field": "SIMPLEDESC",
+            "position": 8,
+            "width": 300
+          }
+        ],
+        "sort": [
+          {
+            "field": "REQID",
+            "direction": "Descending",
+            "n": 0
+          }
+        ],
+        "unknownSegments": []
+      },
+      "wordsCriteria": [],
+      "wordsSort": [
+        "Req # (descending)"
+      ],
+      "status": "Ok",
+      "runnable": true,
+      "columns": [
+        {
+          "field": "REQID",
+          "display": "Req #",
+          "type": "I",
+          "width": 70,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "SYSTEM",
+          "display": "System",
+          "type": "S",
+          "width": 80,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "REQSTATE",
+          "display": "State",
+          "type": "S",
+          "width": 60,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "STATUS",
+          "display": "Status",
+          "type": "S",
+          "width": 170,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PROGRAMMER",
+          "display": "Programmer",
+          "type": "S",
+          "width": 120,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PGMRPEER",
+          "display": "Peer Reviewer",
+          "type": "S",
+          "width": 120,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "TGTDATE",
+          "display": "Target Date",
+          "type": "D",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "DATEIMPL",
+          "display": "Date Implemented",
+          "type": "D",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "SIMPLEDESC",
+          "display": "Description",
+          "type": "S",
+          "width": 300,
+          "memo": false,
+          "volatile": false
+        }
+      ],
+      "unsupportedParts": [],
+      "clockDependentColumns": [],
+      "rowCount": 17,
+      "rows": [
+        90027,
+        90026,
+        90025,
+        90024,
+        90023,
+        90022,
+        90021,
+        90020,
+        90019,
+        90014,
+        90012,
+        90009,
+        90008,
+        90005,
+        90004,
+        90002,
+        90001
+      ],
+      "firstRows": [
+        {
+          "reqId": 90027,
+          "cells": {
+            "REQID": 90027,
+            "SYSTEM": "ERNIE V4",
+            "REQSTATE": "Closed",
+            "STATUS": "Implemented",
+            "PROGRAMMER": "Hannah Fischer",
+            "PGMRPEER": "Test Developer",
+            "TGTDATE": "2026-12-08",
+            "DATEIMPL": "2026-12-08",
+            "SIMPLEDESC": "Add pending-changes tracking to frmMockForm027"
+          }
+        },
+        {
+          "reqId": 90026,
+          "cells": {
+            "REQID": 90026,
+            "SYSTEM": "ERNIE Web",
+            "REQSTATE": "Closed",
+            "STATUS": "Implemented",
+            "PROGRAMMER": "Test Developer",
+            "PGMRPEER": "José Muñoz",
+            "TGTDATE": "2026-11-24",
+            "DATEIMPL": "2026-11-24",
+            "SIMPLEDESC": "Update export columns on frmMockForm026"
+          }
+        },
+        {
+          "reqId": 90025,
+          "cells": {
+            "REQID": 90025,
+            "SYSTEM": "ERNIE Web",
+            "REQSTATE": "Closed",
+            "STATUS": "Implemented",
+            "PROGRAMMER": "Test Developer",
+            "PGMRPEER": "Anne-Marie Dupont",
+            "TGTDATE": "2026-12-02",
+            "DATEIMPL": "2026-12-02",
+            "SIMPLEDESC": "Convert grids on frmMockForm025"
+          }
+        },
+        {
+          "reqId": 90024,
+          "cells": {
+            "REQID": 90024,
+            "SYSTEM": "ERNIE Web",
+            "REQSTATE": "Open",
+            "STATUS": "Programming In Progress",
+            "PROGRAMMER": "Fatima Al-Sayed",
+            "PGMRPEER": "Test Developer",
+            "TGTDATE": "2027-01-08",
+            "DATEIMPL": null,
+            "SIMPLEDESC": "Fix returned items on frmMockForm024"
+          }
+        },
+        {
+          "reqId": 90023,
+          "cells": {
+            "REQID": 90023,
+            "SYSTEM": "ERNIE Web",
+            "REQSTATE": "Open",
+            "STATUS": "Programming In Progress",
+            "PROGRAMMER": "Priya Raman",
+            "PGMRPEER": "José Muñoz",
+            "TGTDATE": "2026-12-30",
+            "DATEIMPL": null,
+            "SIMPLEDESC": "Run review process prompt on frmMockForm023"
+          }
+        }
+      ]
+    },
+    {
+      "rptId": 9003,
+      "rptType": "M",
+      "owner": "José Muñoz",
+      "org": null,
+      "rptDesc": "My Current Work layout",
+      "rptDef": "FS|REQID|0|60:FS|STATUS|1|150:FS|TGTDATE|2|90:FS|PROGRAMMER|3|120:FS|SIMPLEDESC|4|300:OB|TGTDATE|Ascending|0",
+      "parsed": {
+        "criteria": [],
+        "columns": [
+          {
+            "field": "REQID",
+            "position": 0,
+            "width": 60
+          },
+          {
+            "field": "STATUS",
+            "position": 1,
+            "width": 150
+          },
+          {
+            "field": "TGTDATE",
+            "position": 2,
+            "width": 90
+          },
+          {
+            "field": "PROGRAMMER",
+            "position": 3,
+            "width": 120
+          },
+          {
+            "field": "SIMPLEDESC",
+            "position": 4,
+            "width": 300
+          }
+        ],
+        "sort": [
+          {
+            "field": "TGTDATE",
+            "direction": "Ascending",
+            "n": 0
+          }
+        ],
+        "unknownSegments": []
+      },
+      "wordsCriteria": [],
+      "wordsSort": [
+        "Target Date (ascending)"
+      ],
+      "status": "Ok",
+      "runnable": true,
+      "columns": [
+        {
+          "field": "REQID",
+          "display": "Req #",
+          "type": "I",
+          "width": 60,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "STATUS",
+          "display": "Status",
+          "type": "S",
+          "width": 150,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "TGTDATE",
+          "display": "Target Date",
+          "type": "D",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PROGRAMMER",
+          "display": "Programmer",
+          "type": "S",
+          "width": 120,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "SIMPLEDESC",
+          "display": "Description",
+          "type": "S",
+          "width": 300,
+          "memo": false,
+          "volatile": false
+        }
+      ],
+      "unsupportedParts": [],
+      "clockDependentColumns": [],
+      "rowCount": 31,
+      "rows": [
+        90110,
+        90150,
+        90105,
+        90115,
+        90159,
+        90141,
+        90047,
+        90065,
+        90054,
+        90087,
+        90132,
+        90020,
+        90096,
+        90106,
+        90002,
+        90012,
+        90001,
+        90033,
+        90123,
+        90011,
+        90083,
+        90046,
+        90023,
+        90114,
+        90060,
+        90042,
+        90043,
+        90069,
+        90124,
+        90038,
+        90078
+      ],
+      "firstRows": [
+        {
+          "reqId": 90110,
+          "cells": {
+            "REQID": 90110,
+            "STATUS": "Pending Programming Peer Review",
+            "TGTDATE": null,
+            "PROGRAMMER": "Diego Alvarez",
+            "SIMPLEDESC": "Update export columns on frmMockForm110"
+          }
+        },
+        {
+          "reqId": 90150,
+          "cells": {
+            "REQID": 90150,
+            "STATUS": "Programming In Progress",
+            "TGTDATE": null,
+            "PROGRAMMER": "José Muñoz",
+            "SIMPLEDESC": "Fix returned items on frmMockForm150"
+          }
+        },
+        {
+          "reqId": 90105,
+          "cells": {
+            "REQID": 90105,
+            "STATUS": "Programming Complete, Ready To Deploy",
+            "TGTDATE": "2026-10-30",
+            "PROGRAMMER": "José Muñoz",
+            "SIMPLEDESC": "Run Phase III review process prompt on frmMockForm105"
+          }
+        },
+        {
+          "reqId": 90115,
+          "cells": {
+            "REQID": 90115,
+            "STATUS": "Programming In Progress",
+            "TGTDATE": "2026-10-30",
+            "PROGRAMMER": "Hannah Fischer",
+            "SIMPLEDESC": "Fix returned items on frmMockForm115"
+          }
+        },
+        {
+          "reqId": 90159,
+          "cells": {
+            "REQID": 90159,
+            "STATUS": "Programming In Progress",
+            "TGTDATE": "2026-11-13",
+            "PROGRAMMER": "José Muñoz",
+            "SIMPLEDESC": "Update export columns on frmMockForm159"
+          }
+        }
+      ]
+    },
+    {
+      "rptId": 9004,
+      "rptType": "A",
+      "owner": "José Muñoz",
+      "org": null,
+      "rptDesc": "Work I'm Associated With layout",
+      "rptDef": "FS|REQID|0|70:FS|SYSTEM|1|80:FS|REQSTATE|2|60:FS|STATUS|3|170:FS|PROGRAMMER|4|120:FS|PGMRPEER|5|120:FS|TGTDATE|6|90:FS|DATEIMPL|7|90:FS|SIMPLEDESC|8|300",
+      "parsed": {
+        "criteria": [],
+        "columns": [
+          {
+            "field": "REQID",
+            "position": 0,
+            "width": 70
+          },
+          {
+            "field": "SYSTEM",
+            "position": 1,
+            "width": 80
+          },
+          {
+            "field": "REQSTATE",
+            "position": 2,
+            "width": 60
+          },
+          {
+            "field": "STATUS",
+            "position": 3,
+            "width": 170
+          },
+          {
+            "field": "PROGRAMMER",
+            "position": 4,
+            "width": 120
+          },
+          {
+            "field": "PGMRPEER",
+            "position": 5,
+            "width": 120
+          },
+          {
+            "field": "TGTDATE",
+            "position": 6,
+            "width": 90
+          },
+          {
+            "field": "DATEIMPL",
+            "position": 7,
+            "width": 90
+          },
+          {
+            "field": "SIMPLEDESC",
+            "position": 8,
+            "width": 300
+          }
+        ],
+        "sort": [],
+        "unknownSegments": []
+      },
+      "wordsCriteria": [],
+      "wordsSort": [],
+      "status": "Ok",
+      "runnable": true,
+      "columns": [
+        {
+          "field": "REQID",
+          "display": "Req #",
+          "type": "I",
+          "width": 70,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "SYSTEM",
+          "display": "System",
+          "type": "S",
+          "width": 80,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "REQSTATE",
+          "display": "State",
+          "type": "S",
+          "width": 60,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "STATUS",
+          "display": "Status",
+          "type": "S",
+          "width": 170,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PROGRAMMER",
+          "display": "Programmer",
+          "type": "S",
+          "width": 120,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PGMRPEER",
+          "display": "Peer Reviewer",
+          "type": "S",
+          "width": 120,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "TGTDATE",
+          "display": "Target Date",
+          "type": "D",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "DATEIMPL",
+          "display": "Date Implemented",
+          "type": "D",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "SIMPLEDESC",
+          "display": "Description",
+          "type": "S",
+          "width": 300,
+          "memo": false,
+          "volatile": false
+        }
+      ],
+      "unsupportedParts": [],
+      "clockDependentColumns": [],
+      "rowCount": 40,
+      "rows": [
+        90001,
+        90002,
+        90006,
+        90011,
+        90012,
+        90020,
+        90023,
+        90026,
+        90033,
+        90034,
+        90038,
+        90042,
+        90043,
+        90046,
+        90047,
+        90054,
+        90059,
+        90060,
+        90065,
+        90069,
+        90075,
+        90078,
+        90083,
+        90087,
+        90096,
+        90099,
+        90105,
+        90106,
+        90107,
+        90110,
+        90114,
+        90115,
+        90123,
+        90124,
+        90132,
+        90139,
+        90141,
+        90147,
+        90150,
+        90159
+      ],
+      "firstRows": [
+        {
+          "reqId": 90001,
+          "cells": {
+            "REQID": 90001,
+            "SYSTEM": "ERNIE Web",
+            "REQSTATE": "Open",
+            "STATUS": "Programming In Progress",
+            "PROGRAMMER": "Test Developer",
+            "PGMRPEER": "José Muñoz",
+            "TGTDATE": "2026-12-23",
+            "DATEIMPL": null,
+            "SIMPLEDESC": "Run Phase III review process prompt on frmMockForm001"
+          }
+        },
+        {
+          "reqId": 90002,
+          "cells": {
+            "REQID": 90002,
+            "SYSTEM": "ERNIE Web",
+            "REQSTATE": "Open",
+            "STATUS": "Pending Programming Peer Review",
+            "PROGRAMMER": "José Muñoz",
+            "PGMRPEER": "Test Developer",
+            "TGTDATE": "2026-12-22",
+            "DATEIMPL": null,
+            "SIMPLEDESC": "Run review process prompt on frmMockForm002"
+          }
+        },
+        {
+          "reqId": 90006,
+          "cells": {
+            "REQID": 90006,
+            "SYSTEM": "ERNIE Web",
+            "REQSTATE": "Closed",
+            "STATUS": "Implemented",
+            "PROGRAMMER": "Sean O'Brien",
+            "PGMRPEER": "José Muñoz",
+            "TGTDATE": "2026-12-17",
+            "DATEIMPL": "2026-12-17",
+            "SIMPLEDESC": "Add pending-changes tracking to frmMockForm006"
+          }
+        },
+        {
+          "reqId": 90011,
+          "cells": {
+            "REQID": 90011,
+            "SYSTEM": "ERNIE Web",
+            "REQSTATE": "Open",
+            "STATUS": "Programming In Progress",
+            "PROGRAMMER": "José Muñoz",
+            "PGMRPEER": "Diego Alvarez",
+            "TGTDATE": "2026-12-24",
+            "DATEIMPL": null,
+            "SIMPLEDESC": "Convert grids on frmMockForm011"
+          }
+        },
+        {
+          "reqId": 90012,
+          "cells": {
+            "REQID": 90012,
+            "SYSTEM": "ERNIE Web",
+            "REQSTATE": "Open",
+            "STATUS": "Pending Programming Peer Review",
+            "PROGRAMMER": "José Muñoz",
+            "PGMRPEER": "Test Developer",
+            "TGTDATE": "2026-12-22",
+            "DATEIMPL": null,
+            "SIMPLEDESC": "Update export columns on frmMockForm012"
+          }
+        }
+      ]
+    },
+    {
+      "rptId": 9005,
+      "rptType": "M",
+      "owner": "Sean O'Brien",
+      "org": null,
+      "rptDesc": "My Current Work layout",
+      "rptDef": "FS|REQID|0|60:FS|STATUS|1|150:FS|TGTDATE|2|90:FS|PROGRAMMER|3|120:FS|SIMPLEDESC|4|300",
+      "parsed": {
+        "criteria": [],
+        "columns": [
+          {
+            "field": "REQID",
+            "position": 0,
+            "width": 60
+          },
+          {
+            "field": "STATUS",
+            "position": 1,
+            "width": 150
+          },
+          {
+            "field": "TGTDATE",
+            "position": 2,
+            "width": 90
+          },
+          {
+            "field": "PROGRAMMER",
+            "position": 3,
+            "width": 120
+          },
+          {
+            "field": "SIMPLEDESC",
+            "position": 4,
+            "width": 300
+          }
+        ],
+        "sort": [],
+        "unknownSegments": []
+      },
+      "wordsCriteria": [],
+      "wordsSort": [],
+      "status": "Ok",
+      "runnable": true,
+      "columns": [
+        {
+          "field": "REQID",
+          "display": "Req #",
+          "type": "I",
+          "width": 60,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "STATUS",
+          "display": "Status",
+          "type": "S",
+          "width": 150,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "TGTDATE",
+          "display": "Target Date",
+          "type": "D",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PROGRAMMER",
+          "display": "Programmer",
+          "type": "S",
+          "width": 120,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "SIMPLEDESC",
+          "display": "Description",
+          "type": "S",
+          "width": 300,
+          "memo": false,
+          "volatile": false
+        }
+      ],
+      "unsupportedParts": [],
+      "clockDependentColumns": [],
+      "rowCount": 32,
+      "rows": [
+        90091,
+        90082,
+        90053,
+        90127,
+        90088,
+        90037,
+        90028,
+        90041,
+        90104,
+        90154,
+        90118,
+        90039,
+        90155,
+        90145,
+        90048,
+        90032,
+        90072,
+        90112,
+        90152,
+        90004,
+        90020,
+        90056,
+        90096,
+        90136,
+        90014,
+        90123,
+        90143,
+        90128,
+        90040,
+        90160,
+        90080,
+        90064
+      ],
+      "firstRows": [
+        {
+          "reqId": 90091,
+          "cells": {
+            "REQID": 90091,
+            "STATUS": "Pending Programming",
+            "TGTDATE": "2026-11-09",
+            "PROGRAMMER": "Sean O'Brien",
+            "SIMPLEDESC": "Run Phase III review process prompt on frmMockForm091"
+          }
+        },
+        {
+          "reqId": 90082,
+          "cells": {
+            "REQID": 90082,
+            "STATUS": "Programming In Progress",
+            "TGTDATE": "2026-11-17",
+            "PROGRAMMER": "Sean O'Brien",
+            "SIMPLEDESC": "Update export columns on frmMockForm082"
+          }
+        },
+        {
+          "reqId": 90053,
+          "cells": {
+            "REQID": 90053,
+            "STATUS": "Programming In Progress",
+            "TGTDATE": "2026-12-18",
+            "PROGRAMMER": "Sean O'Brien",
+            "SIMPLEDESC": "Convert grids on frmMockForm053"
+          }
+        },
+        {
+          "reqId": 90127,
+          "cells": {
+            "REQID": 90127,
+            "STATUS": "Pending Programming",
+            "TGTDATE": "2026-12-18",
+            "PROGRAMMER": "Sean O'Brien",
+            "SIMPLEDESC": "Run Phase III review process prompt on frmMockForm127"
+          }
+        },
+        {
+          "reqId": 90088,
+          "cells": {
+            "REQID": 90088,
+            "STATUS": "Pending Programming Peer Review",
+            "TGTDATE": "2026-12-22",
+            "PROGRAMMER": "Hannah Fischer",
+            "SIMPLEDESC": "Convert grids on frmMockForm088"
+          }
+        }
+      ]
+    },
+    {
+      "rptId": 9006,
+      "rptType": "A",
+      "owner": "Sean O'Brien",
+      "org": null,
+      "rptDesc": "Work I'm Associated With layout",
+      "rptDef": "FS|REQID|0|70:FS|SYSTEM|1|80:FS|REQSTATE|2|60:FS|STATUS|3|170:FS|PROGRAMMER|4|120:FS|PGMRPEER|5|120:FS|TGTDATE|6|90:FS|DATEIMPL|7|90:FS|SIMPLEDESC|8|300:OB|STATUS|Ascending|0",
+      "parsed": {
+        "criteria": [],
+        "columns": [
+          {
+            "field": "REQID",
+            "position": 0,
+            "width": 70
+          },
+          {
+            "field": "SYSTEM",
+            "position": 1,
+            "width": 80
+          },
+          {
+            "field": "REQSTATE",
+            "position": 2,
+            "width": 60
+          },
+          {
+            "field": "STATUS",
+            "position": 3,
+            "width": 170
+          },
+          {
+            "field": "PROGRAMMER",
+            "position": 4,
+            "width": 120
+          },
+          {
+            "field": "PGMRPEER",
+            "position": 5,
+            "width": 120
+          },
+          {
+            "field": "TGTDATE",
+            "position": 6,
+            "width": 90
+          },
+          {
+            "field": "DATEIMPL",
+            "position": 7,
+            "width": 90
+          },
+          {
+            "field": "SIMPLEDESC",
+            "position": 8,
+            "width": 300
+          }
+        ],
+        "sort": [
+          {
+            "field": "STATUS",
+            "direction": "Ascending",
+            "n": 0
+          }
+        ],
+        "unknownSegments": []
+      },
+      "wordsCriteria": [],
+      "wordsSort": [
+        "Status (ascending)"
+      ],
+      "status": "Ok",
+      "runnable": true,
+      "columns": [
+        {
+          "field": "REQID",
+          "display": "Req #",
+          "type": "I",
+          "width": 70,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "SYSTEM",
+          "display": "System",
+          "type": "S",
+          "width": 80,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "REQSTATE",
+          "display": "State",
+          "type": "S",
+          "width": 60,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "STATUS",
+          "display": "Status",
+          "type": "S",
+          "width": 170,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PROGRAMMER",
+          "display": "Programmer",
+          "type": "S",
+          "width": 120,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PGMRPEER",
+          "display": "Peer Reviewer",
+          "type": "S",
+          "width": 120,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "TGTDATE",
+          "display": "Target Date",
+          "type": "D",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "DATEIMPL",
+          "display": "Date Implemented",
+          "type": "D",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "SIMPLEDESC",
+          "display": "Description",
+          "type": "S",
+          "width": 300,
+          "memo": false,
+          "volatile": false
+        }
+      ],
+      "unsupportedParts": [],
+      "clockDependentColumns": [],
+      "rowCount": 37,
+      "rows": [
+        90003,
+        90006,
+        90019,
+        90100,
+        90109,
+        90136,
+        90152,
+        90039,
+        90056,
+        90028,
+        90041,
+        90091,
+        90127,
+        90155,
+        90088,
+        90104,
+        90145,
+        90080,
+        90112,
+        90128,
+        90020,
+        90064,
+        90072,
+        90004,
+        90014,
+        90032,
+        90037,
+        90040,
+        90048,
+        90053,
+        90082,
+        90096,
+        90118,
+        90123,
+        90143,
+        90154,
+        90160
+      ],
+      "firstRows": [
+        {
+          "reqId": 90003,
+          "cells": {
+            "REQID": 90003,
+            "SYSTEM": "ERNIE Web",
+            "REQSTATE": "Closed",
+            "STATUS": "Implemented",
+            "PROGRAMMER": "Sean O'Brien",
+            "PGMRPEER": "Priya Raman",
+            "TGTDATE": "2026-12-16",
+            "DATEIMPL": "2026-12-16",
+            "SIMPLEDESC": "Fix returned items on frmMockForm003"
+          }
+        },
+        {
+          "reqId": 90006,
+          "cells": {
+            "REQID": 90006,
+            "SYSTEM": "ERNIE Web",
+            "REQSTATE": "Closed",
+            "STATUS": "Implemented",
+            "PROGRAMMER": "Sean O'Brien",
+            "PGMRPEER": "José Muñoz",
+            "TGTDATE": "2026-12-17",
+            "DATEIMPL": "2026-12-17",
+            "SIMPLEDESC": "Add pending-changes tracking to frmMockForm006"
+          }
+        },
+        {
+          "reqId": 90019,
+          "cells": {
+            "REQID": 90019,
+            "SYSTEM": "ERNIE Web",
+            "REQSTATE": "Closed",
+            "STATUS": "Implemented",
+            "PROGRAMMER": "Test Developer",
+            "PGMRPEER": "Sean O'Brien",
+            "TGTDATE": "2026-12-17",
+            "DATEIMPL": "2026-12-17",
+            "SIMPLEDESC": "Update export columns on frmMockForm019"
+          }
+        },
+        {
+          "reqId": 90100,
+          "cells": {
+            "REQID": 90100,
+            "SYSTEM": "ERNIE Proposal",
+            "REQSTATE": "Closed",
+            "STATUS": "Implemented",
+            "PROGRAMMER": "Sean O'Brien",
+            "PGMRPEER": "Fatima Al-Sayed",
+            "TGTDATE": "2026-11-20",
+            "DATEIMPL": "2026-11-20",
+            "SIMPLEDESC": "Update proposal letter template 100"
+          }
+        },
+        {
+          "reqId": 90109,
+          "cells": {
+            "REQID": 90109,
+            "SYSTEM": "ERNIE V4",
+            "REQSTATE": "Closed",
+            "STATUS": "Implemented",
+            "PROGRAMMER": "Sean O'Brien",
+            "PGMRPEER": "Anne-Marie Dupont",
+            "TGTDATE": "2026-10-29",
+            "DATEIMPL": "2026-10-30",
+            "SIMPLEDESC": "Convert grids on frmMockForm109"
+          }
+        }
+      ]
+    },
+    {
+      "rptId": 9007,
+      "rptType": "U",
+      "owner": "Test Developer",
+      "org": null,
+      "rptDesc": "Mock Web Target Date",
+      "rptDef": "RC|SYSTEM|ERNIE Web|0:RC|REQSTATE|Open|0:RC|TGTDATESTART|12/08/2026|0:FS|REQID|0|60:FS|SYSTEM|1|80:FS|REQSTATE|2|60:FS|STATUS|3|170:FS|ENVIRONMENT|4|90:FS|PRIORITY|5|70:FS|SIMPLEDESC|6|300:FS|ASSIGNEDTO|7|120:FS|PROGRAMMER|8|120:FS|PGMRPEER|9|120:FS|LEAD|10|100:FS|TGTDATE|11|90:FS|RELEASEDESC|12|80:FS|ESTPGMRHRS|13|70:FS|ACTPGMRHRS|14|70:FS|PGMRDUE|15|90:FS|PEERDUE|16|90:FS|PASTDUE|17|60:FS|DAYSTOTGT|18|60:FS|AFFMED|19|60:FS|TYPEOFCHANGE|20|100:OB|PROGRAMMER|Ascending|0",
+      "parsed": {
+        "criteria": [
+          {
+            "field": "SYSTEM",
+            "value": "ERNIE Web",
+            "n": 0
+          },
+          {
+            "field": "REQSTATE",
+            "value": "Open",
+            "n": 0
+          },
+          {
+            "field": "TGTDATESTART",
+            "value": "12/08/2026",
+            "n": 0
+          }
+        ],
+        "columns": [
+          {
+            "field": "REQID",
+            "position": 0,
+            "width": 60
+          },
+          {
+            "field": "SYSTEM",
+            "position": 1,
+            "width": 80
+          },
+          {
+            "field": "REQSTATE",
+            "position": 2,
+            "width": 60
+          },
+          {
+            "field": "STATUS",
+            "position": 3,
+            "width": 170
+          },
+          {
+            "field": "ENVIRONMENT",
+            "position": 4,
+            "width": 90
+          },
+          {
+            "field": "PRIORITY",
+            "position": 5,
+            "width": 70
+          },
+          {
+            "field": "SIMPLEDESC",
+            "position": 6,
+            "width": 300
+          },
+          {
+            "field": "ASSIGNEDTO",
+            "position": 7,
+            "width": 120
+          },
+          {
+            "field": "PROGRAMMER",
+            "position": 8,
+            "width": 120
+          },
+          {
+            "field": "PGMRPEER",
+            "position": 9,
+            "width": 120
+          },
+          {
+            "field": "LEAD",
+            "position": 10,
+            "width": 100
+          },
+          {
+            "field": "TGTDATE",
+            "position": 11,
+            "width": 90
+          },
+          {
+            "field": "RELEASEDESC",
+            "position": 12,
+            "width": 80
+          },
+          {
+            "field": "ESTPGMRHRS",
+            "position": 13,
+            "width": 70
+          },
+          {
+            "field": "ACTPGMRHRS",
+            "position": 14,
+            "width": 70
+          },
+          {
+            "field": "PGMRDUE",
+            "position": 15,
+            "width": 90
+          },
+          {
+            "field": "PEERDUE",
+            "position": 16,
+            "width": 90
+          },
+          {
+            "field": "PASTDUE",
+            "position": 17,
+            "width": 60
+          },
+          {
+            "field": "DAYSTOTGT",
+            "position": 18,
+            "width": 60
+          },
+          {
+            "field": "AFFMED",
+            "position": 19,
+            "width": 60
+          },
+          {
+            "field": "TYPEOFCHANGE",
+            "position": 20,
+            "width": 100
+          }
+        ],
+        "sort": [
+          {
+            "field": "PROGRAMMER",
+            "direction": "Ascending",
+            "n": 0
+          }
+        ],
+        "unknownSegments": []
+      },
+      "wordsCriteria": [
+        "System = ERNIE Web",
+        "State = Open",
+        "Target Date from 12/08/2026"
+      ],
+      "wordsSort": [
+        "Programmer (ascending)"
+      ],
+      "status": "Ok",
+      "runnable": true,
+      "columns": [
+        {
+          "field": "REQID",
+          "display": "Req #",
+          "type": "I",
+          "width": 60,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "SYSTEM",
+          "display": "System",
+          "type": "S",
+          "width": 80,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "REQSTATE",
+          "display": "State",
+          "type": "S",
+          "width": 60,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "STATUS",
+          "display": "Status",
+          "type": "S",
+          "width": 170,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "ENVIRONMENT",
+          "display": "Environment",
+          "type": "S",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PRIORITY",
+          "display": "Priority",
+          "type": "S",
+          "width": 70,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "SIMPLEDESC",
+          "display": "Description",
+          "type": "S",
+          "width": 300,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "ASSIGNEDTO",
+          "display": "Assigned To",
+          "type": "S",
+          "width": 120,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PROGRAMMER",
+          "display": "Programmer",
+          "type": "S",
+          "width": 120,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PGMRPEER",
+          "display": "Peer Reviewer",
+          "type": "S",
+          "width": 120,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "LEAD",
+          "display": "Lead",
+          "type": "S",
+          "width": 100,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "TGTDATE",
+          "display": "Target Date",
+          "type": "D",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "RELEASEDESC",
+          "display": "Release",
+          "type": "S",
+          "width": 80,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "ESTPGMRHRS",
+          "display": "Est Pgmr Hrs",
+          "type": "R",
+          "width": 70,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "ACTPGMRHRS",
+          "display": "Act Pgmr Hrs",
+          "type": "R",
+          "width": 70,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PGMRDUE",
+          "display": "Pgmr Due",
+          "type": "D",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PEERDUE",
+          "display": "Peer Due",
+          "type": "D",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PASTDUE",
+          "display": "Past Due?",
+          "type": "S",
+          "width": 60,
+          "memo": false,
+          "volatile": true
+        },
+        {
+          "field": "DAYSTOTGT",
+          "display": "Days To Target",
+          "type": "I",
+          "width": 60,
+          "memo": false,
+          "volatile": true
+        },
+        {
+          "field": "AFFMED",
+          "display": "Affects Medical",
+          "type": "B",
+          "width": 60,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "TYPEOFCHANGE",
+          "display": "Type Of Change",
+          "type": "S",
+          "width": 100,
+          "memo": false,
+          "volatile": false
+        }
+      ],
+      "unsupportedParts": [],
+      "clockDependentColumns": [
+        "PASTDUE",
+        "DAYSTOTGT"
+      ],
+      "rowCount": 74,
+      "rows": [
+        90056,
+        90073,
+        90093,
+        90149,
+        90153,
+        90008,
+        90040,
+        90068,
+        90077,
+        90086,
+        90104,
+        90113,
+        90140,
+        90015,
+        90036,
+        90044,
+        90050,
+        90108,
+        90126,
+        90144,
+        90016,
+        90029,
+        90038,
+        90051,
+        90074,
+        90092,
+        90128,
+        90137,
+        90010,
+        90024,
+        90066,
+        90084,
+        90120,
+        90138,
+        90156,
+        90013,
+        90054,
+        90097,
+        90106,
+        90124,
+        90160,
+        90002,
+        90011,
+        90012,
+        90020,
+        90043,
+        90046,
+        90060,
+        90069,
+        90078,
+        90096,
+        90114,
+        90132,
+        90023,
+        90042,
+        90103,
+        90148,
+        90041,
+        90053,
+        90064,
+        90127,
+        90001,
+        90004,
+        90005,
+        90009,
+        90014,
+        90021,
+        90080,
+        90089,
+        90098,
+        90134,
+        90143,
+        90152,
+        90048
+      ],
+      "firstRows": [
+        {
+          "reqId": 90056,
+          "cells": {
+            "REQID": 90056,
+            "SYSTEM": "ERNIE Web",
+            "REQSTATE": "Open",
+            "STATUS": "Pending Coding Estimate",
+            "ENVIRONMENT": "Programming",
+            "PRIORITY": "Medium",
+            "SIMPLEDESC": "Run Phase III review process prompt on frmMockForm056",
+            "ASSIGNEDTO": "Fatima Al-Sayed",
+            "PROGRAMMER": null,
+            "PGMRPEER": null,
+            "LEAD": "Fatima Al-Sayed",
+            "TGTDATE": "2026-12-21",
+            "RELEASEDESC": "MR-2701",
+            "ESTPGMRHRS": 0.0,
+            "ACTPGMRHRS": null,
+            "PGMRDUE": "2026-12-18",
+            "PEERDUE": "2026-12-18",
+            "PASTDUE": "OK",
+            "DAYSTOTGT": 3,
+            "AFFMED": true,
+            "TYPEOFCHANGE": "Defect"
+          }
+        },
+        {
+          "reqId": 90073,
+          "cells": {
+            "REQID": 90073,
+            "SYSTEM": "ERNIE Web",
+            "REQSTATE": "Open",
+            "STATUS": "Pending Coding Estimate",
+            "ENVIRONMENT": "Programming",
+            "PRIORITY": "Medium",
+            "SIMPLEDESC": "Fix returned items on frmMockForm073",
+            "ASSIGNEDTO": "Diego Alvarez",
+            "PROGRAMMER": null,
+            "PGMRPEER": null,
+            "LEAD": "Diego Alvarez",
+            "TGTDATE": "2026-12-24",
+            "RELEASEDESC": "MR-2701",
+            "ESTPGMRHRS": 12.25,
+            "ACTPGMRHRS": null,
+            "PGMRDUE": "2026-12-21",
+            "PEERDUE": "2026-12-23",
+            "PASTDUE": "OK",
+            "DAYSTOTGT": 6,
+            "AFFMED": true,
+            "TYPEOFCHANGE": "Maintenance"
+          }
+        },
+        {
+          "reqId": 90093,
+          "cells": {
+            "REQID": 90093,
+            "SYSTEM": "ERNIE Web",
+            "REQSTATE": "Open",
+            "STATUS": "Pending Coding Estimate",
+            "ENVIRONMENT": "Programming",
+            "PRIORITY": "Medium",
+            "SIMPLEDESC": "Run review process prompt on frmMockForm093",
+            "ASSIGNEDTO": "Anne-Marie Dupont",
+            "PROGRAMMER": null,
+            "PGMRPEER": null,
+            "LEAD": "Anne-Marie Dupont",
+            "TGTDATE": "2026-12-24",
+            "RELEASEDESC": "MR-2701",
+            "ESTPGMRHRS": null,
+            "ACTPGMRHRS": null,
+            "PGMRDUE": null,
+            "PEERDUE": null,
+            "PASTDUE": "OK",
+            "DAYSTOTGT": 6,
+            "AFFMED": true,
+            "TYPEOFCHANGE": "Defect"
+          }
+        },
+        {
+          "reqId": 90149,
+          "cells": {
+            "REQID": 90149,
+            "SYSTEM": "ERNIE Web",
+            "REQSTATE": "Open",
+            "STATUS": "Pending Coding Estimate",
+            "ENVIRONMENT": "Programming",
+            "PRIORITY": "Medium",
+            "SIMPLEDESC": "Run review process prompt on frmMockForm149",
+            "ASSIGNEDTO": "Fatima Al-Sayed",
+            "PROGRAMMER": null,
+            "PGMRPEER": null,
+            "LEAD": "Fatima Al-Sayed",
+            "TGTDATE": "2027-01-05",
+            "RELEASEDESC": "MR-2701",
+            "ESTPGMRHRS": 1.0,
+            "ACTPGMRHRS": null,
+            "PGMRDUE": "2027-01-01",
+            "PEERDUE": "2027-01-04",
+            "PASTDUE": "OK",
+            "DAYSTOTGT": 18,
+            "AFFMED": true,
+            "TYPEOFCHANGE": "Enhancement"
+          }
+        },
+        {
+          "reqId": 90153,
+          "cells": {
+            "REQID": 90153,
+            "SYSTEM": "ERNIE Web",
+            "REQSTATE": "Open",
+            "STATUS": "Pending Coding Estimate",
+            "ENVIRONMENT": "Programming",
+            "PRIORITY": "Medium",
+            "SIMPLEDESC": "Add pending-changes tracking to frmMockForm153",
+            "ASSIGNEDTO": "Diego Alvarez",
+            "PROGRAMMER": null,
+            "PGMRPEER": null,
+            "LEAD": "Diego Alvarez",
+            "TGTDATE": "2026-12-25",
+            "RELEASEDESC": "MR-2701",
+            "ESTPGMRHRS": null,
+            "ACTPGMRHRS": null,
+            "PGMRDUE": null,
+            "PEERDUE": null,
+            "PASTDUE": "OK",
+            "DAYSTOTGT": 7,
+            "AFFMED": false,
+            "TYPEOFCHANGE": "Enhancement"
+          }
+        }
+      ]
+    },
+    {
+      "rptId": 9008,
+      "rptType": "U",
+      "owner": "Test Developer",
+      "org": null,
+      "rptDesc": "Overdue Open Items",
+      "rptDef": "RC|REQSTATE|Open|0:RC|TGTDATEEND|12/17/2026|0:FS|REQID|0|60:FS|SYSTEM|1|80:FS|STATUS|2|170:FS|PROGRAMMER|3|120:FS|PGMRPEER|4|120:FS|TGTDATE|5|90:FS|PASTDUE|6|60:FS|DAYSTOTGT|7|60:FS|SIMPLEDESC|8|300:OB|TGTDATE|Ascending|0:OB|PROGRAMMER|Ascending|1",
+      "parsed": {
+        "criteria": [
+          {
+            "field": "REQSTATE",
+            "value": "Open",
+            "n": 0
+          },
+          {
+            "field": "TGTDATEEND",
+            "value": "12/17/2026",
+            "n": 0
+          }
+        ],
+        "columns": [
+          {
+            "field": "REQID",
+            "position": 0,
+            "width": 60
+          },
+          {
+            "field": "SYSTEM",
+            "position": 1,
+            "width": 80
+          },
+          {
+            "field": "STATUS",
+            "position": 2,
+            "width": 170
+          },
+          {
+            "field": "PROGRAMMER",
+            "position": 3,
+            "width": 120
+          },
+          {
+            "field": "PGMRPEER",
+            "position": 4,
+            "width": 120
+          },
+          {
+            "field": "TGTDATE",
+            "position": 5,
+            "width": 90
+          },
+          {
+            "field": "PASTDUE",
+            "position": 6,
+            "width": 60
+          },
+          {
+            "field": "DAYSTOTGT",
+            "position": 7,
+            "width": 60
+          },
+          {
+            "field": "SIMPLEDESC",
+            "position": 8,
+            "width": 300
+          }
+        ],
+        "sort": [
+          {
+            "field": "TGTDATE",
+            "direction": "Ascending",
+            "n": 0
+          },
+          {
+            "field": "PROGRAMMER",
+            "direction": "Ascending",
+            "n": 1
+          }
+        ],
+        "unknownSegments": []
+      },
+      "wordsCriteria": [
+        "State = Open",
+        "Target Date to 12/17/2026"
+      ],
+      "wordsSort": [
+        "Target Date (ascending)",
+        "Programmer (ascending)"
+      ],
+      "status": "Ok",
+      "runnable": true,
+      "columns": [
+        {
+          "field": "REQID",
+          "display": "Req #",
+          "type": "I",
+          "width": 60,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "SYSTEM",
+          "display": "System",
+          "type": "S",
+          "width": 80,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "STATUS",
+          "display": "Status",
+          "type": "S",
+          "width": 170,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PROGRAMMER",
+          "display": "Programmer",
+          "type": "S",
+          "width": 120,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PGMRPEER",
+          "display": "Peer Reviewer",
+          "type": "S",
+          "width": 120,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "TGTDATE",
+          "display": "Target Date",
+          "type": "D",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PASTDUE",
+          "display": "Past Due?",
+          "type": "S",
+          "width": 60,
+          "memo": false,
+          "volatile": true
+        },
+        {
+          "field": "DAYSTOTGT",
+          "display": "Days To Target",
+          "type": "I",
+          "width": 60,
+          "memo": false,
+          "volatile": true
+        },
+        {
+          "field": "SIMPLEDESC",
+          "display": "Description",
+          "type": "S",
+          "width": 300,
+          "memo": false,
+          "volatile": false
+        }
+      ],
+      "unsupportedParts": [],
+      "clockDependentColumns": [
+        "PASTDUE",
+        "DAYSTOTGT"
+      ],
+      "rowCount": 29,
+      "rows": [
+        90055,
+        90122,
+        90131,
+        90085,
+        90039,
+        90119,
+        90115,
+        90105,
+        90095,
+        90135,
+        90151,
+        90081,
+        90125,
+        90121,
+        90091,
+        90035,
+        90155,
+        90159,
+        90082,
+        90141,
+        90145,
+        90079,
+        90061,
+        90101,
+        90065,
+        90071,
+        90048,
+        90031,
+        90021
+      ],
+      "firstRows": [
+        {
+          "reqId": 90055,
+          "cells": {
+            "REQID": 90055,
+            "SYSTEM": "ERNIE Web",
+            "STATUS": "Programming In Progress",
+            "PROGRAMMER": "Wei Zhang",
+            "PGMRPEER": "Anne-Marie Dupont",
+            "TGTDATE": "2026-10-02",
+            "PASTDUE": "Past",
+            "DAYSTOTGT": -77,
+            "SIMPLEDESC": "Add pending-changes tracking to frmMockForm055"
+          }
+        },
+        {
+          "reqId": 90122,
+          "cells": {
+            "REQID": 90122,
+            "SYSTEM": "ERNIE V4",
+            "STATUS": "Programming In Progress",
+            "PROGRAMMER": "Anne-Marie Dupont",
+            "PGMRPEER": "Priya Raman",
+            "TGTDATE": "2026-10-26",
+            "PASTDUE": "Past",
+            "DAYSTOTGT": -53,
+            "SIMPLEDESC": "Fix returned items on frmMockForm122"
+          }
+        },
+        {
+          "reqId": 90131,
+          "cells": {
+            "REQID": 90131,
+            "SYSTEM": "ERNIE Web",
+            "STATUS": "Pending Programming",
+            "PROGRAMMER": "Anne-Marie Dupont",
+            "PGMRPEER": null,
+            "TGTDATE": "2026-10-26",
+            "PASTDUE": "Past",
+            "DAYSTOTGT": -53,
+            "SIMPLEDESC": "Update export columns on frmMockForm131"
+          }
+        },
+        {
+          "reqId": 90085,
+          "cells": {
+            "REQID": 90085,
+            "SYSTEM": "ERNIE Web",
+            "STATUS": "Pending Programming Peer Review",
+            "PROGRAMMER": "Priya Raman",
+            "PGMRPEER": "Anne-Marie Dupont",
+            "TGTDATE": "2026-10-28",
+            "PASTDUE": "Past",
+            "DAYSTOTGT": -51,
+            "SIMPLEDESC": "Run Phase III review process prompt on frmMockForm085"
+          }
+        },
+        {
+          "reqId": 90039,
+          "cells": {
+            "REQID": 90039,
+            "SYSTEM": "ERNIE Web",
+            "STATUS": "Pending Coding Estimate",
+            "PROGRAMMER": null,
+            "PGMRPEER": null,
+            "TGTDATE": "2026-10-30",
+            "PASTDUE": "Past",
+            "DAYSTOTGT": -49,
+            "SIMPLEDESC": "Convert grids on frmMockForm039"
+          }
+        }
+      ]
+    },
+    {
+      "rptId": 9009,
+      "rptType": "U",
+      "owner": "Test Developer",
+      "org": null,
+      "rptDesc": "Recently Implemented",
+      "rptDef": "RC|REQSTATE|Closed|0:RC|DATEIMPLSTART|12/01/2026|0:RC|DATEIMPLEND|12/18/2026|0:FS|REQID|0|60:FS|SYSTEM|1|80:FS|STATUS|2|170:FS|DATEIMPL|3|90:FS|RELEASEDESC|4|80:FS|PROGRAMMER|5|120:FS|SIMPLEDESC|6|300:OB|DATEIMPL|Descending|0",
+      "parsed": {
+        "criteria": [
+          {
+            "field": "REQSTATE",
+            "value": "Closed",
+            "n": 0
+          },
+          {
+            "field": "DATEIMPLSTART",
+            "value": "12/01/2026",
+            "n": 0
+          },
+          {
+            "field": "DATEIMPLEND",
+            "value": "12/18/2026",
+            "n": 0
+          }
+        ],
+        "columns": [
+          {
+            "field": "REQID",
+            "position": 0,
+            "width": 60
+          },
+          {
+            "field": "SYSTEM",
+            "position": 1,
+            "width": 80
+          },
+          {
+            "field": "STATUS",
+            "position": 2,
+            "width": 170
+          },
+          {
+            "field": "DATEIMPL",
+            "position": 3,
+            "width": 90
+          },
+          {
+            "field": "RELEASEDESC",
+            "position": 4,
+            "width": 80
+          },
+          {
+            "field": "PROGRAMMER",
+            "position": 5,
+            "width": 120
+          },
+          {
+            "field": "SIMPLEDESC",
+            "position": 6,
+            "width": 300
+          }
+        ],
+        "sort": [
+          {
+            "field": "DATEIMPL",
+            "direction": "Descending",
+            "n": 0
+          }
+        ],
+        "unknownSegments": []
+      },
+      "wordsCriteria": [
+        "State = Closed",
+        "Date Implemented from 12/01/2026",
+        "Date Implemented to 12/18/2026"
+      ],
+      "wordsSort": [
+        "Date Implemented (descending)"
+      ],
+      "status": "Ok",
+      "runnable": true,
+      "columns": [
+        {
+          "field": "REQID",
+          "display": "Req #",
+          "type": "I",
+          "width": 60,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "SYSTEM",
+          "display": "System",
+          "type": "S",
+          "width": 80,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "STATUS",
+          "display": "Status",
+          "type": "S",
+          "width": 170,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "DATEIMPL",
+          "display": "Date Implemented",
+          "type": "D",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "RELEASEDESC",
+          "display": "Release",
+          "type": "S",
+          "width": 80,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PROGRAMMER",
+          "display": "Programmer",
+          "type": "S",
+          "width": 120,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "SIMPLEDESC",
+          "display": "Description",
+          "type": "S",
+          "width": 300,
+          "memo": false,
+          "volatile": false
+        }
+      ],
+      "unsupportedParts": [],
+      "clockDependentColumns": [],
+      "rowCount": 11,
+      "rows": [
+        90006,
+        90019,
+        90003,
+        90017,
+        90075,
+        90102,
+        90007,
+        90027,
+        90133,
+        90059,
+        90025
+      ],
+      "firstRows": [
+        {
+          "reqId": 90006,
+          "cells": {
+            "REQID": 90006,
+            "SYSTEM": "ERNIE Web",
+            "STATUS": "Implemented",
+            "DATEIMPL": "2026-12-17",
+            "RELEASEDESC": "MR-2612",
+            "PROGRAMMER": "Sean O'Brien",
+            "SIMPLEDESC": "Add pending-changes tracking to frmMockForm006"
+          }
+        },
+        {
+          "reqId": 90019,
+          "cells": {
+            "REQID": 90019,
+            "SYSTEM": "ERNIE Web",
+            "STATUS": "Implemented",
+            "DATEIMPL": "2026-12-17",
+            "RELEASEDESC": "MR-2612",
+            "PROGRAMMER": "Test Developer",
+            "SIMPLEDESC": "Update export columns on frmMockForm019"
+          }
+        },
+        {
+          "reqId": 90003,
+          "cells": {
+            "REQID": 90003,
+            "SYSTEM": "ERNIE Web",
+            "STATUS": "Implemented",
+            "DATEIMPL": "2026-12-16",
+            "RELEASEDESC": "MR-2612",
+            "PROGRAMMER": "Sean O'Brien",
+            "SIMPLEDESC": "Fix returned items on frmMockForm003"
+          }
+        },
+        {
+          "reqId": 90017,
+          "cells": {
+            "REQID": 90017,
+            "SYSTEM": "ERNIE Web",
+            "STATUS": "Implemented",
+            "DATEIMPL": "2026-12-14",
+            "RELEASEDESC": "MR-2612",
+            "PROGRAMMER": "Fatima Al-Sayed",
+            "SIMPLEDESC": "Fix returned items on frmMockForm017"
+          }
+        },
+        {
+          "reqId": 90075,
+          "cells": {
+            "REQID": 90075,
+            "SYSTEM": "Other",
+            "STATUS": "Implemented",
+            "DATEIMPL": "2026-12-11",
+            "RELEASEDESC": "MR-2612",
+            "PROGRAMMER": "Fatima Al-Sayed",
+            "SIMPLEDESC": "Update export columns on frmMockForm075"
+          }
+        }
+      ]
+    },
+    {
+      "rptId": 9010,
+      "rptType": "U",
+      "owner": "Test Developer",
+      "org": null,
+      "rptDesc": "Open Programming Work High Priority",
+      "rptDef": "RC|SYSTEM|ERNIE Web|0:RC|REQSTATE|Open|0:RC|ENVIRONMENT|Programming|0:RC|PRIORITY|High|0:FS|REQID|0|60:FS|STATUS|1|170:FS|PRIORITY|2|70:FS|PROGRAMMER|3|120:FS|PGMRPEER|4|120:FS|TGTDATE|5|90:FS|HRSVAR|6|70:FS|SIMPLEDESC|7|300:OB|STATUS|Ascending|0:OB|TGTDATE|Descending|1",
+      "parsed": {
+        "criteria": [
+          {
+            "field": "SYSTEM",
+            "value": "ERNIE Web",
+            "n": 0
+          },
+          {
+            "field": "REQSTATE",
+            "value": "Open",
+            "n": 0
+          },
+          {
+            "field": "ENVIRONMENT",
+            "value": "Programming",
+            "n": 0
+          },
+          {
+            "field": "PRIORITY",
+            "value": "High",
+            "n": 0
+          }
+        ],
+        "columns": [
+          {
+            "field": "REQID",
+            "position": 0,
+            "width": 60
+          },
+          {
+            "field": "STATUS",
+            "position": 1,
+            "width": 170
+          },
+          {
+            "field": "PRIORITY",
+            "position": 2,
+            "width": 70
+          },
+          {
+            "field": "PROGRAMMER",
+            "position": 3,
+            "width": 120
+          },
+          {
+            "field": "PGMRPEER",
+            "position": 4,
+            "width": 120
+          },
+          {
+            "field": "TGTDATE",
+            "position": 5,
+            "width": 90
+          },
+          {
+            "field": "HRSVAR",
+            "position": 6,
+            "width": 70
+          },
+          {
+            "field": "SIMPLEDESC",
+            "position": 7,
+            "width": 300
+          }
+        ],
+        "sort": [
+          {
+            "field": "STATUS",
+            "direction": "Ascending",
+            "n": 0
+          },
+          {
+            "field": "TGTDATE",
+            "direction": "Descending",
+            "n": 1
+          }
+        ],
+        "unknownSegments": []
+      },
+      "wordsCriteria": [
+        "System = ERNIE Web",
+        "State = Open",
+        "Environment = Programming",
+        "Priority = High"
+      ],
+      "wordsSort": [
+        "Status (ascending)",
+        "Target Date (descending)"
+      ],
+      "status": "Ok",
+      "runnable": true,
+      "columns": [
+        {
+          "field": "REQID",
+          "display": "Req #",
+          "type": "I",
+          "width": 60,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "STATUS",
+          "display": "Status",
+          "type": "S",
+          "width": 170,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PRIORITY",
+          "display": "Priority",
+          "type": "S",
+          "width": 70,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PROGRAMMER",
+          "display": "Programmer",
+          "type": "S",
+          "width": 120,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PGMRPEER",
+          "display": "Peer Reviewer",
+          "type": "S",
+          "width": 120,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "TGTDATE",
+          "display": "Target Date",
+          "type": "D",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "HRSVAR",
+          "display": "Hours Variance",
+          "type": "R",
+          "width": 70,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "SIMPLEDESC",
+          "display": "Description",
+          "type": "S",
+          "width": 300,
+          "memo": false,
+          "volatile": false
+        }
+      ],
+      "unsupportedParts": [],
+      "clockDependentColumns": [],
+      "rowCount": 22,
+      "rows": [
+        90090,
+        90144,
+        90120,
+        90089,
+        90060,
+        90148,
+        90127,
+        90071,
+        90065,
+        90077,
+        90050,
+        90012,
+        90030,
+        90024,
+        90011,
+        90009,
+        90143,
+        90005,
+        90096,
+        90092,
+        90061,
+        90115
+      ],
+      "firstRows": [
+        {
+          "reqId": 90090,
+          "cells": {
+            "REQID": 90090,
+            "STATUS": "Pending Coding Estimate",
+            "PRIORITY": "High",
+            "PROGRAMMER": null,
+            "PGMRPEER": null,
+            "TGTDATE": null,
+            "HRSVAR": 0.0,
+            "SIMPLEDESC": "Add pending-changes tracking to frmMockForm090"
+          }
+        },
+        {
+          "reqId": 90144,
+          "cells": {
+            "REQID": 90144,
+            "STATUS": "Pending Programming",
+            "PRIORITY": "High",
+            "PROGRAMMER": "Chris Lee",
+            "PGMRPEER": null,
+            "TGTDATE": "2027-01-21",
+            "HRSVAR": -1.0,
+            "SIMPLEDESC": "Convert grids on frmMockForm144"
+          }
+        },
+        {
+          "reqId": 90120,
+          "cells": {
+            "REQID": 90120,
+            "STATUS": "Pending Programming",
+            "PRIORITY": "High",
+            "PROGRAMMER": "Fatima Al-Sayed",
+            "PGMRPEER": null,
+            "TGTDATE": "2027-01-14",
+            "HRSVAR": -40.0,
+            "SIMPLEDESC": "Run Phase III review process prompt on frmMockForm120"
+          }
+        },
+        {
+          "reqId": 90089,
+          "cells": {
+            "REQID": 90089,
+            "STATUS": "Pending Programming",
+            "PRIORITY": "High",
+            "PROGRAMMER": "Tomasz Kowalski",
+            "PGMRPEER": null,
+            "TGTDATE": "2027-01-11",
+            "HRSVAR": -0.5,
+            "SIMPLEDESC": "Update export columns on frmMockForm089"
+          }
+        },
+        {
+          "reqId": 90060,
+          "cells": {
+            "REQID": 90060,
+            "STATUS": "Pending Programming",
+            "PRIORITY": "High",
+            "PROGRAMMER": "José Muñoz",
+            "PGMRPEER": null,
+            "TGTDATE": "2026-12-31",
+            "HRSVAR": -3.0,
+            "SIMPLEDESC": "Convert grids on frmMockForm060"
+          }
+        }
+      ]
+    },
+    {
+      "rptId": 9011,
+      "rptType": "U",
+      "owner": "Test Developer",
+      "org": null,
+      "rptDesc": "Uses A Rejected Field Column",
+      "rptDef": "RC|SYSTEM|ERNIE V4|0:RC|REQSTATE|Open|0:FS|REQID|0|60:FS|SYSTEM|1|80:FS|BADCHAIN|2|100:FS|STATUS|3|170",
+      "parsed": {
+        "criteria": [
+          {
+            "field": "SYSTEM",
+            "value": "ERNIE V4",
+            "n": 0
+          },
+          {
+            "field": "REQSTATE",
+            "value": "Open",
+            "n": 0
+          }
+        ],
+        "columns": [
+          {
+            "field": "REQID",
+            "position": 0,
+            "width": 60
+          },
+          {
+            "field": "SYSTEM",
+            "position": 1,
+            "width": 80
+          },
+          {
+            "field": "BADCHAIN",
+            "position": 2,
+            "width": 100
+          },
+          {
+            "field": "STATUS",
+            "position": 3,
+            "width": 170
+          }
+        ],
+        "sort": [],
+        "unknownSegments": []
+      },
+      "wordsCriteria": [
+        "System = ERNIE V4",
+        "State = Open"
+      ],
+      "wordsSort": [],
+      "status": "Ok",
+      "runnable": true,
+      "columns": [
+        {
+          "field": "REQID",
+          "display": "Req #",
+          "type": "I",
+          "width": 60,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "SYSTEM",
+          "display": "System",
+          "type": "S",
+          "width": 80,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "STATUS",
+          "display": "Status",
+          "type": "S",
+          "width": 170,
+          "memo": false,
+          "volatile": false
+        }
+      ],
+      "unsupportedParts": [
+        {
+          "segment": "FS|BADCHAIN|2|100",
+          "reason": "EXPRESSION_REJECTED"
+        }
+      ],
+      "clockDependentColumns": [],
+      "rowCount": 19,
+      "rows": [
+        90022,
+        90028,
+        90031,
+        90032,
+        90037,
+        90052,
+        90067,
+        90076,
+        90083,
+        90087,
+        90088,
+        90101,
+        90116,
+        90122,
+        90125,
+        90135,
+        90136,
+        90146,
+        90154
+      ],
+      "firstRows": [
+        {
+          "reqId": 90022,
+          "cells": {
+            "REQID": 90022,
+            "SYSTEM": "ERNIE V4",
+            "STATUS": "Programming In Progress"
+          }
+        },
+        {
+          "reqId": 90028,
+          "cells": {
+            "REQID": 90028,
+            "SYSTEM": "ERNIE V4",
+            "STATUS": "Pending Programming"
+          }
+        },
+        {
+          "reqId": 90031,
+          "cells": {
+            "REQID": 90031,
+            "SYSTEM": "ERNIE V4",
+            "STATUS": "Programming In Progress"
+          }
+        },
+        {
+          "reqId": 90032,
+          "cells": {
+            "REQID": 90032,
+            "SYSTEM": "ERNIE V4",
+            "STATUS": "Programming In Progress"
+          }
+        },
+        {
+          "reqId": 90037,
+          "cells": {
+            "REQID": 90037,
+            "SYSTEM": "ERNIE V4",
+            "STATUS": "Programming In Progress"
+          }
+        }
+      ]
+    },
+    {
+      "rptId": 9012,
+      "rptType": "U",
+      "owner": "Test Developer",
+      "org": null,
+      "rptDesc": "Filters On A Rejected Field",
+      "rptDef": "RC|B|A|0:RC|x||0:FS|REQID|0|60:FS|STATUS|1|170",
+      "parsed": {
+        "criteria": [
+          {
+            "field": "B",
+            "value": "A",
+            "n": 0
+          },
+          {
+            "field": "x",
+            "value": "",
+            "n": 0
+          }
+        ],
+        "columns": [
+          {
+            "field": "REQID",
+            "position": 0,
+            "width": 60
+          },
+          {
+            "field": "STATUS",
+            "position": 1,
+            "width": 170
+          }
+        ],
+        "sort": [],
+        "unknownSegments": []
+      },
+      "wordsCriteria": [
+        "B = A",
+        "x = "
+      ],
+      "wordsSort": [],
+      "status": "NotRunnable",
+      "runnable": false,
+      "columns": [],
+      "unsupportedParts": [
+        {
+          "segment": "RC|B|A|0",
+          "reason": "CRITERION_FIELD_NOT_IN_CATALOG"
+        },
+        {
+          "segment": "RC|x||0",
+          "reason": "CRITERION_FIELD_NOT_IN_CATALOG"
+        }
+      ],
+      "clockDependentColumns": [],
+      "rowCount": 0,
+      "rows": []
+    },
+    {
+      "rptId": 9013,
+      "rptType": "U",
+      "owner": "José Muñoz",
+      "org": null,
+      "rptDesc": "Legacy Layout With Removed Field",
+      "rptDef": "RC|REQSTATE|Open|0:RC|PROGRAMMER|José Muñoz|0:FS|REQID|0|60:FS|OLDFIELD|1|90:FS|STATUS|2|170:FS|TGTDATE|3|90:OB|TGTDATE|Ascending|0",
+      "parsed": {
+        "criteria": [
+          {
+            "field": "REQSTATE",
+            "value": "Open",
+            "n": 0
+          },
+          {
+            "field": "PROGRAMMER",
+            "value": "José Muñoz",
+            "n": 0
+          }
+        ],
+        "columns": [
+          {
+            "field": "REQID",
+            "position": 0,
+            "width": 60
+          },
+          {
+            "field": "OLDFIELD",
+            "position": 1,
+            "width": 90
+          },
+          {
+            "field": "STATUS",
+            "position": 2,
+            "width": 170
+          },
+          {
+            "field": "TGTDATE",
+            "position": 3,
+            "width": 90
+          }
+        ],
+        "sort": [
+          {
+            "field": "TGTDATE",
+            "direction": "Ascending",
+            "n": 0
+          }
+        ],
+        "unknownSegments": []
+      },
+      "wordsCriteria": [
+        "State = Open",
+        "Programmer = José Muñoz"
+      ],
+      "wordsSort": [
+        "Target Date (ascending)"
+      ],
+      "status": "Ok",
+      "runnable": true,
+      "columns": [
+        {
+          "field": "REQID",
+          "display": "Req #",
+          "type": "I",
+          "width": 60,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "STATUS",
+          "display": "Status",
+          "type": "S",
+          "width": 170,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "TGTDATE",
+          "display": "Target Date",
+          "type": "D",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        }
+      ],
+      "unsupportedParts": [
+        {
+          "segment": "FS|OLDFIELD|1|90",
+          "reason": "FIELD_NOT_IN_CATALOG"
+        }
+      ],
+      "clockDependentColumns": [],
+      "rowCount": 19,
+      "rows": [
+        90150,
+        90105,
+        90159,
+        90141,
+        90087,
+        90132,
+        90020,
+        90096,
+        90002,
+        90012,
+        90033,
+        90123,
+        90011,
+        90046,
+        90114,
+        90060,
+        90043,
+        90069,
+        90078
+      ],
+      "firstRows": [
+        {
+          "reqId": 90150,
+          "cells": {
+            "REQID": 90150,
+            "STATUS": "Programming In Progress",
+            "TGTDATE": null
+          }
+        },
+        {
+          "reqId": 90105,
+          "cells": {
+            "REQID": 90105,
+            "STATUS": "Programming Complete, Ready To Deploy",
+            "TGTDATE": "2026-10-30"
+          }
+        },
+        {
+          "reqId": 90159,
+          "cells": {
+            "REQID": 90159,
+            "STATUS": "Programming In Progress",
+            "TGTDATE": "2026-11-13"
+          }
+        },
+        {
+          "reqId": 90141,
+          "cells": {
+            "REQID": 90141,
+            "STATUS": "Pending Programming",
+            "TGTDATE": "2026-11-19"
+          }
+        },
+        {
+          "reqId": 90087,
+          "cells": {
+            "REQID": 90087,
+            "STATUS": "Pending Programming",
+            "TGTDATE": "2026-12-18"
+          }
+        }
+      ]
+    },
+    {
+      "rptId": 9014,
+      "rptType": "U",
+      "owner": "Sean O'Brien",
+      "org": null,
+      "rptDesc": "Report With A Future Segment",
+      "rptDef": "RC|SYSTEM|ERNIE Web|0:RC|REQSTATE|Open|0:RC|PROGRAMMER|Sean O'Brien|0:FS|REQID|0|60:FS|STATUS|1|170:FS|TGTDATE|2|90:FS|SIMPLEDESC|3|300:OB|REQID|Ascending|0:XX|FOO|bar|0",
+      "parsed": {
+        "criteria": [
+          {
+            "field": "SYSTEM",
+            "value": "ERNIE Web",
+            "n": 0
+          },
+          {
+            "field": "REQSTATE",
+            "value": "Open",
+            "n": 0
+          },
+          {
+            "field": "PROGRAMMER",
+            "value": "Sean O'Brien",
+            "n": 0
+          }
+        ],
+        "columns": [
+          {
+            "field": "REQID",
+            "position": 0,
+            "width": 60
+          },
+          {
+            "field": "STATUS",
+            "position": 1,
+            "width": 170
+          },
+          {
+            "field": "TGTDATE",
+            "position": 2,
+            "width": 90
+          },
+          {
+            "field": "SIMPLEDESC",
+            "position": 3,
+            "width": 300
+          }
+        ],
+        "sort": [
+          {
+            "field": "REQID",
+            "direction": "Ascending",
+            "n": 0
+          }
+        ],
+        "unknownSegments": [
+          {
+            "segment": "XX|FOO|bar|0",
+            "reason": "UNKNOWN_SEGMENT_TYPE"
+          }
+        ]
+      },
+      "wordsCriteria": [
+        "System = ERNIE Web",
+        "State = Open",
+        "Programmer = Sean O'Brien"
+      ],
+      "wordsSort": [
+        "Req # (ascending)"
+      ],
+      "status": "Ok",
+      "runnable": true,
+      "columns": [
+        {
+          "field": "REQID",
+          "display": "Req #",
+          "type": "I",
+          "width": 60,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "STATUS",
+          "display": "Status",
+          "type": "S",
+          "width": 170,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "TGTDATE",
+          "display": "Target Date",
+          "type": "D",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "SIMPLEDESC",
+          "display": "Description",
+          "type": "S",
+          "width": 300,
+          "memo": false,
+          "volatile": false
+        }
+      ],
+      "unsupportedParts": [
+        {
+          "segment": "XX|FOO|bar|0",
+          "reason": "UNKNOWN_SEGMENT_TYPE"
+        }
+      ],
+      "clockDependentColumns": [],
+      "rowCount": 6,
+      "rows": [
+        90041,
+        90053,
+        90064,
+        90082,
+        90127,
+        90145
+      ],
+      "firstRows": [
+        {
+          "reqId": 90041,
+          "cells": {
+            "REQID": 90041,
+            "STATUS": "Pending Programming",
+            "TGTDATE": "2026-12-29",
+            "SIMPLEDESC": "Run Phase III review process prompt on frmMockForm041 <script>alert(1)</script>"
+          }
+        },
+        {
+          "reqId": 90053,
+          "cells": {
+            "REQID": 90053,
+            "STATUS": "Programming In Progress",
+            "TGTDATE": "2026-12-18",
+            "SIMPLEDESC": "Convert grids on frmMockForm053"
+          }
+        },
+        {
+          "reqId": 90064,
+          "cells": {
+            "REQID": 90064,
+            "STATUS": "Programming Complete, Ready To Deploy",
+            "TGTDATE": "2027-01-22",
+            "SIMPLEDESC": "Run Phase III review process prompt on frmMockForm064"
+          }
+        },
+        {
+          "reqId": 90082,
+          "cells": {
+            "REQID": 90082,
+            "STATUS": "Programming In Progress",
+            "TGTDATE": "2026-11-17",
+            "SIMPLEDESC": "Update export columns on frmMockForm082"
+          }
+        },
+        {
+          "reqId": 90127,
+          "cells": {
+            "REQID": 90127,
+            "STATUS": "Pending Programming",
+            "TGTDATE": "2026-12-18",
+            "SIMPLEDESC": "Run Phase III review process prompt on frmMockForm127"
+          }
+        }
+      ]
+    },
+    {
+      "rptId": 9015,
+      "rptType": "U",
+      "owner": "Anne-Marie Dupont",
+      "org": null,
+      "rptDesc": "Empty Draft",
+      "rptDef": "",
+      "parsed": {
+        "criteria": [],
+        "columns": [],
+        "sort": [],
+        "unknownSegments": []
+      },
+      "wordsCriteria": [],
+      "wordsSort": [],
+      "status": "EmptyDefinition",
+      "runnable": false,
+      "columns": [],
+      "unsupportedParts": [
+        {
+          "segment": "",
+          "reason": "EMPTY_DEFINITION"
+        }
+      ],
+      "clockDependentColumns": [],
+      "rowCount": 0,
+      "rows": []
+    },
+    {
+      "rptId": 9016,
+      "rptType": "O",
+      "owner": "Anne-Marie Dupont",
+      "org": "Alpha Team",
+      "rptDesc": "Alpha V4 Work By Developer",
+      "rptDef": "RC|SYSTEM|ERNIE V4|0:RC|REQSTATE|Open|0:FS|REQID|0|60:FS|STATUS|1|170:FS|PROGRAMMER|2|120:FS|PGMRPEER|3|120:FS|LEAD|4|100:FS|TGTDATE|5|90:FS|ESTPGMRHRS|6|70:FS|ACTPGMRHRS|7|70:FS|PRIORITY|8|70:FS|RELEASEDESC|9|80:FS|AFFMED|10|60:FS|SIMPLEDESC|11|300:OB|PROGRAMMER|Ascending|0:OB|TGTDATE|Ascending|1",
+      "parsed": {
+        "criteria": [
+          {
+            "field": "SYSTEM",
+            "value": "ERNIE V4",
+            "n": 0
+          },
+          {
+            "field": "REQSTATE",
+            "value": "Open",
+            "n": 0
+          }
+        ],
+        "columns": [
+          {
+            "field": "REQID",
+            "position": 0,
+            "width": 60
+          },
+          {
+            "field": "STATUS",
+            "position": 1,
+            "width": 170
+          },
+          {
+            "field": "PROGRAMMER",
+            "position": 2,
+            "width": 120
+          },
+          {
+            "field": "PGMRPEER",
+            "position": 3,
+            "width": 120
+          },
+          {
+            "field": "LEAD",
+            "position": 4,
+            "width": 100
+          },
+          {
+            "field": "TGTDATE",
+            "position": 5,
+            "width": 90
+          },
+          {
+            "field": "ESTPGMRHRS",
+            "position": 6,
+            "width": 70
+          },
+          {
+            "field": "ACTPGMRHRS",
+            "position": 7,
+            "width": 70
+          },
+          {
+            "field": "PRIORITY",
+            "position": 8,
+            "width": 70
+          },
+          {
+            "field": "RELEASEDESC",
+            "position": 9,
+            "width": 80
+          },
+          {
+            "field": "AFFMED",
+            "position": 10,
+            "width": 60
+          },
+          {
+            "field": "SIMPLEDESC",
+            "position": 11,
+            "width": 300
+          }
+        ],
+        "sort": [
+          {
+            "field": "PROGRAMMER",
+            "direction": "Ascending",
+            "n": 0
+          },
+          {
+            "field": "TGTDATE",
+            "direction": "Ascending",
+            "n": 1
+          }
+        ],
+        "unknownSegments": []
+      },
+      "wordsCriteria": [
+        "System = ERNIE V4",
+        "State = Open"
+      ],
+      "wordsSort": [
+        "Programmer (ascending)",
+        "Target Date (ascending)"
+      ],
+      "status": "Ok",
+      "runnable": true,
+      "columns": [
+        {
+          "field": "REQID",
+          "display": "Req #",
+          "type": "I",
+          "width": 60,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "STATUS",
+          "display": "Status",
+          "type": "S",
+          "width": 170,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PROGRAMMER",
+          "display": "Programmer",
+          "type": "S",
+          "width": 120,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PGMRPEER",
+          "display": "Peer Reviewer",
+          "type": "S",
+          "width": 120,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "LEAD",
+          "display": "Lead",
+          "type": "S",
+          "width": 100,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "TGTDATE",
+          "display": "Target Date",
+          "type": "D",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "ESTPGMRHRS",
+          "display": "Est Pgmr Hrs",
+          "type": "R",
+          "width": 70,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "ACTPGMRHRS",
+          "display": "Act Pgmr Hrs",
+          "type": "R",
+          "width": 70,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PRIORITY",
+          "display": "Priority",
+          "type": "S",
+          "width": 70,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "RELEASEDESC",
+          "display": "Release",
+          "type": "S",
+          "width": 80,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "AFFMED",
+          "display": "Affects Medical",
+          "type": "B",
+          "width": 60,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "SIMPLEDESC",
+          "display": "Description",
+          "type": "S",
+          "width": 300,
+          "memo": false,
+          "volatile": false
+        }
+      ],
+      "unsupportedParts": [],
+      "clockDependentColumns": [],
+      "rowCount": 19,
+      "rows": [
+        90067,
+        90146,
+        90122,
+        90032,
+        90135,
+        90101,
+        90083,
+        90088,
+        90087,
+        90031,
+        90076,
+        90136,
+        90037,
+        90028,
+        90154,
+        90125,
+        90052,
+        90116,
+        90022
+      ],
+      "firstRows": [
+        {
+          "reqId": 90067,
+          "cells": {
+            "REQID": 90067,
+            "STATUS": "Pending Coding Estimate",
+            "PROGRAMMER": null,
+            "PGMRPEER": null,
+            "LEAD": "Diego Alvarez",
+            "TGTDATE": "2026-12-18",
+            "ESTPGMRHRS": 3.5,
+            "ACTPGMRHRS": null,
+            "PRIORITY": "Low",
+            "RELEASEDESC": "MR-2612",
+            "AFFMED": true,
+            "SIMPLEDESC": "Convert grids on frmMockForm067"
+          }
+        },
+        {
+          "reqId": 90146,
+          "cells": {
+            "REQID": 90146,
+            "STATUS": "Pending Coding Estimate",
+            "PROGRAMMER": null,
+            "PGMRPEER": null,
+            "LEAD": "Fatima Al-Sayed",
+            "TGTDATE": "2026-12-21",
+            "ESTPGMRHRS": 2.5,
+            "ACTPGMRHRS": null,
+            "PRIORITY": "Low",
+            "RELEASEDESC": "MR-2701",
+            "AFFMED": true,
+            "SIMPLEDESC": "Add pending-changes tracking to frmMockForm146"
+          }
+        },
+        {
+          "reqId": 90122,
+          "cells": {
+            "REQID": 90122,
+            "STATUS": "Programming In Progress",
+            "PROGRAMMER": "Anne-Marie Dupont",
+            "PGMRPEER": "Priya Raman",
+            "LEAD": "Anne-Marie Dupont",
+            "TGTDATE": "2026-10-26",
+            "ESTPGMRHRS": 3.5,
+            "ACTPGMRHRS": 1.75,
+            "PRIORITY": "High",
+            "RELEASEDESC": "MR-2610",
+            "AFFMED": false,
+            "SIMPLEDESC": "Fix returned items on frmMockForm122"
+          }
+        },
+        {
+          "reqId": 90032,
+          "cells": {
+            "REQID": 90032,
+            "STATUS": "Programming In Progress",
+            "PROGRAMMER": "Anne-Marie Dupont",
+            "PGMRPEER": "Sean O'Brien",
+            "LEAD": null,
+            "TGTDATE": "2026-12-19",
+            "ESTPGMRHRS": 2.0,
+            "ACTPGMRHRS": 1.0,
+            "PRIORITY": "High",
+            "RELEASEDESC": "MR-2701",
+            "AFFMED": true,
+            "SIMPLEDESC": "Convert grids on frmMockForm032"
+          }
+        },
+        {
+          "reqId": 90135,
+          "cells": {
+            "REQID": 90135,
+            "STATUS": "Pending Test",
+            "PROGRAMMER": "Chris Lee",
+            "PGMRPEER": "Tomasz Kowalski",
+            "LEAD": null,
+            "TGTDATE": "2026-11-03",
+            "ESTPGMRHRS": 24.5,
+            "ACTPGMRHRS": 24.5,
+            "PRIORITY": "Medium",
+            "RELEASEDESC": "MR-2611",
+            "AFFMED": false,
+            "SIMPLEDESC": "Run review process prompt on frmMockForm135"
+          }
+        }
+      ]
+    },
+    {
+      "rptId": 9017,
+      "rptType": "O",
+      "owner": "Anne-Marie Dupont",
+      "org": "Bravo Team",
+      "rptDesc": "Bravo Peer Review Queue",
+      "rptDef": "RC|STATUS|Pending Programming Peer Review|0:FS|REQID|0|60:FS|SYSTEM|1|80:FS|PROGRAMMER|2|120:FS|PGMRPEER|3|120:FS|TGTDATE|4|90:FS|PEERDUE|5|90:FS|SIMPLEDESC|6|300:OB|PGMRPEER|Ascending|0:OB|TGTDATE|Ascending|1",
+      "parsed": {
+        "criteria": [
+          {
+            "field": "STATUS",
+            "value": "Pending Programming Peer Review",
+            "n": 0
+          }
+        ],
+        "columns": [
+          {
+            "field": "REQID",
+            "position": 0,
+            "width": 60
+          },
+          {
+            "field": "SYSTEM",
+            "position": 1,
+            "width": 80
+          },
+          {
+            "field": "PROGRAMMER",
+            "position": 2,
+            "width": 120
+          },
+          {
+            "field": "PGMRPEER",
+            "position": 3,
+            "width": 120
+          },
+          {
+            "field": "TGTDATE",
+            "position": 4,
+            "width": 90
+          },
+          {
+            "field": "PEERDUE",
+            "position": 5,
+            "width": 90
+          },
+          {
+            "field": "SIMPLEDESC",
+            "position": 6,
+            "width": 300
+          }
+        ],
+        "sort": [
+          {
+            "field": "PGMRPEER",
+            "direction": "Ascending",
+            "n": 0
+          },
+          {
+            "field": "TGTDATE",
+            "direction": "Ascending",
+            "n": 1
+          }
+        ],
+        "unknownSegments": []
+      },
+      "wordsCriteria": [
+        "Status = Pending Programming Peer Review"
+      ],
+      "wordsSort": [
+        "Peer Reviewer (ascending)",
+        "Target Date (ascending)"
+      ],
+      "status": "Ok",
+      "runnable": true,
+      "columns": [
+        {
+          "field": "REQID",
+          "display": "Req #",
+          "type": "I",
+          "width": 60,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "SYSTEM",
+          "display": "System",
+          "type": "S",
+          "width": 80,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PROGRAMMER",
+          "display": "Programmer",
+          "type": "S",
+          "width": 120,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PGMRPEER",
+          "display": "Peer Reviewer",
+          "type": "S",
+          "width": 120,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "TGTDATE",
+          "display": "Target Date",
+          "type": "D",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PEERDUE",
+          "display": "Peer Due",
+          "type": "D",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "SIMPLEDESC",
+          "display": "Description",
+          "type": "S",
+          "width": 300,
+          "memo": false,
+          "volatile": false
+        }
+      ],
+      "unsupportedParts": [],
+      "clockDependentColumns": [],
+      "rowCount": 17,
+      "rows": [
+        90085,
+        90050,
+        90134,
+        90116,
+        90121,
+        90145,
+        90010,
+        90110,
+        90054,
+        90077,
+        90114,
+        90098,
+        90088,
+        90104,
+        90002,
+        90012,
+        90119
+      ],
+      "firstRows": [
+        {
+          "reqId": 90085,
+          "cells": {
+            "REQID": 90085,
+            "SYSTEM": "ERNIE Web",
+            "PROGRAMMER": "Priya Raman",
+            "PGMRPEER": "Anne-Marie Dupont",
+            "TGTDATE": "2026-10-28",
+            "PEERDUE": "2026-10-27",
+            "SIMPLEDESC": "Run Phase III review process prompt on frmMockForm085"
+          }
+        },
+        {
+          "reqId": 90050,
+          "cells": {
+            "REQID": 90050,
+            "SYSTEM": "ERNIE Web",
+            "PROGRAMMER": "Chris Lee",
+            "PGMRPEER": "Chris Lee",
+            "TGTDATE": "2026-12-23",
+            "PEERDUE": "2026-12-22",
+            "SIMPLEDESC": "Run Phase III review process prompt on frmMockForm050"
+          }
+        },
+        {
+          "reqId": 90134,
+          "cells": {
+            "REQID": 90134,
+            "SYSTEM": "ERNIE Web",
+            "PROGRAMMER": "Tomasz Kowalski",
+            "PGMRPEER": "Diego Alvarez",
+            "TGTDATE": "2027-01-15",
+            "PEERDUE": "2027-01-14",
+            "SIMPLEDESC": "Run Phase III review process prompt on frmMockForm134"
+          }
+        },
+        {
+          "reqId": 90116,
+          "cells": {
+            "REQID": 90116,
+            "SYSTEM": "ERNIE V4",
+            "PROGRAMMER": "Tomasz Kowalski",
+            "PGMRPEER": "Fatima Al-Sayed",
+            "TGTDATE": "2026-12-21",
+            "PEERDUE": "2026-12-18",
+            "SIMPLEDESC": "Convert grids on frmMockForm116"
+          }
+        },
+        {
+          "reqId": 90121,
+          "cells": {
+            "REQID": 90121,
+            "SYSTEM": "ERNIE Web",
+            "PROGRAMMER": "Priya Raman",
+            "PGMRPEER": "Hannah Fischer",
+            "TGTDATE": "2026-11-09",
+            "PEERDUE": "2026-11-06",
+            "SIMPLEDESC": "Run review process prompt on frmMockForm121"
+          }
+        }
+      ]
+    },
+    {
+      "rptId": 9018,
+      "rptType": "O",
+      "owner": "Anne-Marie Dupont",
+      "org": "Charlie Team",
+      "rptDesc": "Charlie Proposal Window",
+      "rptDef": "RC|SYSTEM|ERNIE Proposal|0:RC|TGTDATESTART|12/18/2026|0:RC|TGTDATEEND|02/28/2027|0:FS|REQID|0|60:FS|STATUS|1|170:FS|TGTDATE|2|90:FS|RELDATE|3|90:FS|PGMRDUE|4|90:FS|SIMPLEDESC|5|300:OB|TGTDATE|Ascending|0",
+      "parsed": {
+        "criteria": [
+          {
+            "field": "SYSTEM",
+            "value": "ERNIE Proposal",
+            "n": 0
+          },
+          {
+            "field": "TGTDATESTART",
+            "value": "12/18/2026",
+            "n": 0
+          },
+          {
+            "field": "TGTDATEEND",
+            "value": "02/28/2027",
+            "n": 0
+          }
+        ],
+        "columns": [
+          {
+            "field": "REQID",
+            "position": 0,
+            "width": 60
+          },
+          {
+            "field": "STATUS",
+            "position": 1,
+            "width": 170
+          },
+          {
+            "field": "TGTDATE",
+            "position": 2,
+            "width": 90
+          },
+          {
+            "field": "RELDATE",
+            "position": 3,
+            "width": 90
+          },
+          {
+            "field": "PGMRDUE",
+            "position": 4,
+            "width": 90
+          },
+          {
+            "field": "SIMPLEDESC",
+            "position": 5,
+            "width": 300
+          }
+        ],
+        "sort": [
+          {
+            "field": "TGTDATE",
+            "direction": "Ascending",
+            "n": 0
+          }
+        ],
+        "unknownSegments": []
+      },
+      "wordsCriteria": [
+        "System = ERNIE Proposal",
+        "Target Date from 12/18/2026",
+        "Target Date to 02/28/2027"
+      ],
+      "wordsSort": [
+        "Target Date (ascending)"
+      ],
+      "status": "Ok",
+      "runnable": true,
+      "columns": [
+        {
+          "field": "REQID",
+          "display": "Req #",
+          "type": "I",
+          "width": 60,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "STATUS",
+          "display": "Status",
+          "type": "S",
+          "width": 170,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "TGTDATE",
+          "display": "Target Date",
+          "type": "D",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "RELDATE",
+          "display": "Release Date",
+          "type": "D",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "PGMRDUE",
+          "display": "Pgmr Due",
+          "type": "D",
+          "width": 90,
+          "memo": false,
+          "volatile": false
+        },
+        {
+          "field": "SIMPLEDESC",
+          "display": "Description",
+          "type": "S",
+          "width": 300,
+          "memo": false,
+          "volatile": false
+        }
+      ],
+      "unsupportedParts": [],
+      "clockDependentColumns": [],
+      "rowCount": 6,
+      "rows": [
+        90112,
+        90033,
+        90123,
+        90157,
+        90049,
+        90118
+      ],
+      "firstRows": [
+        {
+          "reqId": 90112,
+          "cells": {
+            "REQID": 90112,
+            "STATUS": "Pending Test",
+            "TGTDATE": "2026-12-19",
+            "RELDATE": "2027-01-22",
+            "PGMRDUE": "2026-12-16",
+            "SIMPLEDESC": "Update proposal letter template 112"
+          }
+        },
+        {
+          "reqId": 90033,
+          "cells": {
+            "REQID": 90033,
+            "STATUS": "Pending Test",
+            "TGTDATE": "2026-12-23",
+            "RELDATE": "2027-01-22",
+            "PGMRDUE": "2026-12-18",
+            "SIMPLEDESC": "Update export columns on frmMockForm033"
+          }
+        },
+        {
+          "reqId": 90123,
+          "cells": {
+            "REQID": 90123,
+            "STATUS": "Programming In Progress",
+            "TGTDATE": "2026-12-23",
+            "RELDATE": "2027-01-22",
+            "PGMRDUE": "2026-12-18",
+            "SIMPLEDESC": "Convert grids on frmMockForm123"
+          }
+        },
+        {
+          "reqId": 90157,
+          "cells": {
+            "REQID": 90157,
+            "STATUS": "Programming In Progress",
+            "TGTDATE": "2026-12-23",
+            "RELDATE": "2027-01-22",
+            "PGMRDUE": "2026-12-18",
+            "SIMPLEDESC": "Fix returned items on frmMockForm157"
+          }
+        },
+        {
+          "reqId": 90049,
+          "cells": {
+            "REQID": 90049,
+            "STATUS": "Pending Programming",
+            "TGTDATE": "2026-12-30",
+            "RELDATE": "2027-01-22",
+            "PGMRDUE": "2026-12-25",
+            "SIMPLEDESC": "Run Phase III review process prompt on frmMockForm049"
+          }
+        }
+      ]
+    }
+  ]
+}

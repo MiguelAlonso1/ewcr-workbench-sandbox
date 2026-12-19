@@ -1,0 +1,7 @@
+.detail-link {
+    overflow-wrap: anywhere;
+}
+.detail-link ::deep .mud-icon-root {
+    vertical-align: text-bottom;
+    margin-inline-start: .2rem;
+}

@@ -1,0 +1,33 @@
+.profile-page {
+    display: grid;
+    gap: 16px;
+}
+
+.profile-page ::deep .profile-portrait {
+    width: 96px;
+    height: 96px;
+    flex-shrink: 0;
+    font-size: 2rem;
+}
+
+.profile-page ::deep .profile-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px 14px;
+    margin: 12px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.profile-fields dt {
+    color: var(--mud-palette-text-secondary);
+}
+
+.profile-fields dd {
+    margin: 0;
+}

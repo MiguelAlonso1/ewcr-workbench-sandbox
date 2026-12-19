@@ -1,0 +1,959 @@
+{
+  "description": "Reconciliation findings per scenario (see scenarios\\reconciliation-scenarios.md for the rule definitions). The rule oracle in generator\\lib\\Golden.ps1 produced these and the generator refuses to write them if they differ from the intended result of each scenario.",
+  "scenarios": [
+    {
+      "id": "S01",
+      "ewcr": 90001,
+      "workflow": "direct-to-master",
+      "title": "Code on master, ACRS still Programming In Progress, tracker up to date",
+      "observations": {
+        "acrs": {
+          "state": "Ok",
+          "reqState": "Open",
+          "status": "Programming In Progress",
+          "environment": "Programming",
+          "dateImplemented": null,
+          "dateForCurrentEnvironment": "2026-12-09",
+          "peerReviewerHoldsCurrentRole": false
+        },
+        "git": {
+          "state": "Ok",
+          "commits": [
+            {
+              "ref": "c-90001-a",
+              "date": "2026-12-10",
+              "onMaster": true,
+              "isMerge": false
+            }
+          ],
+          "commitSets": 1
+        },
+        "github": {
+          "state": "Ok",
+          "fixture": "",
+          "pullRequests": []
+        },
+        "tracker": {
+          "present": true,
+          "lastUpdate": "2026-12-17"
+        }
+      },
+      "expectedFindings": [
+        {
+          "code": "MERGED_ACRS_ACTIVE",
+          "severity": "info",
+          "sources": [
+            "acrs",
+            "git"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "ewcr": 90002,
+      "workflow": "direct-to-master",
+      "title": "Code on master, ACRS waiting for the peer reviewer (reviewer holds the current role)",
+      "observations": {
+        "acrs": {
+          "state": "Ok",
+          "reqState": "Open",
+          "status": "Pending Programming Peer Review",
+          "environment": "Programming",
+          "dateImplemented": null,
+          "dateForCurrentEnvironment": "2026-12-04",
+          "peerReviewerHoldsCurrentRole": true
+        },
+        "git": {
+          "state": "Ok",
+          "commits": [
+            {
+              "ref": "c-90002-a",
+              "date": "2026-12-11",
+              "onMaster": true,
+              "isMerge": false
+            }
+          ],
+          "commitSets": 1
+        },
+        "github": {
+          "state": "Ok",
+          "fixture": "",
+          "pullRequests": []
+        },
+        "tracker": {
+          "present": true,
+          "lastUpdate": "2026-12-17"
+        }
+      },
+      "expectedFindings": [
+        {
+          "code": "PEER_REVIEW_PENDING",
+          "severity": "info",
+          "sources": [
+            "acrs"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "ewcr": 90003,
+      "workflow": "direct-to-master",
+      "title": "Implemented in ACRS, commit on master, tracker last updated before the commit",
+      "observations": {
+        "acrs": {
+          "state": "Ok",
+          "reqState": "Closed",
+          "status": "Implemented",
+          "environment": "Prod",
+          "dateImplemented": "2026-12-16",
+          "dateForCurrentEnvironment": "2026-12-16",
+          "peerReviewerHoldsCurrentRole": false
+        },
+        "git": {
+          "state": "Ok",
+          "commits": [
+            {
+              "ref": "c-90003-a",
+              "date": "2026-12-11",
+              "onMaster": true,
+              "isMerge": false
+            }
+          ],
+          "commitSets": 1
+        },
+        "github": {
+          "state": "Ok",
+          "fixture": "",
+          "pullRequests": []
+        },
+        "tracker": {
+          "present": true,
+          "lastUpdate": "2026-12-09"
+        }
+      },
+      "expectedFindings": [
+        {
+          "code": "TRACKER_BEHIND",
+          "severity": "info",
+          "sources": [
+            "tracker",
+            "git"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "ewcr": 90004,
+      "workflow": "direct-to-master",
+      "title": "Mirror of the real EWCR 20500 case: on master (lower-case \"ewcr90004\" subject plus a merge commit that mentions it), ACRS active, tracker older than the newest commit",
+      "observations": {
+        "acrs": {
+          "state": "Ok",
+          "reqState": "Open",
+          "status": "Programming In Progress",
+          "environment": "Programming",
+          "dateImplemented": null,
+          "dateForCurrentEnvironment": "2026-12-10",
+          "peerReviewerHoldsCurrentRole": false
+        },
+        "git": {
+          "state": "Ok",
+          "commits": [
+            {
+              "ref": "c-90004-a",
+              "date": "2026-12-14",
+              "onMaster": true,
+              "isMerge": false
+            },
+            {
+              "ref": "m-origin-2",
+              "date": "2026-12-16",
+              "onMaster": true,
+              "isMerge": true
+            }
+          ],
+          "commitSets": 1
+        },
+        "github": {
+          "state": "Ok",
+          "fixture": "",
+          "pullRequests": []
+        },
+        "tracker": {
+          "present": true,
+          "lastUpdate": "2026-12-12"
+        }
+      },
+      "expectedFindings": [
+        {
+          "code": "MERGED_ACRS_ACTIVE",
+          "severity": "info",
+          "sources": [
+            "acrs",
+            "git"
+          ],
+          "confidence": "high"
+        },
+        {
+          "code": "TRACKER_BEHIND",
+          "severity": "info",
+          "sources": [
+            "tracker",
+            "git"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "ewcr": 90005,
+      "workflow": "direct-to-master",
+      "title": "Only commit is on branch EWCR/90005-MockForm-P3, not an ancestor of origin/master",
+      "observations": {
+        "acrs": {
+          "state": "Ok",
+          "reqState": "Open",
+          "status": "Programming In Progress",
+          "environment": "Programming",
+          "dateImplemented": null,
+          "dateForCurrentEnvironment": "2026-12-15",
+          "peerReviewerHoldsCurrentRole": false
+        },
+        "git": {
+          "state": "Ok",
+          "commits": [
+            {
+              "ref": "c-90005-a",
+              "date": "2026-12-17",
+              "onMaster": false,
+              "isMerge": false
+            }
+          ],
+          "commitSets": 1
+        },
+        "github": {
+          "state": "Ok",
+          "fixture": "",
+          "pullRequests": []
+        },
+        "tracker": {
+          "present": true,
+          "lastUpdate": "2026-12-17"
+        }
+      },
+      "expectedFindings": [
+        {
+          "code": "COMMIT_NOT_ON_MASTER",
+          "severity": "warning",
+          "sources": [
+            "git"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "ewcr": 90006,
+      "workflow": "direct-to-master",
+      "title": "Two commit sets 7 days apart (first pass and rework), both on master, implemented",
+      "observations": {
+        "acrs": {
+          "state": "Ok",
+          "reqState": "Closed",
+          "status": "Implemented",
+          "environment": "Prod",
+          "dateImplemented": "2026-12-17",
+          "dateForCurrentEnvironment": "2026-12-17",
+          "peerReviewerHoldsCurrentRole": false
+        },
+        "git": {
+          "state": "Ok",
+          "commits": [
+            {
+              "ref": "c-90006-a",
+              "date": "2026-12-08",
+              "onMaster": true,
+              "isMerge": false
+            },
+            {
+              "ref": "c-90006-b",
+              "date": "2026-12-15",
+              "onMaster": true,
+              "isMerge": false
+            }
+          ],
+          "commitSets": 2
+        },
+        "github": {
+          "state": "Ok",
+          "fixture": "",
+          "pullRequests": []
+        },
+        "tracker": {
+          "present": true,
+          "lastUpdate": "2026-12-17"
+        }
+      },
+      "expectedFindings": [
+        {
+          "code": "MULTIPLE_EWCR_COMMIT_SETS",
+          "severity": "info",
+          "sources": [
+            "git"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "ewcr": 90007,
+      "workflow": "direct-to-master",
+      "title": "ACRS says Implemented but git has no commit for the EWCR (git source healthy)",
+      "observations": {
+        "acrs": {
+          "state": "Ok",
+          "reqState": "Closed",
+          "status": "Implemented",
+          "environment": "Prod",
+          "dateImplemented": "2026-12-10",
+          "dateForCurrentEnvironment": "2026-12-10",
+          "peerReviewerHoldsCurrentRole": false
+        },
+        "git": {
+          "state": "Ok",
+          "commits": [],
+          "commitSets": 0
+        },
+        "github": {
+          "state": "Ok",
+          "fixture": "",
+          "pullRequests": []
+        },
+        "tracker": {
+          "present": false,
+          "lastUpdate": null
+        }
+      },
+      "expectedFindings": [
+        {
+          "code": "ACRS_DONE_NO_COMMIT",
+          "severity": "warning",
+          "sources": [
+            "acrs",
+            "git"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "id": "S08",
+      "ewcr": 90008,
+      "workflow": "direct-to-master",
+      "title": "ACRS In UAT, commit on master, but no UAT date and no dateImplemented in ACRS",
+      "observations": {
+        "acrs": {
+          "state": "Ok",
+          "reqState": "Open",
+          "status": "In UAT",
+          "environment": "UAT",
+          "dateImplemented": null,
+          "dateForCurrentEnvironment": null,
+          "peerReviewerHoldsCurrentRole": false
+        },
+        "git": {
+          "state": "Ok",
+          "commits": [
+            {
+              "ref": "c-90008-a",
+              "date": "2026-12-12",
+              "onMaster": true,
+              "isMerge": false
+            }
+          ],
+          "commitSets": 1
+        },
+        "github": {
+          "state": "Ok",
+          "fixture": "",
+          "pullRequests": []
+        },
+        "tracker": {
+          "present": true,
+          "lastUpdate": "2026-12-16"
+        }
+      },
+      "expectedFindings": [
+        {
+          "code": "DEPLOYMENT_UNVERIFIED",
+          "severity": "info",
+          "sources": [
+            "acrs",
+            "git"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "id": "S09",
+      "ewcr": 90009,
+      "workflow": "direct-to-master",
+      "title": "One commit references two EWCRs (90009 and 90010): found for 90009",
+      "observations": {
+        "acrs": {
+          "state": "Ok",
+          "reqState": "Open",
+          "status": "Programming In Progress",
+          "environment": "Programming",
+          "dateImplemented": null,
+          "dateForCurrentEnvironment": "2026-12-05",
+          "peerReviewerHoldsCurrentRole": false
+        },
+        "git": {
+          "state": "Ok",
+          "commits": [
+            {
+              "ref": "c-90009-90010",
+              "date": "2026-12-14",
+              "onMaster": true,
+              "isMerge": false
+            }
+          ],
+          "commitSets": 1
+        },
+        "github": {
+          "state": "Ok",
+          "fixture": "",
+          "pullRequests": []
+        },
+        "tracker": {
+          "present": true,
+          "lastUpdate": "2026-12-17"
+        }
+      },
+      "expectedFindings": [
+        {
+          "code": "MERGED_ACRS_ACTIVE",
+          "severity": "info",
+          "sources": [
+            "acrs",
+            "git"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "ewcr": 90010,
+      "workflow": "direct-to-master",
+      "title": "Same shared commit: found for 90010, ACRS waiting for peer review",
+      "observations": {
+        "acrs": {
+          "state": "Ok",
+          "reqState": "Open",
+          "status": "Pending Programming Peer Review",
+          "environment": "Programming",
+          "dateImplemented": null,
+          "dateForCurrentEnvironment": "2026-12-04",
+          "peerReviewerHoldsCurrentRole": true
+        },
+        "git": {
+          "state": "Ok",
+          "commits": [
+            {
+              "ref": "c-90009-90010",
+              "date": "2026-12-14",
+              "onMaster": true,
+              "isMerge": false
+            }
+          ],
+          "commitSets": 1
+        },
+        "github": {
+          "state": "Ok",
+          "fixture": "",
+          "pullRequests": []
+        },
+        "tracker": {
+          "present": true,
+          "lastUpdate": "2026-12-16"
+        }
+      },
+      "expectedFindings": [
+        {
+          "code": "PEER_REVIEW_PENDING",
+          "severity": "info",
+          "sources": [
+            "acrs"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "id": "S11",
+      "ewcr": 90011,
+      "workflow": "direct-to-master",
+      "title": "ACRS database down: no ACRS-based rule may fire (unknown is not negative)",
+      "observations": {
+        "acrs": {
+          "state": "Unavailable",
+          "reqState": "Open",
+          "status": "Programming In Progress",
+          "environment": "Programming",
+          "dateImplemented": null,
+          "dateForCurrentEnvironment": "2026-12-09",
+          "peerReviewerHoldsCurrentRole": false
+        },
+        "git": {
+          "state": "Ok",
+          "commits": [
+            {
+              "ref": "c-90011-a",
+              "date": "2026-12-15",
+              "onMaster": true,
+              "isMerge": false
+            }
+          ],
+          "commitSets": 1
+        },
+        "github": {
+          "state": "Ok",
+          "fixture": "",
+          "pullRequests": []
+        },
+        "tracker": {
+          "present": false,
+          "lastUpdate": null
+        }
+      },
+      "expectedFindings": [
+        {
+          "code": "SOURCE_UNAVAILABLE",
+          "severity": "warning",
+          "sources": [
+            "acrs"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "id": "S12",
+      "ewcr": 90012,
+      "workflow": "pull-request",
+      "title": "Pull-request mode: open PR 41 with CHANGES_REQUESTED and a failing check; COMMIT_NOT_ON_MASTER is suppressed because an open PR exists",
+      "observations": {
+        "acrs": {
+          "state": "Ok",
+          "reqState": "Open",
+          "status": "Pending Programming Peer Review",
+          "environment": "Programming",
+          "dateImplemented": null,
+          "dateForCurrentEnvironment": "2026-12-10",
+          "peerReviewerHoldsCurrentRole": true
+        },
+        "git": {
+          "state": "Ok",
+          "commits": [
+            {
+              "ref": "c-90012-a",
+              "date": "2026-12-17",
+              "onMaster": false,
+              "isMerge": false
+            }
+          ],
+          "commitSets": 1
+        },
+        "github": {
+          "state": "Ok",
+          "fixture": "pulls-by-head-90012",
+          "pullRequests": [
+            {
+              "number": 41,
+              "state": "open",
+              "hasApprovedReview": false,
+              "changesRequested": true,
+              "hasFailedCheck": true
+            }
+          ]
+        },
+        "tracker": {
+          "present": true,
+          "lastUpdate": "2026-12-17"
+        }
+      },
+      "expectedFindings": [
+        {
+          "code": "CHECKS_FAILED",
+          "severity": "warning",
+          "sources": [
+            "github"
+          ],
+          "confidence": "high"
+        },
+        {
+          "code": "PEER_REVIEW_PENDING",
+          "severity": "info",
+          "sources": [
+            "acrs"
+          ],
+          "confidence": "high"
+        },
+        {
+          "code": "PR_REVIEW_PENDING",
+          "severity": "info",
+          "sources": [
+            "github"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "id": "S13",
+      "ewcr": 90013,
+      "workflow": "pull-request",
+      "title": "Pull-request mode: GitHub answers with an empty list for EWCR 90013",
+      "observations": {
+        "acrs": {
+          "state": "Ok",
+          "reqState": "Open",
+          "status": "Pending Programming",
+          "environment": "Programming",
+          "dateImplemented": null,
+          "dateForCurrentEnvironment": "2026-12-09",
+          "peerReviewerHoldsCurrentRole": false
+        },
+        "git": {
+          "state": "Ok",
+          "commits": [],
+          "commitSets": 0
+        },
+        "github": {
+          "state": "Ok",
+          "fixture": "pulls-by-head-90013-empty",
+          "pullRequests": []
+        },
+        "tracker": {
+          "present": false,
+          "lastUpdate": null
+        }
+      },
+      "expectedFindings": [
+        {
+          "code": "NO_MATCHING_PR",
+          "severity": "info",
+          "sources": [
+            "github"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "id": "S14",
+      "ewcr": 90013,
+      "workflow": "direct-to-master",
+      "title": "Same observations as S13 in direct-to-master mode: NO_MATCHING_PR does not apply (not a defect in this workflow)",
+      "observations": {
+        "acrs": {
+          "state": "Ok",
+          "reqState": "Open",
+          "status": "Pending Programming",
+          "environment": "Programming",
+          "dateImplemented": null,
+          "dateForCurrentEnvironment": "2026-12-09",
+          "peerReviewerHoldsCurrentRole": false
+        },
+        "git": {
+          "state": "Ok",
+          "commits": [],
+          "commitSets": 0
+        },
+        "github": {
+          "state": "Ok",
+          "fixture": "pulls-by-head-90013-empty",
+          "pullRequests": []
+        },
+        "tracker": {
+          "present": false,
+          "lastUpdate": null
+        }
+      },
+      "expectedFindings": []
+    },
+    {
+      "id": "S15",
+      "ewcr": 90014,
+      "workflow": "pull-request",
+      "title": "GitHub 401: SOURCE_UNAUTHORIZED, and NO_MATCHING_PR must NOT fire; git/ACRS rules still work",
+      "observations": {
+        "acrs": {
+          "state": "Ok",
+          "reqState": "Open",
+          "status": "Programming In Progress",
+          "environment": "Programming",
+          "dateImplemented": null,
+          "dateForCurrentEnvironment": "2026-12-11",
+          "peerReviewerHoldsCurrentRole": false
+        },
+        "git": {
+          "state": "Ok",
+          "commits": [
+            {
+              "ref": "c-90014-a",
+              "date": "2026-12-12",
+              "onMaster": true,
+              "isMerge": false
+            }
+          ],
+          "commitSets": 1
+        },
+        "github": {
+          "state": "Unauthorized",
+          "fixture": "unauthorized-401",
+          "pullRequests": []
+        },
+        "tracker": {
+          "present": true,
+          "lastUpdate": "2026-12-17"
+        }
+      },
+      "expectedFindings": [
+        {
+          "code": "MERGED_ACRS_ACTIVE",
+          "severity": "info",
+          "sources": [
+            "acrs",
+            "git"
+          ],
+          "confidence": "high"
+        },
+        {
+          "code": "SOURCE_UNAUTHORIZED",
+          "severity": "warning",
+          "sources": [
+            "github"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "id": "S16",
+      "ewcr": 90015,
+      "workflow": "direct-to-master",
+      "title": "Git result served from cache (stale): finding reported with medium confidence plus SOURCE_STALE",
+      "observations": {
+        "acrs": {
+          "state": "Ok",
+          "reqState": "Open",
+          "status": "Programming In Progress",
+          "environment": "Programming",
+          "dateImplemented": null,
+          "dateForCurrentEnvironment": "2026-12-08",
+          "peerReviewerHoldsCurrentRole": false
+        },
+        "git": {
+          "state": "Stale",
+          "commits": [
+            {
+              "ref": "c-90015-a",
+              "date": "2026-12-16",
+              "onMaster": true,
+              "isMerge": false
+            }
+          ],
+          "commitSets": 1
+        },
+        "github": {
+          "state": "Ok",
+          "fixture": "",
+          "pullRequests": []
+        },
+        "tracker": {
+          "present": false,
+          "lastUpdate": null
+        }
+      },
+      "expectedFindings": [
+        {
+          "code": "MERGED_ACRS_ACTIVE",
+          "severity": "info",
+          "sources": [
+            "acrs",
+            "git"
+          ],
+          "confidence": "medium"
+        },
+        {
+          "code": "SOURCE_STALE",
+          "severity": "info",
+          "sources": [
+            "git"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "id": "S17",
+      "ewcr": 90016,
+      "workflow": "pull-request",
+      "title": "GitHub rate limit (403 with X-RateLimit-Remaining 0): Unavailable, NO_MATCHING_PR must NOT fire",
+      "observations": {
+        "acrs": {
+          "state": "Ok",
+          "reqState": "Open",
+          "status": "Pending Programming",
+          "environment": "Programming",
+          "dateImplemented": null,
+          "dateForCurrentEnvironment": "2026-12-09",
+          "peerReviewerHoldsCurrentRole": false
+        },
+        "git": {
+          "state": "Ok",
+          "commits": [],
+          "commitSets": 0
+        },
+        "github": {
+          "state": "Unavailable",
+          "fixture": "rate-limit-403",
+          "pullRequests": []
+        },
+        "tracker": {
+          "present": false,
+          "lastUpdate": null
+        }
+      },
+      "expectedFindings": [
+        {
+          "code": "SOURCE_UNAVAILABLE",
+          "severity": "warning",
+          "sources": [
+            "github"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "id": "S18",
+      "ewcr": 90161,
+      "workflow": "direct-to-master",
+      "title": "Tracker-only EWCR that is not in ACRS: ACRS NotFound is a per-source status, not a finding",
+      "observations": {
+        "acrs": {
+          "state": "NotFound"
+        },
+        "git": {
+          "state": "Ok",
+          "commits": [],
+          "commitSets": 0
+        },
+        "github": {
+          "state": "Ok",
+          "fixture": "",
+          "pullRequests": []
+        },
+        "tracker": {
+          "present": true,
+          "lastUpdate": "2026-12-17"
+        }
+      },
+      "expectedFindings": []
+    },
+    {
+      "id": "S19",
+      "ewcr": 90017,
+      "workflow": "direct-to-master",
+      "title": "ACRS says Implemented but the git source is unavailable: ACRS_DONE_NO_COMMIT must NOT fire",
+      "observations": {
+        "acrs": {
+          "state": "Ok",
+          "reqState": "Closed",
+          "status": "Implemented",
+          "environment": "Prod",
+          "dateImplemented": "2026-12-14",
+          "dateForCurrentEnvironment": "2026-12-14",
+          "peerReviewerHoldsCurrentRole": false
+        },
+        "git": {
+          "state": "Unavailable",
+          "commits": [],
+          "commitSets": 0
+        },
+        "github": {
+          "state": "Ok",
+          "fixture": "",
+          "pullRequests": []
+        },
+        "tracker": {
+          "present": false,
+          "lastUpdate": null
+        }
+      },
+      "expectedFindings": [
+        {
+          "code": "SOURCE_UNAVAILABLE",
+          "severity": "warning",
+          "sources": [
+            "git"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "id": "S20",
+      "ewcr": 90019,
+      "workflow": "direct-to-master",
+      "title": "Clean case: implemented, commit on master, tracker updated after the commit",
+      "observations": {
+        "acrs": {
+          "state": "Ok",
+          "reqState": "Closed",
+          "status": "Implemented",
+          "environment": "Prod",
+          "dateImplemented": "2026-12-17",
+          "dateForCurrentEnvironment": "2026-12-17",
+          "peerReviewerHoldsCurrentRole": false
+        },
+        "git": {
+          "state": "Ok",
+          "commits": [
+            {
+              "ref": "c-90019-a",
+              "date": "2026-12-09",
+              "onMaster": true,
+              "isMerge": false
+            }
+          ],
+          "commitSets": 1
+        },
+        "github": {
+          "state": "Ok",
+          "fixture": "",
+          "pullRequests": []
+        },
+        "tracker": {
+          "present": true,
+          "lastUpdate": "2026-12-18"
+        }
+      },
+      "expectedFindings": []
+    }
+  ]
+}

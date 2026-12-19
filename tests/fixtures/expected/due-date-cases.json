@@ -1,0 +1,129 @@
+{
+  "description": "Due / overdue rules. Next work day skips Saturday and Sunday only (public holidays are NOT considered: 2026-12-24 -> 2026-12-25). Buckets: overdue (target < today), dueToday, dueWithin7Days (today < target <= today+7), later, noDate. Closed requests are never overdue (callers filter reqState Open first).",
+  "nextWorkDay": [
+    {
+      "today": "2026-12-14",
+      "dayOfWeek": "Monday",
+      "nextWorkDay": "2026-12-15"
+    },
+    {
+      "today": "2026-12-17",
+      "dayOfWeek": "Thursday",
+      "nextWorkDay": "2026-12-18"
+    },
+    {
+      "today": "2026-12-18",
+      "dayOfWeek": "Friday",
+      "nextWorkDay": "2026-12-21"
+    },
+    {
+      "today": "2026-12-19",
+      "dayOfWeek": "Saturday",
+      "nextWorkDay": "2026-12-21"
+    },
+    {
+      "today": "2026-12-20",
+      "dayOfWeek": "Sunday",
+      "nextWorkDay": "2026-12-21"
+    },
+    {
+      "today": "2026-12-21",
+      "dayOfWeek": "Monday",
+      "nextWorkDay": "2026-12-22"
+    },
+    {
+      "today": "2026-12-24",
+      "dayOfWeek": "Thursday",
+      "nextWorkDay": "2026-12-25"
+    },
+    {
+      "today": "2026-12-31",
+      "dayOfWeek": "Thursday",
+      "nextWorkDay": "2027-01-01"
+    },
+    {
+      "today": "2027-01-01",
+      "dayOfWeek": "Friday",
+      "nextWorkDay": "2027-01-04"
+    }
+  ],
+  "buckets": [
+    {
+      "today": "2026-12-18",
+      "target": "2026-10-02",
+      "bucket": "overdue",
+      "isNextWorkDay": false,
+      "isTomorrow": false
+    },
+    {
+      "today": "2026-12-18",
+      "target": "2026-12-17",
+      "bucket": "overdue",
+      "isNextWorkDay": false,
+      "isTomorrow": false
+    },
+    {
+      "today": "2026-12-18",
+      "target": "2026-12-18",
+      "bucket": "dueToday",
+      "isNextWorkDay": false,
+      "isTomorrow": false
+    },
+    {
+      "today": "2026-12-18",
+      "target": "2026-12-19",
+      "bucket": "dueWithin7Days",
+      "isNextWorkDay": false,
+      "isTomorrow": true
+    },
+    {
+      "today": "2026-12-18",
+      "target": "2026-12-20",
+      "bucket": "dueWithin7Days",
+      "isNextWorkDay": false,
+      "isTomorrow": false
+    },
+    {
+      "today": "2026-12-18",
+      "target": "2026-12-21",
+      "bucket": "dueWithin7Days",
+      "isNextWorkDay": true,
+      "isTomorrow": false
+    },
+    {
+      "today": "2026-12-18",
+      "target": "2026-12-22",
+      "bucket": "dueWithin7Days",
+      "isNextWorkDay": false,
+      "isTomorrow": false
+    },
+    {
+      "today": "2026-12-18",
+      "target": "2026-12-25",
+      "bucket": "dueWithin7Days",
+      "isNextWorkDay": false,
+      "isTomorrow": false
+    },
+    {
+      "today": "2026-12-18",
+      "target": "2026-12-26",
+      "bucket": "later",
+      "isNextWorkDay": false,
+      "isTomorrow": false
+    },
+    {
+      "today": "2026-12-18",
+      "target": "2027-01-15",
+      "bucket": "later",
+      "isNextWorkDay": false,
+      "isTomorrow": false
+    },
+    {
+      "today": "2026-12-18",
+      "target": null,
+      "bucket": "noDate",
+      "isNextWorkDay": false,
+      "isTomorrow": false
+    }
+  ]
+}

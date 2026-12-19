@@ -1,0 +1,36 @@
+@using MudBlazor
+
+@if (url is not null)
+{
+    <div class="detail-link">
+        <MudLink Href="@url" Target="_blank" rel="noopener noreferrer" Typo="Typo.body2">
+            @if (url.StartsWith("https://github.com/",StringComparison.OrdinalIgnoreCase))
+            {
+                <MudIcon Icon="@Icons.Custom.Brands.GitHub" Size="Size.Small" />
+            }
+            @label
+            <MudIcon Icon="@Icons.Material.Outlined.OpenInNew" Size="Size.Small" aria-hidden="true" />
+        </MudLink>
+    </div>
+}
+else
+{
+    <MudText Typo="Typo.body2">@Text</MudText>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    [Parameter] public string? Href { get; set; }
+    private string? url;
+    private string label = "";
+
+    protected override void OnParametersSet()
+    {
+        var separator = Text.LastIndexOf(" · ", StringComparison.Ordinal);
+        var candidate = Href ?? (separator >= 0 ? Text[(separator + 3)..] : Text);
+        url = Uri.TryCreate(candidate, UriKind.Absolute, out var uri) &&
+            uri.Scheme is "https" or "http" && uri.Host.Length > 0 && uri.UserInfo.Length == 0
+            ? uri.AbsoluteUri : null;
+        label = Href is null && separator >= 0 ? Text[..separator] : Text;
+    }
+}

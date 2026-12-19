@@ -1,0 +1,32 @@
+[
+  {
+    "releaseDesc": "MR-2609",
+    "releaseDate": "2026-09-25T00:00:00",
+    "codeFreezeDate": "2026-09-11T00:00:00"
+  },
+  {
+    "releaseDesc": "MR-2610",
+    "releaseDate": "2026-10-30T00:00:00",
+    "codeFreezeDate": "2026-10-16T00:00:00"
+  },
+  {
+    "releaseDesc": "MR-2611",
+    "releaseDate": "2026-11-20T00:00:00",
+    "codeFreezeDate": "2026-11-06T00:00:00"
+  },
+  {
+    "releaseDesc": "MR-2612",
+    "releaseDate": "2026-12-18T00:00:00",
+    "codeFreezeDate": "2026-12-04T00:00:00"
+  },
+  {
+    "releaseDesc": "MR-2701",
+    "releaseDate": "2027-01-22T00:00:00",
+    "codeFreezeDate": "2027-01-08T00:00:00"
+  },
+  {
+    "releaseDesc": "MR-2702",
+    "releaseDate": "2027-02-26T00:00:00",
+    "codeFreezeDate": "2027-02-12T00:00:00"
+  }
+]

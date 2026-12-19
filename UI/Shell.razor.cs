@@ -1,0 +1,231 @@
+using Microsoft.JSInterop;
+using MudBlazor;
+using System.Text.Json;
+
+namespace Workbench;
+
+public partial class Shell
+{
+    private readonly string root = Path.Combine(AppContext.BaseDirectory, "fixtures");
+    private readonly string log = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "EWCR", "events.jsonl");
+    private Requests? data;
+    private Evidence? evidence;
+    private Request? selected;
+    private DateTime updated;
+    private bool offline,full,dark;
+    private bool drawer=true;
+    private string query="",page="Dashboard",theme="System",error="";
+    private DotNetObjectReference<Shell>? reference;
+    private MudThemeProvider provider=null!;
+    private readonly MudTheme workbenchTheme=new()
+    {
+        PaletteLight=new PaletteLight
+        {
+            Primary="#006f66", Secondary="#6951b6", Background="#f4f6fa", Surface="#ffffff",
+            DrawerBackground="#12263a", DrawerText="#e2edf6", DrawerIcon="#b7ccdd",
+            AppbarBackground="#ffffff", AppbarText="#1e3549", TextPrimary="#192c40",
+            TextSecondary="#52677b", Info="#2164a2", Success="#167552", Warning="#9e5b08"
+        },
+        PaletteDark=new PaletteDark
+        {
+            Primary="#65dfc9", Secondary="#c5adff", Background="#0e1924", Surface="#182737",
+            DrawerBackground="#102133", DrawerText="#e2edf6", DrawerIcon="#b7ccdd",
+            AppbarBackground="#162535", AppbarText="#e3f0f9", TextPrimary="#edf4fb", TextSecondary="#b4c5d6"
+        },
+        LayoutProperties=new LayoutProperties { DefaultBorderRadius="10px", DrawerWidthLeft="244px" },
+        Typography=new Typography
+        {
+            Default=new DefaultTypography { FontFamily=["Segoe UI Variable","Segoe UI","sans-serif"] },
+            H4=new H4Typography { FontSize="1.7rem",FontWeight="650",LetterSpacing="-.03em" },
+            H6=new H6Typography { FontSize="1.08rem",FontWeight="600" },
+            Button=new ButtonTypography { TextTransform="none",FontWeight="600",LetterSpacing="0" }
+        }
+    };
+    private readonly (string Name,string Icon)[] modes=[
+        ("System",Icons.Material.Outlined.Contrast),
+        ("Light",Icons.Material.Outlined.LightMode),
+        ("Dark",Icons.Material.Outlined.DarkMode)];
+    private string ThemeIcon=>modes.FirstOrDefault(m=>m.Name==theme).Icon??modes[0].Icon;
+    private readonly (string Name,string Icon)[] navigation = [
+        ("Dashboard",Icons.Material.Outlined.SpaceDashboard),
+        ("All items",Icons.Material.Outlined.ListAlt),
+        ("Associated with me",Icons.Material.Outlined.People),
+        ("Peer review",Icons.Material.Outlined.RateReview),
+        ("Recently viewed",Icons.Material.Outlined.History),
+        ("Reports",Icons.Material.Outlined.BarChart)];
+
+    private HashSet<int> findings = [];
+    private Account account=Account.Load();
+    private Connections connections=new();
+    private bool busy;
+    private string message="";
+    private readonly CancellationTokenSource shutdown=new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (DesktopBridge.Fullscreen!=null)
+            connections=Connections.Read(Connections.SettingsPath)??new();
+        await Reload();
+    }
+
+    private Task Reload()=>Load(connections,false);
+    private Task Apply(Connections next)=>Load(next,true);
+    private async Task Load(Connections next,bool save)
+    {
+        if(busy) return;
+        if(next.Mode=="Live" && new[]{next.AcrsServer,next.AcrsDatabase,next.ErnieServer,next.ErnieDatabase}.Any(string.IsNullOrWhiteSpace))
+        {
+            message="Enter both server and database names.";
+            return;
+        }
+        busy=true;
+        error=message="";
+        try
+        {
+            Requests snapshot;
+            if(next.Mode=="Sample") snapshot=new Requests(root);
+            else
+            {
+                using var timeout=CancellationTokenSource.CreateLinkedTokenSource(shutdown.Token);
+                timeout.CancelAfter(TimeSpan.FromSeconds(60));
+                var result=await next.Load(timeout.Token);
+                foreach(var source in result.UnavailableSources) Failure(source);
+                if(result.UnavailableSources.Contains("ACRS") && result.UnavailableSources.Contains("ERNIE"))
+                {
+                    message="Connection failed. Check the server names and access.";
+                    return;
+                }
+                snapshot=result.Requests;
+            }
+            if(save)
+            {
+                Account.SaveFile(Connections.SettingsPath,next);
+                offline=false;
+                message=error.Length==0?"Connected and saved.":"Saved with partial results.";
+                Clear();
+            }
+            connections=next;
+            data=snapshot;
+            if(selected!=null) selected=data.All.Find(r=>r.Id==selected.Id);
+            if(offline) Failure("ACRS (simulated)");
+            updated=DateTime.Now;
+            findings.Clear();
+            evidence=next.Mode=="Live"?null:new Evidence(root);
+            if(next.Recorded && evidence!=null)
+                findings=data.Fixture.Where(r=>evidence.Get(r.Id,r.Closed).Finding.Contains('_')).Select(r=>r.Id).ToHashSet();
+        }
+        catch(Exception ex) when(ex is not OutOfMemoryException)
+        {
+            if(!shutdown.IsCancellationRequested) Failure("Workbench data");
+        }
+        finally { busy=false; }
+    }
+    private void RecordFinding((int Id,bool Flag) check)
+    {
+        if(check.Flag) findings.Add(check.Id);
+        else findings.Remove(check.Id);
+    }
+    private void Failure(string source)
+    {
+        var correlation = Guid.NewGuid().ToString("N")[..12];
+        error += $"{source} unavailable · {correlation}. Showing any cached results. ";
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(log)!);
+            File.AppendAllText(log, JsonSerializer.Serialize(new {utc=DateTime.UtcNow,source,correlation})+Environment.NewLine);
+        }
+        catch (Exception ex) when(ex is IOException or UnauthorizedAccessException) { error += "Log unavailable. "; }
+    }
+    private Task Simulate(){ offline=!offline; return Reload(); }
+    private Task Retry(){ offline=false; return Reload(); }
+    private IEnumerable<(string Icon,string Value)> SourceLines(Requests snapshot)
+    {
+        yield return (Icons.Material.Outlined.Storage,offline?"ACRS · Unavailable":$"ACRS · {snapshot.Fixture.Count} requests");
+        yield return (Icons.Material.Outlined.Badge,$"ERNIE · {snapshot.Login} · {(snapshot.OwnErnie.ValueKind==JsonValueKind.Object?"Matched":"Unavailable")}");
+        yield return (Icons.Material.Outlined.Source,"Git · "+(connections.Recorded?"Recorded observations":connections.GitFolder));
+        yield return (Icons.Custom.Brands.GitHub,"GitHub · "+(connections.Recorded?"Recorded observations":connections.Repository));
+        yield return (Icons.Material.Outlined.Schedule,$"Snapshot · {snapshot.AnchorUtc:u} · Last refresh {updated:T}");
+        yield return (Icons.Material.Outlined.Description,$"Diagnostic log · {log}");
+    }
+    private string NavClass(string name)=>page==name?"current":"";
+    private void Clear()=>query="";
+    private async Task CloseMobileDrawer()
+    {
+        try { if(drawer && await JS.InvokeAsync<bool>("workbench.narrow")) drawer=false; }
+        catch(JSDisconnectedException) { }
+    }
+    private async Task Navigate(string name)
+    {
+        page=name;
+        selected=null;
+        Clear();
+        await CloseMobileDrawer();
+        await ScrollTop();
+    }
+    private void Search(string? value)
+    {
+        query=value??"";
+        selected=null;
+        page=query.Length>0?"Search":"Dashboard";
+    }
+    private async Task Open(int id)
+    {
+        selected=data?.All.Find(r=>r.Id==id);
+        await CloseMobileDrawer();
+        await ScrollTop();
+    }
+    private async Task ScrollTop()
+    {
+        try { await JS.InvokeVoidAsync("window.scrollTo",0,0); }
+        catch(JSDisconnectedException) { }
+    }
+    private void Back()=>selected=null;
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if(!first) return;
+        reference=DotNetObjectReference.Create(this);
+        try
+        {
+            theme=await JS.InvokeAsync<string>("workbench.start",reference);
+            dark=theme=="Dark" || theme=="System" && await provider.GetSystemDarkModeAsync();
+            await provider.WatchSystemDarkModeAsync(value=>InvokeAsync(()=>
+            {
+                if(theme!="System")return;
+                dark=value;
+                StateHasChanged();
+            }));
+        }
+        catch(JSDisconnectedException) { return; }
+        StateHasChanged();
+    }
+    private async Task SetTheme(string name)
+    {
+        theme=name;
+        try
+        {
+            dark=theme=="Dark" || theme=="System" && await provider.GetSystemDarkModeAsync();
+            await JS.InvokeVoidAsync("workbench.theme",theme);
+        }
+        catch(JSDisconnectedException) { }
+    }
+    [JSInvokable]
+    public async Task Toggle(bool escape=false)
+    {
+        if(escape&&!full)return;
+        full=!full;
+        if(DesktopBridge.Fullscreen is {} native) native(full);
+        else
+        {
+            try { await JS.InvokeVoidAsync("workbench.screen",full); }
+            catch (JSDisconnectedException) { return; }
+        }
+        StateHasChanged();
+    }
+    public void Dispose()
+    {
+        shutdown.Cancel();
+        shutdown.Dispose();
+        reference?.Dispose();
+    }
+}
+

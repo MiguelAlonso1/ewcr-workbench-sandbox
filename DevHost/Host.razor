@@ -1,0 +1,19 @@
+@page "/"
+@using Microsoft.AspNetCore.Components.Web
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EWCR Developer Workbench</title>
+    <link rel="stylesheet" href="_content/MudBlazor/MudBlazor.min.css" />
+    <link rel="stylesheet" href="DevHost.styles.css" />
+
+</head>
+<body>
+    <Shell @rendermode="new InteractiveServerRenderMode(prerender: false)" />
+    <script src="_content/MudBlazor/MudBlazor.min.js"></script>
+    <script src="_content/UI/app.js"></script>
+    <script src="_framework/blazor.web.js"></script>
+</body>
+</html>

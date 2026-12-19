@@ -1,0 +1,155 @@
+@using MudBlazor
+
+<section class="queue">
+    <div class="queue-heading">
+        <MudText Typo="Typo.h4" HtmlTag="h1">@Page</MudText>
+        <MudText Typo="Typo.caption">Snapshot @Data.Today.ToString("MMM d, yyyy") · Refreshed @Updated.ToString("t")</MudText>
+    </div>
+
+    @if (Page == "Dashboard")
+    {
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+            <MudIcon Icon="@Icons.Material.Outlined.AccountCircle" Color="Color.Primary" Size="Size.Small" />
+            <MudText Typo="Typo.body2" Class="queue-identity">@IdentityLabel</MudText>
+        </MudStack>
+        <MudGrid Spacing="3" Class="queue-metrics">
+            @foreach (var tile in Tiles)
+            {
+                <MudItem xs="6" sm="3">
+                    <MudCard Outlined="true" Elevation="0" Class="@(scope == tile.Label ? "metric-card selected" : "metric-card")">
+                        <MudButton FullWidth="true" Class="metric-button" aria-pressed="@(scope == tile.Label ? "true" : "false")"
+                                   OnClick="@(() => ChooseScope(tile.Label))">
+                            <div class="metric-content">
+                                <MudText Typo="Typo.subtitle2">@(tile.Label == "Findings" && !Recorded ? "Findings · viewed" : tile.Label)</MudText>
+                                <MudIcon Icon="@tile.Icon" Color="@tile.Color" />
+                                <MudText Typo="Typo.h4">@RequestsFor(tile.Label).Count()</MudText>
+                            </div>
+                        </MudButton>
+                    </MudCard>
+                </MudItem>
+            }
+        </MudGrid>
+    }
+
+    <MudPaper Outlined="true" Elevation="0" Class="queue-panel">
+        <div class="queue-tools">
+            <div>
+                <MudText Typo="Typo.h6" HtmlTag="h2">@QueueHeading</MudText>
+                <MudText Typo="Typo.caption">@RequestCount</MudText>
+            </div>
+            <div class="queue-filters">
+                @if (IsCurrentWork)
+                {
+                    <MudSelect T="bool" Label="Assignment role" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               Value="@programmerOnly" ValueChanged="SelectRole">
+                        <MudSelectItem T="bool" Value="@false">All current roles</MudSelectItem>
+                        <MudSelectItem T="bool" Value="@true">Programmer only</MudSelectItem>
+                    </MudSelect>
+                }
+                <MudSelect T="string" Label="System" Variant="Variant.Outlined" Margin="Margin.Dense"
+                           Value="@system" ValueChanged="SelectSystem">
+                    <MudSelectItem T="string" Value="@string.Empty">All systems</MudSelectItem>
+                    @foreach (var name in Systems)
+                    {
+                        <MudSelectItem T="string" Value="@name">@name</MudSelectItem>
+                    }
+                </MudSelect>
+                <MudSelect T="string" Label="Status" Variant="Variant.Outlined" Margin="Margin.Dense"
+                           Value="@status" ValueChanged="SelectStatus">
+                    <MudSelectItem T="string" Value="@string.Empty">All statuses</MudSelectItem>
+                    @foreach (var name in Statuses)
+                    {
+                        <MudSelectItem T="string" Value="@name">@name</MudSelectItem>
+                    }
+                </MudSelect>
+            </div>
+        </div>
+
+        <MudDataGrid Dense="true" T="Request" @ref="grid" @key="(Page, Query, Data, scope)" ServerData="LoadRows"
+                     RowsPerPage="10" SortMode="SortMode.Single" Breakpoint="Breakpoint.Sm" Hover="true"
+                     Elevation="0" Class="queue-grid">
+            <Columns>
+                <HierarchyColumn T="Request" />
+                <PropertyColumn Property="request => request.Id" Title="EWCR">
+                    <CellTemplate>
+                        <MudButton Color="Color.Primary" Class="queue-open" OnClick="@(() => Open.InvokeAsync(context.Item.Id))"
+                                   aria-label="@($"Open EWCR {context.Item.Id}")">
+                            <MudHighlighter Text="@context.Item.Id.ToString()" HighlightedText="@SearchTerm" />
+                        </MudButton>
+                    </CellTemplate>
+                </PropertyColumn>
+                <PropertyColumn Property="request => request.Title" Title="Request">
+                    <CellTemplate>
+                        <div class="request-title">
+                            <MudHighlighter Text="@context.Item.Title" HighlightedText="@SearchTerm" />
+                            <MudText Typo="Typo.caption">@(context.Item.IsSpecDemo ? "Spec example" : context.Item.SystemName)</MudText>
+                        </div>
+                    </CellTemplate>
+                </PropertyColumn>
+                <PropertyColumn Property="request => request.Status" Title="Status">
+                    <CellTemplate>
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="@StatusColor(context.Item)">
+                            <MudHighlighter Text="@context.Item.Status" HighlightedText="@SearchTerm" />
+                        </MudChip>
+                    </CellTemplate>
+                </PropertyColumn>
+                @if(!ShowsRole)
+                {
+                <PropertyColumn Property="request => request.Developer" Title="Developer">
+                    <CellTemplate>
+                        <MudHighlighter Text="@context.Item.Developer" HighlightedText="@SearchTerm" />
+                    </CellTemplate>
+                </PropertyColumn>
+                }
+                @if (ShowsRole)
+                {
+                    <TemplateColumn Title="My role" Sortable="false">
+                        <CellTemplate>@MyRoles(context.Item)</CellTemplate>
+                    </TemplateColumn>
+                }
+                <PropertyColumn Property="request => request.Target" Title="Target">
+                    <CellTemplate>
+                        <span class="@(IsLate(context.Item) ? "late-target" : null)">
+                            @(context.Item.Target?.ToString("MMM d, yyyy") ?? "—")
+                        </span>
+                    </CellTemplate>
+                </PropertyColumn>
+            </Columns>
+            <ChildRowContent>
+                <div class="queue-expanded">
+                    <MudText Typo="Typo.body2"><MudHighlighter Text="@context.Item.Description" HighlightedText="@SearchTerm" /></MudText>
+                    <MudText Typo="Typo.body2">Programmer · @context.Item.Developer</MudText>
+                    @if (context.Item.Assignments.Count > 0)
+                    {
+                        <MudText Typo="Typo.subtitle2">Assignments</MudText>
+                        <MudStack Spacing="1">
+                            @foreach (var assignment in context.Item.Assignments.OrderByDescending(assignment => assignment.Current))
+                            {
+                                <MudText Typo="Typo.body2">@assignment.Role · @assignment.UserName · @(assignment.Current ? "Current" : "Past")
+                                    @if (assignment.Due is { } due)
+                                    {
+                                        <text> · Due @due.ToString("MMM d, yyyy")</text>
+                                    }
+                                </MudText>
+                            }
+                        </MudStack>
+                    }
+                    <MudButton Color="Color.Primary" EndIcon="@Icons.Material.Outlined.ArrowForward"
+                               OnClick="@(() => Open.InvokeAsync(context.Item.Id))">Open EWCR @context.Item.Id</MudButton>
+                </div>
+            </ChildRowContent>
+            <NoRecordsContent>
+                <div class="queue-empty">
+                    <MudText Typo="Typo.body2">No requests match this view.</MudText>
+                    @if (system.Length > 0 || status.Length > 0 || programmerOnly)
+                    {
+                        <MudButton Color="Color.Primary" OnClick="ResetFilters">Reset filters</MudButton>
+                    }
+                </div>
+            </NoRecordsContent>
+            <PagerContent>
+                <MudDataGridPager T="Request" PageSizeOptions="@(new[] { 10, 25, 50 })" />
+            </PagerContent>
+        </MudDataGrid>
+    </MudPaper>
+</section>

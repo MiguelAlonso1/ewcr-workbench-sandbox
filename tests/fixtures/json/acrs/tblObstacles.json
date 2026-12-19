@@ -1,0 +1,98 @@
+[
+  {
+    "intSysId": 700005,
+    "obstacleId": 1,
+    "obstacleDesc": "Mock obstacle 1 on EWCR 90005: waiting for test data.",
+    "status": "Open",
+    "enteredDateGMT": "2026-12-15T13:00:00Z",
+    "enteredBy": "Test Developer"
+  },
+  {
+    "intSysId": 700011,
+    "obstacleId": 2,
+    "obstacleDesc": "Mock obstacle 2 on EWCR 90011: waiting for test data.",
+    "status": "Open",
+    "enteredDateGMT": "2026-12-14T13:00:00Z",
+    "enteredBy": "José Muñoz"
+  },
+  {
+    "intSysId": 700022,
+    "obstacleId": 3,
+    "obstacleDesc": "Mock obstacle 3 on EWCR 90022: waiting for test data.",
+    "status": "Resolved",
+    "enteredDateGMT": "2026-12-13T13:00:00Z",
+    "enteredBy": "Tomasz Kowalski"
+  },
+  {
+    "intSysId": 700031,
+    "obstacleId": 4,
+    "obstacleDesc": "Mock obstacle 4 on EWCR 90031: waiting for test data.",
+    "status": "Open",
+    "enteredDateGMT": "2026-12-12T13:00:00Z",
+    "enteredBy": "Priya Raman"
+  },
+  {
+    "intSysId": 700036,
+    "obstacleId": 5,
+    "obstacleDesc": "Mock obstacle 5 on EWCR 90036: waiting for test data.",
+    "status": "Open",
+    "enteredDateGMT": "2026-12-11T13:00:00Z",
+    "enteredBy": "Chris Lee"
+  },
+  {
+    "intSysId": 700042,
+    "obstacleId": 6,
+    "obstacleDesc": "Mock obstacle 6 on EWCR 90042: waiting for test data.",
+    "status": "Resolved",
+    "enteredDateGMT": "2026-12-10T13:00:00Z",
+    "enteredBy": "Priya Raman"
+  },
+  {
+    "intSysId": 700046,
+    "obstacleId": 7,
+    "obstacleDesc": "Mock obstacle 7 on EWCR 90046: waiting for test data.",
+    "status": "Open",
+    "enteredDateGMT": "2026-12-09T13:00:00Z",
+    "enteredBy": "José Muñoz"
+  },
+  {
+    "intSysId": 700053,
+    "obstacleId": 8,
+    "obstacleDesc": "Mock obstacle 8 on EWCR 90053: waiting for test data.",
+    "status": "Open",
+    "enteredDateGMT": "2026-12-08T13:00:00Z",
+    "enteredBy": "Sean O'Brien"
+  },
+  {
+    "intSysId": 700066,
+    "obstacleId": 9,
+    "obstacleDesc": "Mock obstacle 9 on EWCR 90066: waiting for test data.",
+    "status": "Resolved",
+    "enteredDateGMT": "2026-12-07T13:00:00Z",
+    "enteredBy": "Fatima Al-Sayed"
+  },
+  {
+    "intSysId": 700076,
+    "obstacleId": 10,
+    "obstacleDesc": "Mock obstacle 10 on EWCR 90076: waiting for test data.",
+    "status": "Open",
+    "enteredDateGMT": "2026-12-06T13:00:00Z",
+    "enteredBy": "Priya Raman"
+  },
+  {
+    "intSysId": 700080,
+    "obstacleId": 11,
+    "obstacleDesc": "Mock obstacle 11 on EWCR 90080: waiting for test data.",
+    "status": "Open",
+    "enteredDateGMT": "2026-12-05T13:00:00Z",
+    "enteredBy": "Tomasz Kowalski"
+  },
+  {
+    "intSysId": 700086,
+    "obstacleId": 12,
+    "obstacleDesc": "Mock obstacle 12 on EWCR 90086: waiting for test data.",
+    "status": "Resolved",
+    "enteredDateGMT": "2026-12-04T13:00:00Z",
+    "enteredBy": "Anne-Marie Dupont"
+  }
+]

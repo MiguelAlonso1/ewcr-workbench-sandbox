@@ -1,0 +1,2921 @@
+[
+  {
+    "intSysId": 700001,
+    "usrName": "Test Developer",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700001,
+    "usrName": "José Muñoz",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-22T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700001,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Lead",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700002,
+    "usrName": "José Muñoz",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700002,
+    "usrName": "Test Developer",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-21T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700002,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": "2026-12-17T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700003,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer",
+    "dueDate": "2026-12-11T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700003,
+    "usrName": "Priya Raman",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-15T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700004,
+    "usrName": "Test Developer",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700004,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700004,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": "2026-12-16T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700005,
+    "usrName": "Test Developer",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700005,
+    "usrName": "Priya Raman",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-21T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700006,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer",
+    "dueDate": "2026-12-14T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700006,
+    "usrName": "José Muñoz",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-16T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700007,
+    "usrName": "Priya Raman",
+    "role": "Programmer",
+    "dueDate": "2026-12-07T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700007,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-09T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700008,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer",
+    "dueDate": "2026-12-21T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700008,
+    "usrName": "Priya Raman",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-23T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700008,
+    "usrName": "Test Developer",
+    "role": "Tester",
+    "dueDate": "2026-12-22T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700009,
+    "usrName": "Test Developer",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700009,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-22T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700010,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700010,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700011,
+    "usrName": "José Muñoz",
+    "role": "Programmer",
+    "dueDate": "2026-12-21T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700011,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-23T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700012,
+    "usrName": "José Muñoz",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700012,
+    "usrName": "Test Developer",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-21T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700013,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer",
+    "dueDate": "2026-12-25T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700014,
+    "usrName": "Test Developer",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700014,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-21T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700015,
+    "usrName": "Chris Lee",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700015,
+    "usrName": "Priya Raman",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-22T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700016,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer",
+    "dueDate": "2026-12-25T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700017,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer",
+    "dueDate": "2026-12-11T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700017,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-11T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700018,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": null,
+    "currentRole": true
+  },
+  {
+    "intSysId": 700019,
+    "usrName": "Test Developer",
+    "role": "Programmer",
+    "dueDate": "2026-12-14T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700019,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-16T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700020,
+    "usrName": "José Muñoz",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700020,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700020,
+    "usrName": "Test Developer",
+    "role": "Lead",
+    "dueDate": "2026-12-16T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700021,
+    "usrName": "Test Developer",
+    "role": "Programmer",
+    "dueDate": "2026-12-08T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700022,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer",
+    "dueDate": "2026-12-21T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700022,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-23T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700022,
+    "usrName": "Test Developer",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700023,
+    "usrName": "Priya Raman",
+    "role": "Programmer",
+    "dueDate": "2026-12-25T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700023,
+    "usrName": "José Muñoz",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-29T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700023,
+    "usrName": "Test Developer",
+    "role": "Lead",
+    "dueDate": "2026-12-25T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700024,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer",
+    "dueDate": "2027-01-05T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700024,
+    "usrName": "Test Developer",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2027-01-07T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700025,
+    "usrName": "Test Developer",
+    "role": "Programmer",
+    "dueDate": "2026-11-27T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700025,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-01T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700026,
+    "usrName": "Test Developer",
+    "role": "Programmer",
+    "dueDate": "2026-11-20T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700026,
+    "usrName": "José Muñoz",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-11-23T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700027,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer",
+    "dueDate": "2026-12-04T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700027,
+    "usrName": "Test Developer",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-07T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700028,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer",
+    "dueDate": "2026-12-21T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700028,
+    "usrName": "Hannah Fischer",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700029,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer",
+    "dueDate": "2027-01-15T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700029,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2027-01-15T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700029,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": "2027-01-13T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700030,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700030,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700030,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Lead",
+    "dueDate": null,
+    "currentRole": true
+  },
+  {
+    "intSysId": 700031,
+    "usrName": "Priya Raman",
+    "role": "Programmer",
+    "dueDate": "2026-12-08T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700031,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-10T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700031,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Lead",
+    "dueDate": "2026-12-04T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700031,
+    "usrName": "Chris Lee",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700032,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer",
+    "dueDate": "2026-12-16T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700032,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700032,
+    "usrName": "Sean O'Brien",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700032,
+    "usrName": "Hannah Fischer",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700033,
+    "usrName": "José Muñoz",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700033,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-22T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700033,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700033,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Tester",
+    "dueDate": "2026-12-21T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700034,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer",
+    "dueDate": "2026-11-10T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700034,
+    "usrName": "Priya Raman",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-11-12T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700034,
+    "usrName": "José Muñoz",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700034,
+    "usrName": "Chris Lee",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700034,
+    "usrName": "Diego Alvarez",
+    "role": "Tester",
+    "dueDate": "2026-11-11T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700035,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer",
+    "dueDate": "2026-11-06T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700035,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Lead",
+    "dueDate": "2026-11-06T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700036,
+    "usrName": "Chris Lee",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700036,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700036,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": "2026-12-16T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700037,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700037,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-22T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700038,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer",
+    "dueDate": "2027-02-19T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700038,
+    "usrName": "José Muñoz",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2027-02-19T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700038,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Lead",
+    "dueDate": "2027-02-17T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700039,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Lead",
+    "dueDate": null,
+    "currentRole": true
+  },
+  {
+    "intSysId": 700039,
+    "usrName": "Sean O'Brien",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700040,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer",
+    "dueDate": "2026-12-25T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700040,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-25T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700041,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer",
+    "dueDate": "2026-12-25T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700042,
+    "usrName": "Priya Raman",
+    "role": "Programmer",
+    "dueDate": "2027-01-01T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700042,
+    "usrName": "José Muñoz",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2027-01-04T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700043,
+    "usrName": "José Muñoz",
+    "role": "Programmer",
+    "dueDate": "2027-01-01T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700043,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2027-01-05T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700044,
+    "usrName": "Chris Lee",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700044,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-22T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700046,
+    "usrName": "José Muñoz",
+    "role": "Programmer",
+    "dueDate": "2026-12-25T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700046,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-25T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700046,
+    "usrName": "José Muñoz",
+    "role": "Lead",
+    "dueDate": "2026-12-23T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700046,
+    "usrName": "José Muñoz",
+    "role": "Tester",
+    "dueDate": "2026-12-25T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700047,
+    "usrName": "José Muñoz",
+    "role": "Programmer",
+    "dueDate": "2026-12-01T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700048,
+    "usrName": "Wei Zhang",
+    "role": "Programmer",
+    "dueDate": "2026-12-04T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700048,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-08T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700049,
+    "usrName": "Olivia Brandt",
+    "role": "Programmer",
+    "dueDate": "2026-12-25T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700050,
+    "usrName": "Chris Lee",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700050,
+    "usrName": "Chris Lee",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-22T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700051,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer",
+    "dueDate": "2026-12-16T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700051,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700052,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer",
+    "dueDate": "2026-12-16T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700053,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer",
+    "dueDate": "2026-12-15T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700053,
+    "usrName": "Priya Raman",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-17T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700054,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer",
+    "dueDate": "2026-12-15T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700054,
+    "usrName": "José Muñoz",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-17T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700055,
+    "usrName": "Wei Zhang",
+    "role": "Programmer",
+    "dueDate": "2026-09-29T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700055,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-10-01T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700056,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Lead",
+    "dueDate": "2026-12-16T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700056,
+    "usrName": "Sean O'Brien",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700057,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer",
+    "dueDate": "2026-11-06T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700057,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-11-09T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700057,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": "2026-11-05T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700057,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Tester",
+    "dueDate": "2026-11-06T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700058,
+    "usrName": "Priya Raman",
+    "role": "Programmer",
+    "dueDate": "2026-11-06T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700058,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-11-10T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700058,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": "2026-11-06T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700058,
+    "usrName": "Olivia Brandt",
+    "role": "Tester",
+    "dueDate": "2026-11-09T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700059,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer",
+    "dueDate": "2026-11-27T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700059,
+    "usrName": "José Muñoz",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-01T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700059,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Tester",
+    "dueDate": "2026-11-30T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700060,
+    "usrName": "José Muñoz",
+    "role": "Programmer",
+    "dueDate": "2026-12-28T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700061,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer",
+    "dueDate": "2026-11-27T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700061,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-11-30T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700062,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer",
+    "dueDate": "2026-11-24T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700062,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-11-26T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700062,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Lead",
+    "dueDate": "2026-11-20T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700062,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Tester",
+    "dueDate": "2026-11-25T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700063,
+    "usrName": "Chris Lee",
+    "role": "Programmer",
+    "dueDate": "2026-11-03T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700063,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-11-05T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700063,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Lead",
+    "dueDate": "2026-10-30T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700063,
+    "usrName": "Hannah Fischer",
+    "role": "Tester",
+    "dueDate": "2026-11-04T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700064,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer",
+    "dueDate": "2027-01-19T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700064,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2027-01-21T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700064,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": "2027-01-15T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700065,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer",
+    "dueDate": "2026-12-01T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700065,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Lead",
+    "dueDate": "2026-11-27T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700065,
+    "usrName": "José Muñoz",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700066,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700066,
+    "usrName": "Priya Raman",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700066,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": "2026-12-16T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700066,
+    "usrName": "Hannah Fischer",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700067,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": "2026-12-11T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700068,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700068,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-21T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700069,
+    "usrName": "José Muñoz",
+    "role": "Programmer",
+    "dueDate": "2027-01-15T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700069,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2027-01-19T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700069,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": "2027-01-15T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700069,
+    "usrName": "Priya Raman",
+    "role": "Tester",
+    "dueDate": "2027-01-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700070,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700070,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700070,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": null,
+    "currentRole": true
+  },
+  {
+    "intSysId": 700070,
+    "usrName": "Olivia Brandt",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700071,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer",
+    "dueDate": "2026-12-04T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700071,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Lead",
+    "dueDate": "2026-12-02T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700072,
+    "usrName": "Chris Lee",
+    "role": "Programmer",
+    "dueDate": "2026-12-16T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700072,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700072,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": "2026-12-14T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700073,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700074,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer",
+    "dueDate": "2027-01-15T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700074,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": "2027-01-14T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700075,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer",
+    "dueDate": "2026-12-07T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700075,
+    "usrName": "José Muñoz",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-09T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700076,
+    "usrName": "Priya Raman",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700076,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700077,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer",
+    "dueDate": "2026-12-22T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700077,
+    "usrName": "Priya Raman",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-24T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700078,
+    "usrName": "José Muñoz",
+    "role": "Programmer",
+    "dueDate": "2027-02-22T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700078,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2027-02-24T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700078,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Lead",
+    "dueDate": "2027-02-19T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700078,
+    "usrName": "Priya Raman",
+    "role": "Tester",
+    "dueDate": "2027-02-23T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700079,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer",
+    "dueDate": "2026-11-24T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700079,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-11-26T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700079,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": "2026-11-20T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700080,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer",
+    "dueDate": "2027-01-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700080,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2027-01-20T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700080,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": "2027-01-15T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700080,
+    "usrName": "Hannah Fischer",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700080,
+    "usrName": "Diego Alvarez",
+    "role": "Tester",
+    "dueDate": "2027-01-19T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700081,
+    "usrName": "Chris Lee",
+    "role": "Programmer",
+    "dueDate": "2026-11-02T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700081,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-11-04T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700081,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Lead",
+    "dueDate": "2026-10-30T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700082,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer",
+    "dueDate": "2026-11-13T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700082,
+    "usrName": "Priya Raman",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-11-16T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700082,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Lead",
+    "dueDate": "2026-11-12T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700082,
+    "usrName": "Olivia Brandt",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700083,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer",
+    "dueDate": "2026-12-22T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700083,
+    "usrName": "José Muñoz",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-24T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700084,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer",
+    "dueDate": "2027-01-01T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700084,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": "2026-12-30T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700085,
+    "usrName": "Priya Raman",
+    "role": "Programmer",
+    "dueDate": "2026-10-23T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700085,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-10-27T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700086,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700086,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700086,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Lead",
+    "dueDate": "2026-12-16T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700087,
+    "usrName": "José Muñoz",
+    "role": "Programmer",
+    "dueDate": "2026-12-15T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700087,
+    "usrName": "Olivia Brandt",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700088,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700088,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-21T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700089,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer",
+    "dueDate": "2027-01-08T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700089,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Lead",
+    "dueDate": "2027-01-06T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700090,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Lead",
+    "dueDate": null,
+    "currentRole": true
+  },
+  {
+    "intSysId": 700091,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer",
+    "dueDate": "2026-11-06T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700092,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer",
+    "dueDate": "2026-12-16T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700092,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700092,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": "2026-12-14T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700093,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Lead",
+    "dueDate": null,
+    "currentRole": true
+  },
+  {
+    "intSysId": 700094,
+    "usrName": "Priya Raman",
+    "role": "Programmer",
+    "dueDate": "2026-11-20T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700094,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-11-20T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700094,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": "2026-11-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700094,
+    "usrName": "Olivia Brandt",
+    "role": "Tester",
+    "dueDate": "2026-11-20T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700095,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer",
+    "dueDate": "2026-10-30T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700096,
+    "usrName": "José Muñoz",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700096,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700096,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Lead",
+    "dueDate": "2026-12-16T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700097,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700097,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Lead",
+    "dueDate": "2026-12-17T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700098,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer",
+    "dueDate": "2027-02-12T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700098,
+    "usrName": "Priya Raman",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2027-02-12T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700098,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": "2027-02-10T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700099,
+    "usrName": "Chris Lee",
+    "role": "Programmer",
+    "dueDate": "2026-11-20T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700099,
+    "usrName": "José Muñoz",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-11-23T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700099,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": "2026-11-19T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700099,
+    "usrName": "Priya Raman",
+    "role": "Tester",
+    "dueDate": "2026-11-20T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700100,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer",
+    "dueDate": "2026-11-17T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700100,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-11-19T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700100,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": "2026-11-13T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700100,
+    "usrName": "Priya Raman",
+    "role": "Tester",
+    "dueDate": "2026-11-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700101,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer",
+    "dueDate": "2026-11-30T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700102,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer",
+    "dueDate": "2026-12-07T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700102,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-09T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700102,
+    "usrName": "Diego Alvarez",
+    "role": "Tester",
+    "dueDate": "2026-12-08T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700103,
+    "usrName": "Priya Raman",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700103,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Lead",
+    "dueDate": "2026-12-17T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700104,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer",
+    "dueDate": "2026-12-28T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700104,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-30T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700104,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": "2026-12-25T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700105,
+    "usrName": "José Muñoz",
+    "role": "Programmer",
+    "dueDate": "2026-10-27T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700105,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-10-29T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700105,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": "2026-10-23T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700105,
+    "usrName": "Chris Lee",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700106,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700106,
+    "usrName": "Priya Raman",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700106,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": "2026-12-16T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700106,
+    "usrName": "José Muñoz",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700107,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer",
+    "dueDate": "2026-11-24T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700107,
+    "usrName": "José Muñoz",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-11-26T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700107,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Lead",
+    "dueDate": "2026-11-20T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700107,
+    "usrName": "Olivia Brandt",
+    "role": "Tester",
+    "dueDate": "2026-11-25T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700108,
+    "usrName": "Chris Lee",
+    "role": "Programmer",
+    "dueDate": "2026-12-21T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700108,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-23T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700108,
+    "usrName": "Diego Alvarez",
+    "role": "Tester",
+    "dueDate": "2026-12-22T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700109,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer",
+    "dueDate": "2026-10-26T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700109,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-10-28T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700109,
+    "usrName": "Olivia Brandt",
+    "role": "Tester",
+    "dueDate": "2026-10-27T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700110,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700110,
+    "usrName": "José Muñoz",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": null,
+    "currentRole": true
+  },
+  {
+    "intSysId": 700110,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700111,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer",
+    "dueDate": "2026-10-27T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700111,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-10-29T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700111,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": "2026-10-23T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700111,
+    "usrName": "Olivia Brandt",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700111,
+    "usrName": "Diego Alvarez",
+    "role": "Tester",
+    "dueDate": "2026-10-28T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700112,
+    "usrName": "Priya Raman",
+    "role": "Programmer",
+    "dueDate": "2026-12-16T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700112,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700112,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": "2026-12-14T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700112,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Tester",
+    "dueDate": "2026-12-17T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700113,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer",
+    "dueDate": "2026-12-22T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700113,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-24T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700113,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700114,
+    "usrName": "José Muñoz",
+    "role": "Programmer",
+    "dueDate": "2026-12-25T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700114,
+    "usrName": "Priya Raman",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-29T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700115,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer",
+    "dueDate": "2026-10-27T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700115,
+    "usrName": "José Muñoz",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-10-29T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700115,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": "2026-10-23T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700116,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700116,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700116,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Lead",
+    "dueDate": "2026-12-16T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700117,
+    "usrName": "Chris Lee",
+    "role": "Programmer",
+    "dueDate": "2026-10-20T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700117,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-10-22T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700117,
+    "usrName": "Priya Raman",
+    "role": "Tester",
+    "dueDate": "2026-10-21T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700118,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer",
+    "dueDate": "2027-02-16T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700118,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2027-02-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700118,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": "2027-02-12T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700119,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer",
+    "dueDate": "2026-10-27T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700119,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-10-29T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700119,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": "2026-10-23T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700120,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer",
+    "dueDate": "2027-01-11T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700120,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": "2027-01-08T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700121,
+    "usrName": "Priya Raman",
+    "role": "Programmer",
+    "dueDate": "2026-11-06T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700121,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-11-06T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700121,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": "2026-11-04T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700122,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer",
+    "dueDate": "2026-10-23T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700122,
+    "usrName": "Priya Raman",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-10-23T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700122,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Lead",
+    "dueDate": "2026-10-21T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700123,
+    "usrName": "José Muñoz",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700123,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-22T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700123,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700124,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer",
+    "dueDate": "2027-01-22T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700124,
+    "usrName": "José Muñoz",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700124,
+    "usrName": "Chris Lee",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700125,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer",
+    "dueDate": "2026-11-02T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700125,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Lead",
+    "dueDate": "2026-10-30T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700126,
+    "usrName": "Chris Lee",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700126,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Lead",
+    "dueDate": "2026-12-16T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700127,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer",
+    "dueDate": "2026-12-15T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700128,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer",
+    "dueDate": "2026-12-22T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700128,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-24T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700128,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Lead",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700128,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Tester",
+    "dueDate": "2026-12-23T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700129,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer",
+    "dueDate": "2026-10-23T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700129,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-10-27T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700129,
+    "usrName": "Olivia Brandt",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700129,
+    "usrName": "Priya Raman",
+    "role": "Tester",
+    "dueDate": "2026-10-26T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700130,
+    "usrName": "Priya Raman",
+    "role": "Programmer",
+    "dueDate": "2026-11-20T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700130,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-11-24T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700130,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": "2026-11-20T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700130,
+    "usrName": "Hannah Fischer",
+    "role": "Tester",
+    "dueDate": "2026-11-23T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700131,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer",
+    "dueDate": "2026-10-23T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700131,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Lead",
+    "dueDate": "2026-10-21T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700132,
+    "usrName": "José Muñoz",
+    "role": "Programmer",
+    "dueDate": "2026-12-16T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700132,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": "2026-12-14T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700133,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer",
+    "dueDate": "2026-12-04T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700133,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-07T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700133,
+    "usrName": "Priya Raman",
+    "role": "Tester",
+    "dueDate": "2026-12-04T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700134,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer",
+    "dueDate": "2027-01-12T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700134,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2027-01-14T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700134,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Lead",
+    "dueDate": "2027-01-08T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700135,
+    "usrName": "Chris Lee",
+    "role": "Programmer",
+    "dueDate": "2026-10-30T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700135,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-11-02T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700135,
+    "usrName": "Diego Alvarez",
+    "role": "Tester",
+    "dueDate": "2026-10-30T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700136,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700136,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700136,
+    "usrName": "Priya Raman",
+    "role": "Tester",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700137,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700137,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-22T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700138,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer",
+    "dueDate": "2027-01-29T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700138,
+    "usrName": "Priya Raman",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2027-01-29T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700138,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": "2027-01-27T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700139,
+    "usrName": "Priya Raman",
+    "role": "Programmer",
+    "dueDate": "2026-11-17T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700139,
+    "usrName": "José Muñoz",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-11-19T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700139,
+    "usrName": "Olivia Brandt",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700139,
+    "usrName": "Olivia Brandt",
+    "role": "Tester",
+    "dueDate": "2026-11-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700140,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer",
+    "dueDate": "2027-01-22T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700140,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2027-01-22T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700140,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": "2027-01-20T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700141,
+    "usrName": "José Muñoz",
+    "role": "Programmer",
+    "dueDate": "2026-11-16T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700141,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Lead",
+    "dueDate": "2026-11-13T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700142,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer",
+    "dueDate": "2026-10-20T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700142,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-10-22T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700142,
+    "usrName": "Diego Alvarez",
+    "role": "Tester",
+    "dueDate": "2026-10-21T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700143,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700143,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-22T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700143,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700143,
+    "usrName": "Sean O'Brien",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700144,
+    "usrName": "Chris Lee",
+    "role": "Programmer",
+    "dueDate": "2027-01-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700144,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": "2027-01-15T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700145,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer",
+    "dueDate": "2026-11-16T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700145,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-11-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700145,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": "2026-11-13T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700146,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Lead",
+    "dueDate": "2026-12-16T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700146,
+    "usrName": "Chris Lee",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700147,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer",
+    "dueDate": "2026-11-09T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700147,
+    "usrName": "José Muñoz",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-11-11T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700147,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": "2026-11-06T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700147,
+    "usrName": "Diego Alvarez",
+    "role": "Tester",
+    "dueDate": "2026-11-10T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700148,
+    "usrName": "Priya Raman",
+    "role": "Programmer",
+    "dueDate": "2026-12-21T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700148,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Lead",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700149,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Lead",
+    "dueDate": "2026-12-31T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700150,
+    "usrName": "José Muñoz",
+    "role": "Programmer",
+    "dueDate": null,
+    "currentRole": true
+  },
+  {
+    "intSysId": 700150,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700150,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700151,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer",
+    "dueDate": "2026-10-30T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700151,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-11-02T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700151,
+    "usrName": "Tomasz Kowalski",
+    "role": "Lead",
+    "dueDate": "2026-10-29T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700152,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer",
+    "dueDate": "2026-12-16T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700152,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700152,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Lead",
+    "dueDate": "2026-12-14T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700152,
+    "usrName": "Priya Raman",
+    "role": "Tester",
+    "dueDate": "2026-12-17T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700153,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": null,
+    "currentRole": true
+  },
+  {
+    "intSysId": 700154,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer",
+    "dueDate": "2027-01-01T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700154,
+    "usrName": "Priya Raman",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2027-01-01T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700154,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Lead",
+    "dueDate": "2026-12-30T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700154,
+    "usrName": "Chris Lee",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700155,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer",
+    "dueDate": "2026-11-10T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700155,
+    "usrName": "Sean O'Brien",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700156,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700156,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700156,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Lead",
+    "dueDate": "2026-12-16T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700156,
+    "usrName": "Priya Raman",
+    "role": "Tester",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700157,
+    "usrName": "Priya Raman",
+    "role": "Programmer",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700157,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-12-22T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700157,
+    "usrName": "Fatima Al-Sayed",
+    "role": "Lead",
+    "dueDate": "2026-12-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700157,
+    "usrName": "Hannah Fischer",
+    "role": "Contributor - Programming Contributor",
+    "dueDate": null,
+    "currentRole": false
+  },
+  {
+    "intSysId": 700158,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Programmer",
+    "dueDate": "2026-11-17T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700158,
+    "usrName": "Diego Alvarez",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-11-19T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700158,
+    "usrName": "Diego Alvarez",
+    "role": "Lead",
+    "dueDate": "2026-11-13T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700158,
+    "usrName": "Priya Raman",
+    "role": "Tester",
+    "dueDate": "2026-11-18T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700159,
+    "usrName": "José Muñoz",
+    "role": "Programmer",
+    "dueDate": "2026-11-10T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700159,
+    "usrName": "Tomasz Kowalski",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2026-11-12T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700160,
+    "usrName": "Hannah Fischer",
+    "role": "Programmer",
+    "dueDate": "2027-01-15T00:00:00",
+    "currentRole": true
+  },
+  {
+    "intSysId": 700160,
+    "usrName": "Sean O'Brien",
+    "role": "Programmer Peer Reviewer",
+    "dueDate": "2027-01-15T00:00:00",
+    "currentRole": false
+  },
+  {
+    "intSysId": 700160,
+    "usrName": "Anne-Marie Dupont",
+    "role": "Lead",
+    "dueDate": "2027-01-13T00:00:00",
+    "currentRole": false
+  }
+]

@@ -1,0 +1,36 @@
+{
+  "name": "reviews-pr40-approved",
+  "description": "Reviews of PR 40: APPROVED.",
+  "request": {
+    "method": "GET",
+    "path": "/repos/mock-org/mock-ernie-web/pulls/40/reviews",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer mock-token",
+      "Accept": "application/vnd.github+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "X-RateLimit-Limit": "5000",
+      "X-RateLimit-Remaining": "4987",
+      "X-RateLimit-Reset": "1797601200",
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "body": [
+      {
+        "id": 5003,
+        "user": {
+          "login": "mock-reviewer-b",
+          "id": 2002,
+          "type": "User"
+        },
+        "state": "APPROVED",
+        "submitted_at": "2026-12-12T15:50:00Z",
+        "commit_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "body": "Looks good."
+      }
+    ]
+  }
+}

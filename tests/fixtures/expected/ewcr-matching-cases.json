@@ -1,0 +1,256 @@
+{
+  "description": "EWCR matching. Subject matcher (case-insensitive): not preceded by a letter or digit, \"EWCR\", optional spaces, optional ONE of : # -, optional spaces, exactly 5 digits not followed by a digit; every EWCR prefix yields one number; duplicates removed. Branch matcher: optional \"origin/\", then \"EWCR/\", exactly 5 digits, then end or \"-\".",
+  "subjectRegex": "(?i)(?<![A-Za-z0-9])EWCR\\s*[:#-]?\\s*(\\d{5})(?!\\d)",
+  "branchRegex": "(?i)^(?:origin/)?EWCR/(\\d{5})(?:-|$)",
+  "cases": [
+    {
+      "kind": "subject",
+      "input": "EWCR 90001 - Run Phase III review process prompt on frmMockForm001",
+      "expected": [
+        90001
+      ],
+      "note": "dash separator"
+    },
+    {
+      "kind": "subject",
+      "input": "EWCR 90002: Run Phase III review process prompt on frmMockForm002",
+      "expected": [
+        90002
+      ],
+      "note": "colon directly after the number"
+    },
+    {
+      "kind": "subject",
+      "input": "EWCR 90003 : Run Phase III review process prompt on frmMockForm003",
+      "expected": [
+        90003
+      ],
+      "note": "space before the colon"
+    },
+    {
+      "kind": "subject",
+      "input": "ewcr90004 Run Phase III review process prompt on frmMockForm004",
+      "expected": [
+        90004
+      ],
+      "note": "lower case, no space"
+    },
+    {
+      "kind": "subject",
+      "input": "EWCR90005 compact",
+      "expected": [
+        90005
+      ],
+      "note": "no space, upper case"
+    },
+    {
+      "kind": "subject",
+      "input": "Ewcr  90006   - extra spaces",
+      "expected": [
+        90006
+      ],
+      "note": "mixed case, several spaces"
+    },
+    {
+      "kind": "subject",
+      "input": "EWCR-90007 dash before the number",
+      "expected": [
+        90007
+      ],
+      "note": "dash before the number"
+    },
+    {
+      "kind": "subject",
+      "input": "EWCR #90008 hash before the number",
+      "expected": [
+        90008
+      ],
+      "note": "hash before the number"
+    },
+    {
+      "kind": "subject",
+      "input": "EWCR:90009 colon before the number",
+      "expected": [
+        90009
+      ],
+      "note": "colon before the number"
+    },
+    {
+      "kind": "subject",
+      "input": "EWCR\t90010 tab separator",
+      "expected": [
+        90010
+      ],
+      "note": "tab counts as space"
+    },
+    {
+      "kind": "subject",
+      "input": "EWCR 90009 and EWCR 90010 - Extract shared MockGrid helper",
+      "expected": [
+        90009,
+        90010
+      ],
+      "note": "one commit, two EWCRs, both prefixed"
+    },
+    {
+      "kind": "subject",
+      "input": "EWCR 90009, 90010 - bare second number",
+      "expected": [
+        90009
+      ],
+      "note": "DECISION: a number without its own EWCR prefix is not matched"
+    },
+    {
+      "kind": "subject",
+      "input": "Merge origin/master into EWCR 90004 rework",
+      "expected": [
+        90004
+      ],
+      "note": "merge subject that mentions an EWCR (still matched; the commit is flagged as a merge)"
+    },
+    {
+      "kind": "subject",
+      "input": "Update docs (EWCR 90001)",
+      "expected": [
+        90001
+      ],
+      "note": "inside parentheses"
+    },
+    {
+      "kind": "subject",
+      "input": "prefix-EWCR 90001 suffix",
+      "expected": [
+        90001
+      ],
+      "note": "preceded by a dash"
+    },
+    {
+      "kind": "subject",
+      "input": "EWCR 90001 and again ewcr 90001",
+      "expected": [
+        90001
+      ],
+      "note": "duplicates are returned once"
+    },
+    {
+      "kind": "subject",
+      "input": "EWCR 900011 six digits",
+      "expected": [],
+      "note": "EWCR numbers have exactly 5 digits: a longer number is not a match"
+    },
+    {
+      "kind": "subject",
+      "input": "EWCR 9000 four digits",
+      "expected": [],
+      "note": "too short"
+    },
+    {
+      "kind": "subject",
+      "input": "NEWCR 90001",
+      "expected": [],
+      "note": "preceded by a letter"
+    },
+    {
+      "kind": "subject",
+      "input": "REWCR 90001",
+      "expected": [],
+      "note": "preceded by a letter"
+    },
+    {
+      "kind": "subject",
+      "input": "1EWCR 90001",
+      "expected": [],
+      "note": "preceded by a digit"
+    },
+    {
+      "kind": "subject",
+      "input": "EWCR",
+      "expected": [],
+      "note": "no number"
+    },
+    {
+      "kind": "subject",
+      "input": "EWCR ABCDE",
+      "expected": [],
+      "note": "no digits"
+    },
+    {
+      "kind": "subject",
+      "input": "No ticket number here",
+      "expected": [],
+      "note": "no EWCR"
+    },
+    {
+      "kind": "subject",
+      "input": "",
+      "expected": [],
+      "note": "empty subject"
+    },
+    {
+      "kind": "subject",
+      "input": "EWCR 90001EWCR 90002",
+      "expected": [
+        90001
+      ],
+      "note": "the second prefix is glued to a digit and is not matched"
+    },
+    {
+      "kind": "branch",
+      "input": "EWCR/90005-MockForm-P3",
+      "expected": [
+        90005
+      ],
+      "note": "Phase III branch"
+    },
+    {
+      "kind": "branch",
+      "input": "EWCR/90012-MockForm-review",
+      "expected": [
+        90012
+      ],
+      "note": "peer-review branch"
+    },
+    {
+      "kind": "branch",
+      "input": "ewcr/90005-mockform-p3",
+      "expected": [
+        90005
+      ],
+      "note": "case-insensitive"
+    },
+    {
+      "kind": "branch",
+      "input": "origin/EWCR/90005-MockForm-P3",
+      "expected": [
+        90005
+      ],
+      "note": "remote-tracking name: the origin/ prefix is ignored"
+    },
+    {
+      "kind": "branch",
+      "input": "feature/EWCR/90005-x",
+      "expected": [],
+      "note": "must start with EWCR/ (after an optional origin/)"
+    },
+    {
+      "kind": "branch",
+      "input": "EWCR/9005-short",
+      "expected": [],
+      "note": "four digits"
+    },
+    {
+      "kind": "branch",
+      "input": "EWCR/90005",
+      "expected": [
+        90005
+      ],
+      "note": "no suffix"
+    },
+    {
+      "kind": "branch",
+      "input": "master",
+      "expected": [],
+      "note": "no EWCR"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "description": "Dashboard golden values computed with the status-pages rules (templates/page.html, Today view groups G[]) for today = 2026-12-18 (Friday) and next work day = 2026-12-21.",
+  "asOf": "2026-12-18",
+  "today": "2026-12-18",
+  "nextWorkDay": "2026-12-21",
+  "today_groups": {
+    "overdue": {
+      "count": 1,
+      "items": "90021"
+    },
+    "dueToday": {
+      "count": 1,
+      "items": "90009"
+    },
+    "dueNextWorkDay": {
+      "count": 4,
+      "items": [
+        "90004",
+        "90010",
+        "90020",
+        "Weekly notes for the team meeting"
+      ]
+    },
+    "blocked": {
+      "count": 1,
+      "items": "90023"
+    },
+    "waiting": {
+      "count": 2,
+      "items": [
+        "90008",
+        "90024"
+      ]
+    },
+    "inProgress": {
+      "count": 5,
+      "items": [
+        "90001",
+        "90002",
+        "90012",
+        "90014",
+        "Upgrade the UI library in the mock apps"
+      ]
+    },
+    "nextUp": {
+      "count": 1,
+      "items": "90005"
+    },
+    "doneToday": {
+      "count": 1,
+      "items": "90019"
+    }
+  },
+  "allItems": {
+    "total": 21,
+    "open": 17,
+    "byStatus": {
+      "blocked": 1,
+      "waiting": 2,
+      "next": 4,
+      "in-progress": 6,
+      "planned": 4,
+      "done": 4
+    },
+    "byKind": {
+      "Follow-up": 3,
+      "Peer review": 4,
+      "Phase III": 11,
+      "Rework": 2,
+      "Upgrade": 1
+    },
+    "byApp": {
+      "MockWeb": 18,
+      "MockV4": 1,
+      "MockProposal": 0,
+      "All": 2
+    }
+  },
+  "staleItems": [
+    "EWCR 90021"
+  ]
+}

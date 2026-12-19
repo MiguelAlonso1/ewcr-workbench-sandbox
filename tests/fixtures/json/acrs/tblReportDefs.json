@@ -1,0 +1,182 @@
+[
+  {
+    "rptId": 9001,
+    "rptType": "M",
+    "usrId": 1,
+    "org": null,
+    "rptDesc": "My Current Work layout",
+    "lastRunGMT": "2026-12-17T17:00:00Z",
+    "views": 9,
+    "rptDef": "FS|REQID|0|70:FS|SYSTEM|1|80:FS|STATUS|2|170:FS|ASSIGNEDTO|3|120:FS|TGTDATE|4|90:FS|PRIORITY|5|70:FS|SIMPLEDESC|6|320"
+  },
+  {
+    "rptId": 9002,
+    "rptType": "A",
+    "usrId": 1,
+    "org": null,
+    "rptDesc": "Work I'm Associated With layout",
+    "lastRunGMT": "2026-12-17T00:00:00Z",
+    "views": 16,
+    "rptDef": "FS|REQID|0|70:FS|SYSTEM|1|80:FS|REQSTATE|2|60:FS|STATUS|3|170:FS|PROGRAMMER|4|120:FS|PGMRPEER|5|120:FS|TGTDATE|6|90:FS|DATEIMPL|7|90:FS|SIMPLEDESC|8|300:OB|REQID|Descending|0"
+  },
+  {
+    "rptId": 9003,
+    "rptType": "M",
+    "usrId": 2,
+    "org": null,
+    "rptDesc": "My Current Work layout",
+    "lastRunGMT": "2026-12-16T07:00:00Z",
+    "views": 23,
+    "rptDef": "FS|REQID|0|60:FS|STATUS|1|150:FS|TGTDATE|2|90:FS|PROGRAMMER|3|120:FS|SIMPLEDESC|4|300:OB|TGTDATE|Ascending|0"
+  },
+  {
+    "rptId": 9004,
+    "rptType": "A",
+    "usrId": 2,
+    "org": null,
+    "rptDesc": "Work I'm Associated With layout",
+    "lastRunGMT": "2026-12-15T14:00:00Z",
+    "views": 30,
+    "rptDef": "FS|REQID|0|70:FS|SYSTEM|1|80:FS|REQSTATE|2|60:FS|STATUS|3|170:FS|PROGRAMMER|4|120:FS|PGMRPEER|5|120:FS|TGTDATE|6|90:FS|DATEIMPL|7|90:FS|SIMPLEDESC|8|300"
+  },
+  {
+    "rptId": 9005,
+    "rptType": "M",
+    "usrId": 3,
+    "org": null,
+    "rptDesc": "My Current Work layout",
+    "lastRunGMT": "2026-12-14T21:00:00Z",
+    "views": 6,
+    "rptDef": "FS|REQID|0|60:FS|STATUS|1|150:FS|TGTDATE|2|90:FS|PROGRAMMER|3|120:FS|SIMPLEDESC|4|300"
+  },
+  {
+    "rptId": 9006,
+    "rptType": "A",
+    "usrId": 3,
+    "org": null,
+    "rptDesc": "Work I'm Associated With layout",
+    "lastRunGMT": "2026-12-14T04:00:00Z",
+    "views": 13,
+    "rptDef": "FS|REQID|0|70:FS|SYSTEM|1|80:FS|REQSTATE|2|60:FS|STATUS|3|170:FS|PROGRAMMER|4|120:FS|PGMRPEER|5|120:FS|TGTDATE|6|90:FS|DATEIMPL|7|90:FS|SIMPLEDESC|8|300:OB|STATUS|Ascending|0"
+  },
+  {
+    "rptId": 9007,
+    "rptType": "U",
+    "usrId": 1,
+    "org": null,
+    "rptDesc": "Mock Web Target Date",
+    "lastRunGMT": "2026-12-13T11:00:00Z",
+    "views": 20,
+    "rptDef": "RC|SYSTEM|ERNIE Web|0:RC|REQSTATE|Open|0:RC|TGTDATESTART|12/08/2026|0:FS|REQID|0|60:FS|SYSTEM|1|80:FS|REQSTATE|2|60:FS|STATUS|3|170:FS|ENVIRONMENT|4|90:FS|PRIORITY|5|70:FS|SIMPLEDESC|6|300:FS|ASSIGNEDTO|7|120:FS|PROGRAMMER|8|120:FS|PGMRPEER|9|120:FS|LEAD|10|100:FS|TGTDATE|11|90:FS|RELEASEDESC|12|80:FS|ESTPGMRHRS|13|70:FS|ACTPGMRHRS|14|70:FS|PGMRDUE|15|90:FS|PEERDUE|16|90:FS|PASTDUE|17|60:FS|DAYSTOTGT|18|60:FS|AFFMED|19|60:FS|TYPEOFCHANGE|20|100:OB|PROGRAMMER|Ascending|0"
+  },
+  {
+    "rptId": 9008,
+    "rptType": "U",
+    "usrId": 1,
+    "org": null,
+    "rptDesc": "Overdue Open Items",
+    "lastRunGMT": "2026-12-12T18:00:00Z",
+    "views": 27,
+    "rptDef": "RC|REQSTATE|Open|0:RC|TGTDATEEND|12/17/2026|0:FS|REQID|0|60:FS|SYSTEM|1|80:FS|STATUS|2|170:FS|PROGRAMMER|3|120:FS|PGMRPEER|4|120:FS|TGTDATE|5|90:FS|PASTDUE|6|60:FS|DAYSTOTGT|7|60:FS|SIMPLEDESC|8|300:OB|TGTDATE|Ascending|0:OB|PROGRAMMER|Ascending|1"
+  },
+  {
+    "rptId": 9009,
+    "rptType": "U",
+    "usrId": 1,
+    "org": null,
+    "rptDesc": "Recently Implemented",
+    "lastRunGMT": "2026-12-12T01:00:00Z",
+    "views": 3,
+    "rptDef": "RC|REQSTATE|Closed|0:RC|DATEIMPLSTART|12/01/2026|0:RC|DATEIMPLEND|12/18/2026|0:FS|REQID|0|60:FS|SYSTEM|1|80:FS|STATUS|2|170:FS|DATEIMPL|3|90:FS|RELEASEDESC|4|80:FS|PROGRAMMER|5|120:FS|SIMPLEDESC|6|300:OB|DATEIMPL|Descending|0"
+  },
+  {
+    "rptId": 9010,
+    "rptType": "U",
+    "usrId": 1,
+    "org": null,
+    "rptDesc": "Open Programming Work High Priority",
+    "lastRunGMT": "2026-12-11T08:00:00Z",
+    "views": 10,
+    "rptDef": "RC|SYSTEM|ERNIE Web|0:RC|REQSTATE|Open|0:RC|ENVIRONMENT|Programming|0:RC|PRIORITY|High|0:FS|REQID|0|60:FS|STATUS|1|170:FS|PRIORITY|2|70:FS|PROGRAMMER|3|120:FS|PGMRPEER|4|120:FS|TGTDATE|5|90:FS|HRSVAR|6|70:FS|SIMPLEDESC|7|300:OB|STATUS|Ascending|0:OB|TGTDATE|Descending|1"
+  },
+  {
+    "rptId": 9011,
+    "rptType": "U",
+    "usrId": 1,
+    "org": null,
+    "rptDesc": "Uses A Rejected Field Column",
+    "lastRunGMT": "2026-12-10T15:00:00Z",
+    "views": 17,
+    "rptDef": "RC|SYSTEM|ERNIE V4|0:RC|REQSTATE|Open|0:FS|REQID|0|60:FS|SYSTEM|1|80:FS|BADCHAIN|2|100:FS|STATUS|3|170"
+  },
+  {
+    "rptId": 9012,
+    "rptType": "U",
+    "usrId": 1,
+    "org": null,
+    "rptDesc": "Filters On A Rejected Field",
+    "lastRunGMT": "2026-12-09T22:00:00Z",
+    "views": 24,
+    "rptDef": "RC|B|A|0:RC|x||0:FS|REQID|0|60:FS|STATUS|1|170"
+  },
+  {
+    "rptId": 9013,
+    "rptType": "U",
+    "usrId": 2,
+    "org": null,
+    "rptDesc": "Legacy Layout With Removed Field",
+    "lastRunGMT": "2026-12-09T05:00:00Z",
+    "views": 31,
+    "rptDef": "RC|REQSTATE|Open|0:RC|PROGRAMMER|José Muñoz|0:FS|REQID|0|60:FS|OLDFIELD|1|90:FS|STATUS|2|170:FS|TGTDATE|3|90:OB|TGTDATE|Ascending|0"
+  },
+  {
+    "rptId": 9014,
+    "rptType": "U",
+    "usrId": 3,
+    "org": null,
+    "rptDesc": "Report With A Future Segment",
+    "lastRunGMT": "2026-12-08T12:00:00Z",
+    "views": 7,
+    "rptDef": "RC|SYSTEM|ERNIE Web|0:RC|REQSTATE|Open|0:RC|PROGRAMMER|Sean O'Brien|0:FS|REQID|0|60:FS|STATUS|1|170:FS|TGTDATE|2|90:FS|SIMPLEDESC|3|300:OB|REQID|Ascending|0:XX|FOO|bar|0"
+  },
+  {
+    "rptId": 9015,
+    "rptType": "U",
+    "usrId": 4,
+    "org": null,
+    "rptDesc": "Empty Draft",
+    "lastRunGMT": "2026-12-07T19:00:00Z",
+    "views": 14,
+    "rptDef": ""
+  },
+  {
+    "rptId": 9016,
+    "rptType": "O",
+    "usrId": 4,
+    "org": "Alpha Team",
+    "rptDesc": "Alpha V4 Work By Developer",
+    "lastRunGMT": "2026-12-07T02:00:00Z",
+    "views": 21,
+    "rptDef": "RC|SYSTEM|ERNIE V4|0:RC|REQSTATE|Open|0:FS|REQID|0|60:FS|STATUS|1|170:FS|PROGRAMMER|2|120:FS|PGMRPEER|3|120:FS|LEAD|4|100:FS|TGTDATE|5|90:FS|ESTPGMRHRS|6|70:FS|ACTPGMRHRS|7|70:FS|PRIORITY|8|70:FS|RELEASEDESC|9|80:FS|AFFMED|10|60:FS|SIMPLEDESC|11|300:OB|PROGRAMMER|Ascending|0:OB|TGTDATE|Ascending|1"
+  },
+  {
+    "rptId": 9017,
+    "rptType": "O",
+    "usrId": 4,
+    "org": "Bravo Team",
+    "rptDesc": "Bravo Peer Review Queue",
+    "lastRunGMT": "2026-12-06T09:00:00Z",
+    "views": 28,
+    "rptDef": "RC|STATUS|Pending Programming Peer Review|0:FS|REQID|0|60:FS|SYSTEM|1|80:FS|PROGRAMMER|2|120:FS|PGMRPEER|3|120:FS|TGTDATE|4|90:FS|PEERDUE|5|90:FS|SIMPLEDESC|6|300:OB|PGMRPEER|Ascending|0:OB|TGTDATE|Ascending|1"
+  },
+  {
+    "rptId": 9018,
+    "rptType": "O",
+    "usrId": 4,
+    "org": "Charlie Team",
+    "rptDesc": "Charlie Proposal Window",
+    "lastRunGMT": "2026-12-05T16:00:00Z",
+    "views": 4,
+    "rptDef": "RC|SYSTEM|ERNIE Proposal|0:RC|TGTDATESTART|12/18/2026|0:RC|TGTDATEEND|02/28/2027|0:FS|REQID|0|60:FS|STATUS|1|170:FS|TGTDATE|2|90:FS|RELDATE|3|90:FS|PGMRDUE|4|90:FS|SIMPLEDESC|5|300:OB|TGTDATE|Ascending|0"
+  }
+]

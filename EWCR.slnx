@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="Core/Core.csproj" />
+  <Project Path="UI/UI.csproj" />
+  <Project Path="Desktop/Desktop.csproj" />
+  <Project Path="DevHost/DevHost.csproj" />
+  <Project Path="tests/Checks/Checks.csproj" />
+  <Project Path="tests/SqlChecks/SqlChecks.csproj" />
+</Solution>
