@@ -6,7 +6,8 @@
 <MudPopoverProvider />
 <MudDialogProvider />
 <MudSnackbarProvider />
-<MudStack Spacing="0" Class="workbench">
+<div class="workbench">
+<MudStack Spacing="0">
 <MudBreakpointProvider OnBreakpointChanged="BreakpointChanged">
 <MudLayout>
     <MudAppBar Elevation="0" Class="toolbar" Dense="@isMobile">
@@ -156,3 +157,4 @@
 </MudLayout>
 </MudBreakpointProvider>
 </MudStack>
+</div>

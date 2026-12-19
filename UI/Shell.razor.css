@@ -1,0 +1,76 @@
+.workbench {
+    overflow-wrap: break-word;
+}
+.workbench ::deep .inactive-page { display:none !important; }
+.workbench ::deep .mud-typography-body1 {overflow-wrap:anywhere;}
+.workbench ::deep .mud-chip-content {max-width:100%;}
+.workbench ::deep .mud-input-control {min-width:0;}
+.workbench ::deep .toolbar {
+    border-bottom: 1px solid var(--mud-palette-divider);
+}
+.workbench ::deep .toolbar .mud-toolbar {
+    position: relative;
+}
+.workbench ::deep .toolbar-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+.workbench ::deep .search {
+    flex: 1 1 auto;
+    max-width: 480px;
+    margin: 0 12px;
+    min-width: 0;
+}
+.workbench ::deep .mud-drawer .mud-nav-link {
+    padding: 12px;
+    border-radius: 9px;
+    margin: 3px 0;
+}
+.workbench ::deep .mud-drawer {
+    border-right: 1px solid var(--mud-palette-divider);
+}
+.workbench ::deep .mud-drawer .mud-nav-link:hover {
+    background-color: var(--mud-palette-action-default-hover);
+}
+.workbench ::deep .mud-drawer .current .mud-nav-link {
+    background-color: color-mix(in srgb, var(--mud-palette-primary) 16%, transparent);
+    color: var(--mud-palette-primary);
+    font-weight: 600;
+}
+.workbench ::deep .mud-drawer .current .mud-nav-link .mud-nav-link-icon {
+    color: var(--mud-palette-primary);
+}
+.workbench ::deep .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 24px 18px;
+}
+.workbench ::deep .collapsed .brand {
+    justify-content: center;
+    padding: 24px 0;
+}
+.workbench ::deep .account-button .mud-button-label {
+    justify-content: flex-start;
+}
+.workbench ::deep .collapsed .account-button {
+    padding: 12px 0 !important;
+    min-width: 0;
+}
+.workbench ::deep .collapsed .account-button .mud-button-label {
+    justify-content: center;
+}
+.workbench ::deep .mud-drawer .mud-typography-caption,
+.workbench ::deep .mud-drawer .mud-typography-overline {
+    color: var(--mud-palette-drawer-icon);
+}
+.workbench ::deep .mud-main-content {
+    min-width: 0;
+}
+@media (max-width: 600px) {
+    .workbench ::deep .search { margin: 0 4px; }
+    .workbench ::deep .toolbar .mud-icon-button { padding: 9px; }
+    .workbench ::deep .search .mud-input-adornment-start {display:none;}
+}
