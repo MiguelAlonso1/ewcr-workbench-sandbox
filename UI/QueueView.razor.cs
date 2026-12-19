@@ -5,6 +5,8 @@ namespace Workbench;
 
 public partial class QueueView
 {
+    [Inject] private ISnackbar Snackbar { get; set; } = default!;
+
     [Parameter, EditorRequired] public Requests Data { get; set; } = default!;
     [Parameter, EditorRequired] public string Page { get; set; } = "";
     [Parameter] public string Query { get; set; } = "";
@@ -15,39 +17,45 @@ public partial class QueueView
     [Parameter] public string DisplayName { get; set; } = "";
 
     private const string Current = "My current work";
+    private const string AllValues = "*";
     private static readonly (string Label, string Icon, Color Color)[] Tiles =
     [
         (Current, Icons.Material.Outlined.WorkOutline, Color.Primary),
         ("Overdue", Icons.Material.Outlined.Schedule, Color.Error),
+        ("Due in 7 days", Icons.Material.Outlined.EventAvailable, Color.Warning),
         ("Peer review", Icons.Material.Outlined.RateReview, Color.Secondary),
-        ("Findings", Icons.Material.Outlined.Flag, Color.Warning)
+        ("Findings", Icons.Material.Outlined.Flag, Color.Info)
     ];
 
-    private MudDataGrid<Request>? grid;
+    private MudDataGrid<QueueRow>? grid;
     private string scope = Current;
-    private string system = "";
-    private string status = "";
+    private string system = AllValues;
+    private string status = AllValues;
+    private string search = "";
     private bool programmerOnly;
+    private bool compact;
+    private int total;
     private (string Page, string Query, Requests Data) previous;
 
     private string ActiveQueue => Page == "Dashboard" ? scope : Page;
-    private string RequestCount => FilteredRows.Count() is 1 ? "1 request" : $"{FilteredRows.Count()} requests";
+    private string RequestCount => total is 1 ? "1 request" : $"{total} requests";
     private string QueueHeading => Page == "Dashboard" ? scope : "Requests";
-    private bool IsCurrentWork => ActiveQueue is Current or "Overdue";
+    private bool IsCurrentWork => ActiveQueue is Current or "Overdue" or "Due in 7 days";
     private bool ShowsRole => IsCurrentWork || ActiveQueue == "Associated with me";
-    private string IdentityLabel => !string.Equals(DisplayName, Data.UserName, StringComparison.OrdinalIgnoreCase)
-        ? $"{DisplayName} · ACRS sample user {Data.UserName}"
-        : DisplayName;
-    private string SearchTerm => Query.Trim().Replace("EWCR ", "", StringComparison.OrdinalIgnoreCase).TrimStart('#');
+    private string IdentityNote => !string.Equals(DisplayName, Data.UserName, StringComparison.OrdinalIgnoreCase)
+        ? $" (ACRS user {Data.UserName})"
+        : "";
+    private string SearchTerm => search.Trim().Replace("EWCR ", "", StringComparison.OrdinalIgnoreCase).TrimStart('#');
+    private bool HasFilters => system != AllValues || status != AllValues || programmerOnly || search.Length > 0 ||
+        (grid?.FilterDefinitions.Count ?? 0) > 0;
     private IEnumerable<string> Systems => Data.All.Select(request => request.SystemName).Where(value => value.Length > 0).Distinct().Order();
     private IEnumerable<string> Statuses => Data.All.Select(request => request.Status).Where(value => value.Length > 0).Distinct().Order();
 
-    private IEnumerable<Request> FilteredRows => RequestsFor(ActiveQueue).Where(request =>
-        (system.Length == 0 || request.SystemName == system) &&
-        (status.Length == 0 || request.Status == status) &&
-        (!IsCurrentWork || !programmerOnly || ActiveAssignments(request).Any(assignment =>
-            string.Equals(assignment.Role, "Programmer", StringComparison.OrdinalIgnoreCase))) &&
-        $"{request.Id} {request.Title} {request.Developer} {request.Status} {request.SystemName} {request.Role} {request.Description}"
+    private IEnumerable<QueueRow> FilteredRows => RequestsFor(ActiveQueue).Select(ToRow).Where(row =>
+        (system == AllValues || row.System == system) &&
+        (status == AllValues || row.Status == status) &&
+        (!IsCurrentWork || !programmerOnly || row.Roles.Contains("Programmer", StringComparer.OrdinalIgnoreCase)) &&
+        $"{row.Id} {row.Title} {row.Developer} {row.Status} {row.System} {row.MyRole} {row.Description}"
             .Contains(SearchTerm, StringComparison.OrdinalIgnoreCase));
 
     protected override void OnParametersSet()
@@ -55,10 +63,13 @@ public partial class QueueView
         if (previous == (Page, Query, Data))
             return;
 
+        var queryChanged = previous.Query != Query;
         previous = (Page, Query, Data);
         scope = Current;
-        system = status = "";
+        system = status = AllValues;
         programmerOnly = false;
+        if (queryChanged || previous.Page != Page)
+            search = Query;
     }
 
     private IEnumerable<Assignment> ActiveAssignments(Request request) =>
@@ -71,6 +82,8 @@ public partial class QueueView
     {
         Current => CurrentWork,
         "Overdue" => CurrentWork.Where(IsLate),
+        "Due in 7 days" => CurrentWork.Where(request => request.Target is { } target &&
+            target.Date >= Data.Today.Date && target.Date <= Data.Today.Date.AddDays(7)),
         "Associated with me" => Data.AssociatedWork,
         "Peer review" => Data.PeerReviewQueue,
         "Findings" => Data.Fixture.Where(request => Findings.Contains(request.Id)),
@@ -79,56 +92,116 @@ public partial class QueueView
         _ => Data.Fixture
     };
 
-    private string MyRoles(Request request)
+    private QueueRow ToRow(Request request)
     {
-        var assignments = IsCurrentWork ? ActiveAssignments(request) : request.Assignments.Where(assignment =>
-            string.Equals(assignment.UserName, Data.UserName, StringComparison.OrdinalIgnoreCase));
-        return string.Join(", ", assignments.Select(assignment =>
-            IsCurrentWork || assignment.Current ? assignment.Role : $"{assignment.Role} (past)").Distinct());
+        string[] roles = ShowsRole
+            ? (IsCurrentWork ? ActiveAssignments(request) : request.Assignments.Where(assignment =>
+                    string.Equals(assignment.UserName, Data.UserName, StringComparison.OrdinalIgnoreCase)))
+                .Select(assignment => IsCurrentWork || assignment.Current ? assignment.Role : $"{assignment.Role} (past)")
+                .Distinct().ToArray()
+            : [];
+        return new QueueRow(request, roles, IsLate(request));
     }
 
     private bool IsLate(Request request) =>
         !request.Closed && request.Implemented is null && request.Target < Data.Today.Date;
 
-    private static Color StatusColor(Request request) => request.Closed ? Color.Success :
-        request.PeerReview ? Color.Secondary :
-        request.Status.Contains("Progress", StringComparison.OrdinalIgnoreCase) ? Color.Info : Color.Default;
+    private static string Dash(string value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
 
-    private Task<GridData<Request>> LoadRows(GridState<Request> state, CancellationToken cancellationToken)
+    private static Color StatusColor(QueueRow row) => row.Source.Closed ? Color.Success :
+        row.Source.PeerReview ? Color.Secondary :
+        row.Status.Contains("Progress", StringComparison.OrdinalIgnoreCase) ? Color.Info :
+        row.Status.Contains("Deploy", StringComparison.OrdinalIgnoreCase) || row.Status.Contains("Complete", StringComparison.OrdinalIgnoreCase) ? Color.Success :
+        row.Status.Contains("Pending", StringComparison.OrdinalIgnoreCase) ? Color.Warning : Color.Default;
+
+    private static string StatusIcon(QueueRow row) => row.Source.Closed ? Icons.Material.Outlined.CheckCircle :
+        row.Source.PeerReview ? Icons.Material.Outlined.RateReview :
+        row.Status.Contains("Progress", StringComparison.OrdinalIgnoreCase) ? Icons.Material.Outlined.Autorenew :
+        row.Status.Contains("Deploy", StringComparison.OrdinalIgnoreCase) ? Icons.Material.Outlined.RocketLaunch :
+        row.Status.Contains("Complete", StringComparison.OrdinalIgnoreCase) ? Icons.Material.Outlined.TaskAlt :
+        row.Status.Contains("Pending", StringComparison.OrdinalIgnoreCase) ? Icons.Material.Outlined.HourglassEmpty :
+        Icons.Material.Outlined.Circle;
+
+    private static string RoleIcon(string role) => role.Replace(" (past)", "") switch
+    {
+        "Programmer" => Icons.Material.Outlined.Code,
+        "Programmer Peer Reviewer" => Icons.Material.Outlined.RateReview,
+        "Lead" => Icons.Material.Outlined.Star,
+        "Tester" => Icons.Material.Outlined.BugReport,
+        _ => Icons.Material.Outlined.Person
+    };
+
+    private static Color RoleColor(string role) => role.Replace(" (past)", "") switch
+    {
+        "Programmer" => Color.Primary,
+        "Programmer Peer Reviewer" => Color.Secondary,
+        "Lead" => Color.Warning,
+        "Tester" => Color.Info,
+        _ => Color.Default
+    };
+
+
+    private Task<GridData<QueueRow>> LoadRows(GridState<QueueRow> state, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var rows = FilteredRows.ToArray();
-        IEnumerable<Request> sorted = rows;
+        QueueRow[] filtered;
+        try
+        {
+            IEnumerable<QueueRow> rows = FilteredRows;
+            foreach (var definition in state.FilterDefinitions)
+                rows = rows.Where(definition.GenerateFilterFunction(new FilterOptions { FilterCaseSensitivity = DataGridFilterCaseSensitivity.CaseInsensitive }));
+            filtered = rows.ToArray();
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            total = 0;
+            Snackbar.Add($"Could not load requests: {exception.Message}", Severity.Error, options => options.ShowCloseIcon = true);
+            return Task.FromResult(new GridData<QueueRow> { Items = [], TotalItems = 0 });
+        }
+
+        IEnumerable<QueueRow> sorted = filtered;
         var sort = state.SortDefinitions.FirstOrDefault();
         if (sort is not null)
         {
             sorted = sort.Descending
-                ? sorted.OrderByDescending(sort.SortFunc, sort.Comparer).ThenBy(request => request.Id)
-                : sorted.OrderBy(sort.SortFunc, sort.Comparer).ThenBy(request => request.Id);
+                ? sorted.OrderByDescending(sort.SortFunc, sort.Comparer).ThenBy(row => row.Id)
+                : sorted.OrderBy(sort.SortFunc, sort.Comparer).ThenBy(row => row.Id);
         }
 
-        return Task.FromResult(new GridData<Request>
+        total = filtered.Length;
+        return Task.FromResult(new GridData<QueueRow>
         {
             Items = sorted.Skip(state.Page * state.PageSize).Take(state.PageSize).ToArray(),
-            TotalItems = rows.Length
+            TotalItems = filtered.Length
         });
     }
 
-    private Task ChooseScope(string value)
+    private async Task ChooseScope(string value)
     {
         scope = value;
-        return ResetFilters();
+        system = status = AllValues;
+        search = "";
+        programmerOnly = false;
+        if (grid is not null)
+            await grid.ClearFiltersAsync();
+        await ReloadFromStart();
     }
 
-    private Task SelectSystem(string value)
+    private Task SearchChanged(string? value)
     {
-        system = value ?? "";
+        search = value ?? "";
         return ReloadFromStart();
     }
 
-    private Task SelectStatus(string value)
+    private Task SelectSystem(string? value)
     {
-        status = value ?? "";
+        system = string.IsNullOrEmpty(value) ? AllValues : value;
+        return ReloadFromStart();
+    }
+
+    private Task SelectStatus(string? value)
+    {
+        status = string.IsNullOrEmpty(value) ? AllValues : value;
         return ReloadFromStart();
     }
 
@@ -138,11 +211,15 @@ public partial class QueueView
         return ReloadFromStart();
     }
 
-    private Task ResetFilters()
+    private async Task ResetFilters()
     {
-        system = status = "";
+        system = status = AllValues;
+        search = "";
         programmerOnly = false;
-        return ReloadFromStart();
+        if (grid is not null)
+            await grid.ClearFiltersAsync();
+        await ReloadFromStart();
+        Snackbar.Add("Filters reset", Severity.Info, options => options.ShowCloseIcon = true);
     }
 
     private Task ReloadFromStart()
@@ -155,4 +232,20 @@ public partial class QueueView
         grid.NavigateTo(MudBlazor.Page.First);
         return Task.CompletedTask;
     }
+}
+
+public sealed record QueueRow(Request Source, IReadOnlyList<string> Roles, bool Late)
+{
+    public int Id => Source.Id;
+    public string Title => Source.Title;
+    public string Status => Source.Status;
+    public string Developer => Source.Developer;
+    public string System => Source.SystemName;
+    public string Description => Source.Description;
+    public string Environment => Source.Environment;
+    public string AssignedTo => Source.AssignedTo;
+    public DateTime? Target => Source.Target;
+    public string MyRole => string.Join(", ", Roles);
+    public IReadOnlyList<Assignment> Assignments => Source.Assignments;
+    public bool IsSpecDemo => Source.IsSpecDemo;
 }
