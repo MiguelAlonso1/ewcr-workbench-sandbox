@@ -2,35 +2,52 @@
 @using System.Globalization
 @using System.Text.Json
 @using MudBlazor
-@inject IServiceProvider Services
-@inject IJSRuntime JS
+@inject ISnackbar Snackbar
 
-<section class="reports">
-    <MudStack Row="true" Wrap="Wrap.Wrap" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="report-header">
+<MudStack Spacing="3">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+        <MudIcon Icon="@Icons.Material.Outlined.BarChart" Color="Color.Primary" Size="Size.Large" />
         <MudText Typo="Typo.h4" HtmlTag="h1">Reports</MudText>
-        <MudStack Row="true" Wrap="Wrap.Wrap">
-            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Description" Disabled="@CannotExport" OnClick='() => SaveExport("csv")'>Export CSV</MudButton>
-            <MudButton Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Custom.FileFormats.FileExcel" Disabled="@CannotExport" OnClick='() => SaveExport("xlsx")'>Export Excel</MudButton>
-        </MudStack>
     </MudStack>
-    @if (exporting)
+    @if (loading)
     {
-        <MudProgressLinear Indeterminate="true" Color="Color.Primary" aria-label="Exporting report" />
+        <MudProgressLinear Indeterminate="true" Color="Color.Primary" aria-label="Loading report data" />
+        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="150px" />
+        <MudGrid Spacing="2">
+            @for (var i = 0; i < 8; i++)
+            {
+                <MudItem xs="6" sm="4" md="3"><MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="74px" /></MudItem>
+            }
+        </MudGrid>
+        <MudGrid Spacing="2">
+            <MudItem xs="12" md="6"><MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="280px" /></MudItem>
+            <MudItem xs="12" md="6"><MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="280px" /></MudItem>
+        </MudGrid>
+        @for (var i = 0; i < 6; i++)
+        {
+            <MudSkeleton Height="42px" />
+        }
     }
-    @if (source is not null)
+    else if (source is not null)
     {
-        <MudPaper Outlined="true" Class="report-card">
-            <MudGrid Spacing="3">
-                <MudItem xs="12" sm="6" md="3">
-                    <MudSelect T="string" Label="View" Value="@preset" ValueChanged="ChangePreset" Variant="Variant.Outlined" Dense="true">
+        @if (busy)
+        {
+            <MudProgressLinear Indeterminate="true" Color="Color.Primary" aria-label="Updating report" />
+        }
+        <MudPaper Outlined="true" Elevation="0" Class="pa-4">
+            <MudGrid Spacing="2">
+                <MudItem xs="12" sm="6" md="4">
+                    <MudSelect T="string" Label="View" Value="@preset" ValueChanged="ChangePreset" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Visibility">
                         @foreach (var option in Presets)
                         {
                             <MudSelectItem T="string" Value="@option">@option</MudSelectItem>
                         }
                     </MudSelect>
                 </MudItem>
-                <MudItem xs="12" sm="6" md="3">
-                    <MudSelect T="int" Label="Saved ACRS report" Value="@(saved?.Id ?? 0)" ValueChanged="SelectSaved" Variant="Variant.Outlined" Dense="true">
+                <MudItem xs="12" sm="6" md="4">
+                    <MudSelect T="int" Label="Saved ACRS report" Value="@(saved?.Id ?? 0)" ValueChanged="SelectSaved" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Summarize">
                         <MudSelectItem T="int" Value="0">Select a report</MudSelectItem>
                         @foreach (var set in source.Saved.GroupBy(x => x.Type == "O" ? x.Org : x.Owner))
                         {
@@ -41,8 +58,9 @@
                         }
                     </MudSelect>
                 </MudItem>
-                <MudItem xs="12" sm="6" md="3">
-                    <MudSelect T="string" Label="Group by" @bind-Value="group" @bind-Value:after="Refresh" Variant="Variant.Outlined" Dense="true">
+                <MudItem xs="12" sm="12" md="4">
+                    <MudSelect T="string" Label="Group by" Value="@group" ValueChanged="ChangeGroup" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
+                               Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.AccountTree">
                         <MudSelectItem T="string" Value="@string.Empty">None</MudSelectItem>
                         @foreach (var field in source.Fields.Values.OrderBy(x => x.Label))
                         {
@@ -50,158 +68,27 @@
                         }
                     </MudSelect>
                 </MudItem>
-                <MudItem xs="12" sm="6" md="3">
-                    <MudTextField T="string" Label="Search selected columns" @bind-Value="search" @bind-Value:after="Refresh" Immediate="true" DebounceInterval="200"
-                                  Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search" Clearable="true" />
-                </MudItem>
-                <MudItem xs="12" sm="6" md="3">
-                    <MudNumericField T="int?" Label="EWCR number" @bind-Value="ewcr" @bind-Value:after="Refresh" Min="1" HideSpinButtons="true" Clearable="true" Variant="Variant.Outlined" />
-                </MudItem>
-                <MudItem xs="12" sm="6" md="3">
-                    <MudSelect T="string" Label="Status" @bind-Value="status" @bind-Value:after="Refresh" Variant="Variant.Outlined" Dense="true" Clearable="true">
-                        @foreach (var option in Options("STATUS"))
-                        {
-                            <MudSelectItem T="string" Value="@option">@option</MudSelectItem>
-                        }
-                    </MudSelect>
-                </MudItem>
-                <MudItem xs="12" sm="6" md="3">
-                    <MudSelect T="string" Label="Developer" @bind-Value="developer" @bind-Value:after="Refresh" Variant="Variant.Outlined" Dense="true" Clearable="true">
-                        @foreach (var option in Options("PROGRAMMER"))
-                        {
-                            <MudSelectItem T="string" Value="@option">@option</MudSelectItem>
-                        }
-                    </MudSelect>
-                </MudItem>
-                <MudItem xs="12" sm="6" md="3">
-                    <MudDateRangePicker Label="Target date range" @bind-DateRange="targetDates" @bind-DateRange:after="Refresh" Variant="Variant.Outlined" Clearable="true" />
-                </MudItem>
             </MudGrid>
         </MudPaper>
         @if (saved is not null)
         {
-            <MudPaper Outlined="true" Class="report-card">
-                <MudText Typo="Typo.subtitle1">@saved.Name</MudText>
-                <MudText Typo="Typo.body2">@saved.Owner @saved.Org · Last run @saved.Last.Split('T')[0] · @saved.Views views</MudText>
-                <MudText Typo="Typo.body2">@Definition()</MudText>
+            <MudPaper Outlined="true" Elevation="0" Class="pa-4">
+                <MudStack Spacing="1">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                        <MudIcon Icon="@Icons.Material.Outlined.Summarize" Size="Size.Small" Color="Color.Primary" />
+                        <MudText Typo="Typo.subtitle1">@saved.Name</MudText>
+                    </MudStack>
+                    <MudText Typo="Typo.body2">@saved.Owner @saved.Org · Last run @saved.Last.Split('T')[0] · @saved.Views views</MudText>
+                    <MudText Typo="Typo.body2">@Definition()</MudText>
+                </MudStack>
             </MudPaper>
         }
-        <MudExpansionPanels MultiExpansion="true" Outlined="true" Elevation="0" Dense="true" Class="report-card report-tools">
-            <MudExpansionPanel Text="@($"Filters ({filters.Count})")">
-                <MudStack>
-                    @foreach (var filter in filters)
-                    {
-                        <MudStack Row="true" AlignItems="AlignItems.Center">
-                            <MudText Typo="Typo.body2">@Describe(filter)</MudText>
-                            <MudIconButton Icon="@Icons.Material.Filled.Close" OnClick="() => RemoveFilter(filter)" aria-label="Remove filter" />
-                        </MudStack>
-                    }
-                    <MudGrid Spacing="2">
-                        <MudItem xs="12" sm="4">
-                            <MudSelect T="string" Label="Field" @bind-Value="filterField" @bind-Value:after="ResetOperator" Variant="Variant.Outlined" Dense="true">
-                                @foreach (var field in source.Fields.Values.OrderBy(x => x.Label))
-                                {
-                                    <MudSelectItem T="string" Value="@field.Key">@field.Label</MudSelectItem>
-                                }
-                            </MudSelect>
-                        </MudItem>
-                        <MudItem xs="12" sm="4">
-                            <MudSelect T="string" Label="Operator" @bind-Value="operation" Variant="Variant.Outlined" Dense="true">
-                                @foreach (var op in Operators())
-                                {
-                                    <MudSelectItem T="string" Value="@op">@op</MudSelectItem>
-                                }
-                            </MudSelect>
-                        </MudItem>
-                        @if (operation is not ("next 7 days" or "is blank"))
-                        {
-                            <MudItem xs="12" sm="4">
-                                @if (source.Fields[filterField].Type == "B")
-                                {
-                                    <MudSelect T="string" Label="Value" @bind-Value="filterValue" Variant="Variant.Outlined" Dense="true">
-                                        <MudSelectItem T="string" Value="@Yes">Yes</MudSelectItem>
-                                        <MudSelectItem T="string" Value="@No">No</MudSelectItem>
-                                    </MudSelect>
-                                }
-                                else if (source.Fields[filterField].Type == "D")
-                                {
-                                    <MudDatePicker Label="Value" Date="@ParseDate(filterValue)" DateChanged="date => filterValue = FormatDate(date)" Variant="Variant.Outlined" />
-                                }
-                                else if (source.Fields[filterField].Type is "I" or "R")
-                                {
-                                    <MudNumericField T="double?" Label="Value" Value="@ParseNumber(filterValue)" ValueChanged="value => filterValue = value?.ToString(CultureInfo.InvariantCulture) ?? string.Empty" Variant="Variant.Outlined" />
-                                }
-                                else
-                                {
-                                    <MudTextField T="string" Label="Value" @bind-Value="filterValue" Variant="Variant.Outlined" />
-                                }
-                            </MudItem>
-                        }
-                    </MudGrid>
-                    <MudStack Row="true">
-                        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="AddFilter">Add filter</MudButton>
-                    </MudStack>
-                </MudStack>
-            </MudExpansionPanel>
-            <MudExpansionPanel Text="@($"Columns ({columns.Count})")">
-                <MudStack Class="report-editor">
-                    <MudTextField T="string" Label="Search field catalog" @bind-Value="fieldSearch" Immediate="true" Variant="Variant.Outlined" />
-                    @foreach (var col in columns)
-                    {
-                        <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center">
-                            <MudText Typo="Typo.body2" Class="report-column-name">@Label(col.Field)</MudText>
-                            <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" OnClick="() => Move(col, -1)" aria-label="Move column left" />
-                            <MudIconButton Icon="@Icons.Material.Filled.ArrowForward" OnClick="() => Move(col, 1)" aria-label="Move column right" />
-                            <MudNumericField T="int" Label="Column width" Min="60" Max="900" Value="@col.Width" ValueChanged="width => Resize(col, width)" Class="report-column-width" />
-                            <MudIconButton Icon="@Icons.Material.Filled.Close" Disabled="@(columns.Count <= 1)" OnClick="() => ToggleColumn(col.Field)" aria-label="Remove column" />
-                        </MudStack>
-                    }
-                    @foreach (var set in source.Fields.Values.Where(x => x.Label.Contains(fieldSearch ?? "", StringComparison.OrdinalIgnoreCase)).GroupBy(x => x.Group))
-                    {
-                        <MudText Typo="Typo.subtitle2">@GroupName(set.Key)</MudText>
-                        <MudGrid Spacing="0">
-                            @foreach (var field in set)
-                            {
-                                <MudItem xs="12" sm="6" lg="4">
-                                    <MudCheckBox T="bool" Label="@field.Label" Value="@columns.Any(x => x.Field == field.Key)" ValueChanged="_ => ToggleColumn(field.Key)" Dense="true" />
-                                </MudItem>
-                            }
-                        </MudGrid>
-                    }
-                </MudStack>
-            </MudExpansionPanel>
-            <MudExpansionPanel Text="Local views">
-                <MudStack>
-                    <MudTextField T="string" Label="View name" @bind-Value="viewName" Variant="Variant.Outlined" />
-                    <MudStack Row="true" Wrap="Wrap.Wrap">
-                        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveView">Save view</MudButton>
-                        @foreach (var view in views)
-                        {
-                            <MudButton Variant="Variant.Outlined" OnClick="() => LoadView(view)">@view.Name</MudButton>
-                        }
-                    </MudStack>
-                </MudStack>
-            </MudExpansionPanel>
-            @if (columns.Count > GridColumnCount)
-            {
-                <MudExpansionPanel Text="Sort detail fields">
-                    <MudStack Row="true" Wrap="Wrap.Wrap">
-                        @foreach (var col in columns.Skip(GridColumnCount))
-                        {
-                            <MudButton Variant="Variant.Outlined" OnClick="() => Sort(col.Field)">@SortLabel(col.Field)</MudButton>
-                        }
-                    </MudStack>
-                </MudExpansionPanel>
-            }
-        </MudExpansionPanels>
-        @if (notice.Length > 0)
-        {
-            <MudAlert Severity="Severity.Info" Class="report-alert">@notice</MudAlert>
-        }
+        <ReportFilters Source="source" Criteria="criteria" Changed="Recompute" />
+        <ReportBuilder Source="source" Filters="filters" Columns="columns" Views="views" ViewName="@viewName" Changed="Recompute" SaveView="SaveView" LoadView="LoadView" />
         @if (warnings.Count > 0)
         {
-            <MudExpansionPanels Outlined="true" Elevation="0" Class="report-alert">
-                <MudExpansionPanel Text="@($"{warnings.Count} unsupported definition parts{(!runnable ? " · Cannot run this report" : "")}")">
+            <MudExpansionPanels Outlined="true" Elevation="0">
+                <MudExpansionPanel Icon="@Icons.Material.Outlined.WarningAmber" Text="@($"{warnings.Count} unsupported definition parts{(!runnable ? " · Cannot run this report" : "")}")">
                     @foreach (var warning in warnings)
                     {
                         <MudText Typo="Typo.body2">@warning</MudText>
@@ -209,230 +96,58 @@
                 </MudExpansionPanel>
             </MudExpansionPanels>
         }
-        @if (rows.Count > 0)
+        @if (busy)
         {
-            <MudGrid Spacing="3" Class="report-dashboard">
-                <MudItem xs="12" sm="4">
-                    <MudPaper Outlined="true" Class="report-card report-metric">
-                        <MudText Typo="Typo.body2">Requests</MudText>
-                        <MudText Typo="Typo.h5">@rows.Count</MudText>
-                    </MudPaper>
-                </MudItem>
-                <MudItem xs="12" sm="4">
-                    <MudPaper Outlined="true" Class="report-card report-metric">
-                        <MudText Typo="Typo.body2">Statuses</MudText>
-                        <MudText Typo="Typo.h5">@statusCounts.Count</MudText>
-                    </MudPaper>
-                </MudItem>
-                <MudItem xs="12" sm="4">
-                    <MudPaper Outlined="true" Class="report-card report-metric">
-                        <MudText Typo="Typo.body2">Assigned developers</MudText>
-                        <MudText Typo="Typo.h5">@developerCounts.Count(x => x.Key.Length > 0)</MudText>
-                    </MudPaper>
-                </MudItem>
-                <MudItem xs="12" md="6">
-                    <MudPaper Outlined="true" Class="report-card report-chart">
-                        <MudText Typo="Typo.subtitle1" HtmlTag="h2">Requests by status</MudText>
-                        <MudChart T="double" ChartType="ChartType.Pie" ChartSeries="@statusSeries" ChartLabels="@statusLabels" Width="100%" Height="230px" />
-                    </MudPaper>
-                </MudItem>
-                <MudItem xs="12" md="6">
-                    <MudPaper Outlined="true" Class="report-card report-chart">
-                        <MudText Typo="Typo.subtitle1" HtmlTag="h2">Top developers by request count</MudText>
-                        <MudChart T="double" ChartType="ChartType.Bar" ChartSeries="@developerSeries" ChartLabels="@developerLabels" ChartOptions="@DeveloperChartOptions" Width="100%" Height="230px" />
-                    </MudPaper>
-                </MudItem>
+            <MudGrid Spacing="2">
+                @for (var i = 0; i < 8; i++)
+                {
+                    <MudItem xs="6" sm="4" md="3"><MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="74px" /></MudItem>
+                }
             </MudGrid>
-        }
-        @if (rows.Count == 0 || group.Length == 0)
-        {
-            @Results(rows)
         }
         else
         {
-            <MudExpansionPanels MultiExpansion="true" Outlined="true" Elevation="0">
-                @foreach (var bucket in Buckets())
-                {
-                    <MudExpansionPanel @key="bucket.Key" Expanded="true" Gutters="false">
-                        <TitleContent>
-                            <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center">
-                                <MudText Typo="Typo.subtitle2">@bucket.Key · @bucket.Count()</MudText>
-                                <MudText Typo="Typo.caption">@Totals(bucket)</MudText>
-                            </MudStack>
-                        </TitleContent>
-                        <ChildContent>@Results(bucket)</ChildContent>
-                    </MudExpansionPanel>
-                }
-            </MudExpansionPanels>
+            <ReportGuard Area="Metrics and charts" ResetKey="@visible">
+                <MudStack Spacing="3">
+                    <ReportMetrics Source="source" Rows="visible" />
+                    <ReportCharts Source="source" Rows="visible" />
+                </MudStack>
+            </ReportGuard>
         }
-        @if (rows.Count > 0)
-        {
-            <MudText Typo="Typo.body2" Class="report-total">Total · @rows.Count @Totals(rows)</MudText>
-        }
+        <ReportGuard Area="The results grid" ResetKey="@rows">
+            <ReportGrid Source="source" Data="Data" Rows="rows" Columns="columns" Sorts="sorts" Group="@group" Runnable="runnable" Loading="busy" Search="@search" SearchChanged="SearchChanged"
+                        Info="@ExportInfo()" Open="Open" VisibleChanged="GridVisibleChanged" />
+        </ReportGuard>
     }
     else if (notice.Length > 0)
     {
-        <MudAlert Severity="Severity.Warning">@notice</MudAlert>
+        <MudAlert Severity="Severity.Warning" Icon="@Icons.Material.Outlined.ErrorOutline">@notice</MudAlert>
     }
-</section>
+</MudStack>
 
-@code {
-    private RenderFragment Results(IEnumerable<ReportRow> items) => @<MudDataGrid T="ReportRow" Items="@items" @key="GridLayout" Dense="true" Hover="true" Outlined="true"
-        Breakpoint="Breakpoint.Sm" SortMode="SortMode.None" Filterable="false" ShowColumnOptions="false" Elevation="0" Class="report-results">
-        <Columns>
-            @if (columns.Count > GridColumnCount)
-            {
-                <HierarchyColumn T="ReportRow" />
-            }
-            @foreach (var col in columns.Take(GridColumnCount))
-            {
-                <TemplateColumn T="ReportRow" @key="col.Field" Title="@Label(col.Field)">
-                    <HeaderTemplate>
-                        <MudButton Size="Size.Small" Class="report-sort" data-report-width="@($"{col.Width}px")" OnClick="() => Sort(col.Field)">@SortLabel(col.Field)</MudButton>
-                    </HeaderTemplate>
-                    <CellTemplate>
-                        @{
-                            var value = Display(context.Item, col.Field);
-                        }
-                        @if (col == columns[0])
-                        {
-                            <MudButton Size="Size.Small" Color="Color.Primary" Class="report-row-link" OnClick="() => Open.InvokeAsync(context.Item.Id)">
-                                <MudHighlighter Text="@(value.Length == 0 ? $"EWCR {context.Item.Id}" : value)" HighlightedText="@Highlight(col.Field)" />
-                            </MudButton>
-                        }
-                        else
-                        {
-                            <MudText Typo="Typo.body2">
-                                <MudHighlighter Text="@value" HighlightedText="@Highlight(col.Field)" />
-                            </MudText>
-                        }
-                    </CellTemplate>
-                </TemplateColumn>
-            }
-        </Columns>
-        <ChildRowContent>
-            <MudGrid Spacing="2" Class="report-detail">
-                @foreach (var col in columns.Skip(GridColumnCount))
-                {
-                    <MudItem xs="12" sm="6" lg="4">
-                        <MudText Typo="Typo.caption">@Label(col.Field)</MudText>
-                        <MudText Typo="Typo.body2">
-                            <MudHighlighter Text="@Display(context.Item, col.Field)" HighlightedText="@Highlight(col.Field)" />
-                        </MudText>
-                    </MudItem>
-                }
-            </MudGrid>
-        </ChildRowContent>
-        <NoRecordsContent><MudText Class="report-card">@(runnable ? "No requests match this view." : "Select a runnable report or switch views.")</MudText></NoRecordsContent>
-        <PagerContent><MudDataGridPager T="ReportRow" PageSizeOptions="@(new[] { 10, 25, 50 })" /></PagerContent>
-    </MudDataGrid>;
-}
 @code {
     [Parameter, EditorRequired] public Requests Data { get; set; } = default!;
 
     [Parameter] public EventCallback<int> Open { get; set; }
 
+    private static readonly string[] Presets = ["All requests", "Developer workload", "Status and environment", "Target week", "Release", "Peer review queue"];
     private ReportData? source;
     private ReportSaved? saved;
+    private readonly ReportCriteria criteria = new();
     private List<ReportColumn> columns = [];
     private List<ReportFilter> filters = [];
     private List<ReportFilter> definitionFilters = [];
     private List<ReportSort> sorts = [];
     private List<string> warnings = [];
     private List<ReportRow> rows = [];
+    private IReadOnlyList<ReportRow> visible = [];
     private List<ReportView> views = [];
-    private const int GridColumnCount = 4;
-    private string GridLayout => string.Join(",", columns.Select(col => col.Field));
-    private const string Yes = "Yes", No = "No";
-    private static readonly string[] Presets = ["All requests", "Developer workload", "Status and environment", "Target week", "Release", "Peer review queue"];
-    private int? ewcr;
-    private string? status, developer;
-    private DateRange? targetDates;
-    private List<KeyValuePair<string, int>> statusCounts = [], developerCounts = [];
-    private List<ChartSeries<double>> statusSeries = [], developerSeries = [];
-    private static readonly ChartOptions DeveloperChartOptions = new() { ShowLegend = false };
-    private string[] statusLabels = [], developerLabels = [];
+    private string search = "", group = "", viewName = "", preset = "All requests", notice = "", viewPath = "";
+    private bool loading = true, busy, runnable = true;
 
-    private IEnumerable<string> Options(string field) => source!.Rows
-        .Select(row => Display(row, field)).Where(value => value.Length > 0)
-        .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase);
-    private string Display(ReportRow row, string field) => ReportData.Display(source!.Value(row, field));
-    private string Highlight(string field) => field switch
+    protected override async Task OnInitializedAsync()
     {
-        "REQID" when ewcr.HasValue => ewcr.Value.ToString(CultureInfo.InvariantCulture),
-        "STATUS" when !string.IsNullOrEmpty(status) => status,
-        "PROGRAMMER" when !string.IsNullOrEmpty(developer) => developer,
-        _ => search
-    };
-    private string SortLabel(string field)
-    {
-        var sort = sorts.FirstOrDefault(x => x.Field == field);
-        return sort is null ? Label(field) : $"{Label(field)} {(sort.Descending ? "↓" : "↑")}{sorts.IndexOf(sort) + 1}";
-    }
-    private static DateTime? ParseDate(string? value) => DateTime.TryParse(value, CultureInfo.InvariantCulture, out var date) ? date : null;
-    private static string FormatDate(DateTime? value) => value?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "";
-    private static double? ParseNumber(string? value) => double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : null;
-    private void ResetQuickFilters()
-    {
-        ewcr = null;
-        status = developer = null;
-        targetDates = null;
-    }
-    private IEnumerable<ReportFilter> QuickFilters()
-    {
-        if (ewcr.HasValue) yield return new("REQID", "equals", ewcr.Value.ToString(CultureInfo.InvariantCulture));
-        if (!string.IsNullOrEmpty(status)) yield return new("STATUS", "equals", status);
-        if (!string.IsNullOrEmpty(developer)) yield return new("PROGRAMMER", "equals", developer);
-        if (targetDates?.Start is { } from) yield return new("TGTDATE", "from", FormatDate(from));
-        if (targetDates?.End is { } through) yield return new("TGTDATE", "through", FormatDate(through));
-    }
-    private List<KeyValuePair<string, int>> Counts(string field) => rows.GroupBy(row => Display(row, field))
-        .Select(group => KeyValuePair.Create(group.Key, group.Count()))
-        .OrderByDescending(pair => pair.Value).ThenBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase).ToList();
-
-    private static (string[] Labels, List<ChartSeries<double>> Series) ChartData(List<KeyValuePair<string, int>> counts, int max, string name, bool includeRemaining = true)
-    {
-        var displayed = counts.Take(max).Select(pair => KeyValuePair.Create(pair.Key.Length == 0 ? "Unassigned" : pair.Key, pair.Value)).ToList();
-        if (includeRemaining && counts.Count > max) displayed.Add(KeyValuePair.Create("Remaining", counts.Skip(max).Sum(pair => pair.Value)));
-        return (displayed.Select(pair => pair.Key).ToArray(), [new() { Name = name, Data = displayed.Select(pair => (double)pair.Value).ToArray() }]);
-    }
-    private string search = "", group = "", fieldSearch = "", filterField = "STATUS", filterValue = "", operation = "contains", viewName = "";
-    private string preset = "All requests", notice = "", viewPath = "";
-    private bool exporting;
-    private bool CannotExport => exporting || source is null || !runnable || columns.Count==0;
-    private bool runnable = true;
-    private IExportBridge? ExportBridge => Services.GetService(typeof(IExportBridge)) as IExportBridge;
-
-    private async Task SaveExport(string extension)
-    {
-        if (CannotExport) return;
-        exporting=true;
-        var name = $"ewcr-report.{extension}";
-        try
-        {
-            await Task.Yield();
-            var url = BuildExport(extension);
-            if (ExportBridge is { } bridge)
-            {
-                var bytes = Convert.FromBase64String(url[(url.IndexOf(',') + 1)..]);
-                if (!await bridge.SaveAsync(name, bytes)) return;
-            }
-            else
-            {
-                await using var download = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/UI/ReportDownload.js");
-                await download.InvokeVoidAsync("save", name, url);
-            }
-            notice = "Report exported successfully.";
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or JSException or System.Runtime.InteropServices.COMException)
-        {
-            notice = "The report could not be exported.";
-        }
-        finally { exporting=false; }
-    }
-
-    protected override void OnInitialized()
-    {
+        await Task.Yield();
         try
         {
             source = new(Data);
@@ -440,6 +155,7 @@
             {
                 source = null;
                 notice = "The ACRS field catalog is incomplete. Check the report source in Diagnostics.";
+                Snackbar.Add(notice, Severity.Error);
                 return;
             }
             columns = ReportData.Defaults.Select(x => new ReportColumn(x, x == "SIMPLEDESC" ? 320 : 140)).ToList();
@@ -451,26 +167,36 @@
         catch (Exception ex) when (ex is IOException or JsonException or ArgumentException or UnauthorizedAccessException)
         {
             notice = "Some report data could not be loaded.";
+            Snackbar.Add(notice, Severity.Error);
         }
+        finally { loading = false; }
     }
 
-    private string Label(string key) => source!.Fields[key].Label;
-    private string Describe(ReportFilter filter) => $"{Label(filter.Field)} {filter.Operation} {filter.Value}".TrimEnd();
+    private ReportExportInfo ExportInfo() => new(saved?.Name ?? preset, Definition(),
+        string.Join("; ", filters.Select(Describe).Concat(criteria.Chips().Select(x => x.Text))));
+    private string Describe(ReportFilter filter) => $"{source!.Fields[filter.Field].Label} {filter.Operation} {filter.Value}".TrimEnd();
     private string Definition()
     {
-        var criteria = definitionFilters.Count == 0 ? "No criteria" : string.Join("; ", definitionFilters.Select(Describe));
-        return sorts.Count == 0 ? criteria : criteria + " • Sorted by " + string.Join(", ", sorts.Select(x => $"{Label(x.Field)} {(x.Descending ? "descending" : "ascending")}"));
+        var criteriaText = definitionFilters.Count == 0 ? "No criteria" : string.Join("; ", definitionFilters.Select(Describe));
+        return sorts.Count == 0 ? criteriaText : criteriaText + " • Sorted by " + string.Join(", ", sorts.Select(x => $"{source!.Fields[x.Field].Label} {(x.Descending ? "descending" : "ascending")}"));
     }
 
-    private void ChangePreset(string value)
+    private async Task Recompute()
     {
-        preset = value ?? "All requests";
-        ApplyPreset();
+        busy = true;
+        await InvokeAsync(StateHasChanged);
+        await Task.Yield();
+        Refresh();
+        busy = false;
     }
+    private Task SearchChanged(string? value) { search = value ?? ""; return Task.CompletedTask; }
+    private void GridVisibleChanged(IReadOnlyList<ReportRow> value) { visible = value; }
+    private async Task ChangeGroup(string? value) { group = value ?? ""; await Recompute(); }
+    private async Task ChangePreset(string value) { preset = value ?? "All requests"; await ApplyPreset(); }
 
-    private void ApplyPreset()
+    private async Task ApplyPreset()
     {
-        ResetQuickFilters();
+        criteria.Clear();
         saved = null;
         filters = [];
         definitionFilters = [];
@@ -493,18 +219,18 @@
             definitionFilters.Add(new("STATUS", "equals", "Pending Programming Peer Review"));
         }
         columns = fields.Select(x => new ReportColumn(x, x == "SIMPLEDESC" ? 320 : 140)).ToList();
-        Refresh();
+        await Recompute();
     }
 
-    private void SelectSaved(int id)
+    private async Task SelectSaved(int id)
     {
-        if (id != 0) ApplySaved(id);
-        else ApplyPreset();
+        if (id != 0) { ApplySaved(id); await Recompute(); }
+        else await ApplyPreset();
     }
 
     private void ApplySaved(int id)
     {
-        ResetQuickFilters();
+        criteria.Clear();
         saved = source!.Saved.First(x => x.Id == id);
         columns = [];
         sorts = [];
@@ -553,92 +279,64 @@
             runnable = false;
             warnings.Add("This definition has no available columns.");
         }
-        Refresh();
+        if (!runnable) Snackbar.Add($"{saved.Name} cannot be run: {warnings.Count} unsupported definition parts.", Severity.Warning);
     }
 
-    private IEnumerable<string> Operators() => source!.Fields[filterField].Type switch
+    private async Task SaveView(string name)
     {
-        "D" => ["equals", "from", "through", "next 7 days", "is blank"], "I" or "R" => ["equals", "at least", "at most", "is blank"],
-        "B" => ["equals", "is blank"], _ => ["contains", "equals", "in list", "is blank"]
-    };
-    private void ResetOperator() { operation = Operators().First(); filterValue = source!.Fields[filterField].Type == "B" ? "Yes" : ""; }
-    private void AddFilter()
-    {
-        if (filterValue.Length == 0 && operation is not ("is blank" or "next 7 days")) return;
-        filters.Add(new(filterField, operation, filterValue));
-        Refresh();
-    }
-    private void RemoveFilter(ReportFilter filter) { filters.Remove(filter); Refresh(); }
-    private void ToggleColumn(string field)
-    {
-        var existing = columns.FirstOrDefault(x => x.Field == field);
-        if (existing is null) columns.Add(new(field));
-        else if (columns.Count > 1) columns.Remove(existing);
-        Refresh();
-    }
-    private void Move(ReportColumn col, int delta)
-    {
-        var index = columns.IndexOf(col);
-        var next = index + delta;
-        if (next < 0 || next >= columns.Count) return;
-        (columns[index], columns[next]) = (columns[next], columns[index]);
-        Refresh();
-    }
-    private void Resize(ReportColumn col, int width)
-    {
-        columns[columns.IndexOf(col)] = col with { Width = Math.Clamp(width, 60, 900) };
-        Refresh();
-    }
-    private void Sort(string key)
-    {
-        var old = sorts.FirstOrDefault(x => x.Field == key);
-        if (old is null) sorts.Add(new(key, false));
-        else if (!old.Descending) sorts[sorts.IndexOf(old)] = old with { Descending = true };
-        else sorts.Remove(old);
-        Refresh();
-    }
-    private void SaveView()
-    {
-        if (string.IsNullOrWhiteSpace(viewName)) return;
-        var name = viewName.Trim();
+        if (string.IsNullOrWhiteSpace(name)) return;
+        name = name.Trim();
+        viewName = name;
         var next = views.Where(x => !string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase)).ToList();
-        next.Add(new(name, saved?.Id ?? 0, preset, search, group, [.. columns], [.. filters], [.. sorts], ewcr, status, developer, targetDates?.Start, targetDates?.End));
+        next.Add(new(name, saved?.Id ?? 0, preset, search, group, [.. columns], [.. filters], [.. sorts], Criteria: criteria.Copy()));
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(viewPath)!);
-            File.WriteAllText(viewPath, JsonSerializer.Serialize(next));
+            await File.WriteAllTextAsync(viewPath, JsonSerializer.Serialize(next));
             views = next;
-            notice = $"Saved {name}.";
+            Snackbar.Add($"Saved view {name}.", Severity.Success);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { notice = "This view could not be saved."; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Snackbar.Add("This view could not be saved.", Severity.Error); }
     }
-    private void LoadView(ReportView view)
+
+    private async Task LoadView(ReportView view)
     {
         preset = view.Preset;
-        if (source!.Saved.Any(x => x.Id == view.SavedId)) ApplySaved(view.SavedId);
-        else ApplyPreset();
+        if (source!.Saved.Any(x => x.Id == view.SavedId)) { ApplySaved(view.SavedId); }
+        else
+        {
+            await ApplyPreset();
+        }
         viewName = view.Name;
         search = view.Search;
         group = source.Fields.ContainsKey(view.Group) ? view.Group : "";
-        ewcr = view.Ewcr;
-        status = view.Status;
-        developer = view.Developer;
-        targetDates = view.TargetStart.HasValue || view.TargetEnd.HasValue ? new(view.TargetStart, view.TargetEnd) : null;
+        criteria.Clear();
+        if (view.Criteria is { } stored)
+        {
+            var copy = stored.Copy();
+            criteria.Ewcr = copy.Ewcr; criteria.Systems = copy.Systems; criteria.Statuses = copy.Statuses; criteria.Developers = copy.Developers;
+            criteria.Peers = copy.Peers; criteria.Environments = copy.Environments; criteria.Roles = copy.Roles;
+            criteria.From = copy.From; criteria.To = copy.To; criteria.Quick = copy.Quick;
+        }
+        else
+        {
+            criteria.Ewcr = view.Ewcr?.ToString(CultureInfo.InvariantCulture) ?? "";
+            criteria.Statuses = string.IsNullOrEmpty(view.Status) ? new HashSet<string>() : new HashSet<string> { view.Status };
+            criteria.Developers = string.IsNullOrEmpty(view.Developer) ? new HashSet<string>() : new HashSet<string> { view.Developer };
+            criteria.From = view.TargetStart;
+            criteria.To = view.TargetEnd;
+        }
         columns = [.. view.Columns.Where(x => source.Fields.ContainsKey(x.Field))];
         filters = [.. view.Filters.Where(x => source.Fields.ContainsKey(x.Field))];
         sorts = [.. view.Sorts.Where(x => source.Fields.ContainsKey(x.Field))];
-        Refresh();
+        await Recompute();
     }
+
     private void Refresh()
     {
-        search ??= string.Empty;
-        notice = "";
-
-        if (source is null || !runnable || columns.Count == 0) { rows = []; return; }
-        var activeFilters = filters.Concat(QuickFilters()).ToArray();
-        var criteria = definitionFilters.Concat(activeFilters).ToArray();
-        rows = source.Scope(saved).Where(row => criteria.All(filter => source.Matches(row, filter)) &&
-            (search.Length == 0 || columns.Any(col => ReportData.Display(source.Value(row, col.Field)).Contains(search, StringComparison.OrdinalIgnoreCase)))).ToList();
+        if (source is null || !runnable || columns.Count == 0) { rows = []; visible = []; return; }
+        var all = definitionFilters.Concat(filters).ToArray();
+        rows = source.Scope(saved).Where(row => criteria.Matches(source, row) && all.All(filter => source.Matches(row, filter))).ToList();
         if (sorts.Count > 0)
         {
             rows.Sort((a, b) =>
@@ -652,51 +350,6 @@
             });
         }
         else if (saved?.Type != "M") rows = rows.OrderBy(x => x.Id).ToList();
-
-        statusCounts = Counts("STATUS");
-        developerCounts = Counts("PROGRAMMER");
-        (statusLabels, statusSeries) = ChartData(statusCounts, 8, "Requests");
-        (developerLabels, developerSeries) = ChartData(developerCounts.Where(pair => pair.Key.Length > 0).ToList(), 6, "Requests", includeRemaining: false);
-
+        visible = rows;
     }
-
-    private string BuildExport(string extension)
-    {
-        var activeFilters = filters.Concat(QuickFilters()).ToArray();
-        var grouped = group.Length > 0 && source!.Fields.ContainsKey(group);
-        List<string> headers = columns.Select(x => Label(x.Field)).ToList();
-        List<int> widths = columns.Select(x => x.Width).ToList();
-        if (grouped) { headers.Insert(0, "Group"); widths.Insert(0, 150); }
-        var exportRows = new List<object?[]>();
-        foreach (var bucket in Buckets())
-        {
-            foreach (var row in bucket)
-            {
-                var values = columns.Select(col => source!.Value(row, col.Field));
-                exportRows.Add(grouped ? values.Prepend(bucket.Key).ToArray() : values.ToArray());
-            }
-        }
-        if (extension=="csv") return ReportExport.Csv(headers, exportRows);
-        return ReportExport.Excel(headers, widths, exportRows,
-            [("Report", saved?.Name ?? preset), ("Definition", Definition()), ("Filters", string.Join("; ", activeFilters.Select(Describe))),
-              ("Search", search), ("Group by", grouped ? Label(group) : "None"), ("Run time", DateTimeOffset.Now.ToString("u")),
-              ("Source", Data.IsFixture ? "Mock ACRS" : "ACRS SQL"), ("Row count", rows.Count.ToString()), ("User", Data.UserName)]);
-    }
-    private IEnumerable<IGrouping<string, ReportRow>> Buckets() =>
-        rows.GroupBy(row => group.Length == 0 || !source!.Fields.ContainsKey(group) ? "" :
-            (ReportData.Display(source.Value(row, group)) is { Length: > 0 } name ? name : "Unassigned"));
-    private bool IsMeasure(ReportColumn col) => col.Field != "REQID" && source!.Fields[col.Field].Type is "I" or "R";
-    private string Sum(IEnumerable<ReportRow> bucket, ReportColumn col) => bucket.Sum(x => Convert.ToDouble(source!.Value(x, col.Field))).ToString("0.##");
-    private string Totals(IEnumerable<ReportRow> bucket) => string.Join(" · ", columns.Where(IsMeasure).Select(x => $"{Label(x.Field)} {Sum(bucket, x)}"));
-    private static string GroupName(string key) => key switch
-    {
-        "H" => "Overview", "D" => "Development", "B" => "Contributors", "I" => "Impacts", "R" => "Release and due dates",
-        "C" => "Calculated", "S" => "Stage", "T" => "Testing", "U" => "UAT", "P" => "Deployment", "W" => "Workaround", _ => "Other"
-    };
 }
-
-
-
-
-
-

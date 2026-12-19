@@ -1,0 +1,15 @@
+.report-grid-scope { min-width: 0; }
+.report-grid-scope ::deep .report-grid { min-width: 0; overflow: hidden; }
+.report-grid-scope ::deep .mud-table .mud-toolbar.mud-table-toolbar { height: auto; min-height: 64px; flex-wrap: wrap; padding-block: .25rem; position: static; }
+.report-grid-scope ::deep .report-toolbar { width: 100%; padding-block: .5rem; }
+.report-grid-scope ::deep .report-toolbar-title { flex: 0 0 auto; }
+.report-grid-scope ::deep .report-search { flex: 1 1 14rem; max-width: 24rem; min-width: 12rem; }
+.report-grid-scope ::deep .report-row { cursor: pointer; }
+.report-grid-scope ::deep .report-cell { overflow-wrap: anywhere; }
+.report-grid-scope ::deep .report-detail { background: var(--mud-palette-background-gray); }
+.report-grid-scope ::deep .report-detail-field { min-width: 0; overflow-wrap: anywhere; }
+.report-grid-scope ::deep .mud-table-pagination { flex-wrap: wrap; }
+.report-grid-scope ::deep .report-total { border-top: 1px solid var(--mud-palette-lines-default); }
+@media (max-width: 600px) {
+    .report-grid-scope ::deep .report-search { max-width: none; min-width: 0; flex-basis: 100%; }
+}
