@@ -55,7 +55,10 @@ public sealed class ReportData
     private static string Str(JsonElement x, string key) => Prop(x, key).ToString();
     private static int Num(JsonElement x, string key) => Prop(x, key) is { ValueKind: JsonValueKind.Number } n && n.TryGetInt32(out var v) ? v
         : int.TryParse(Prop(x, key).ValueKind == JsonValueKind.String ? Prop(x, key).GetString() : null, NumberStyles.Integer, CultureInfo.InvariantCulture, out var p) ? p : 0;
-    private static double Hours(JsonElement x, string key) => Prop(x, key).ValueKind == JsonValueKind.Number ? Prop(x, key).GetDouble() : 0;
+    // Hours feed sums and charts: anything that is not a plausible, finite, non-negative figure counts as 0 so totals cannot overflow to NaN/Infinity.
+    private const double MaxHours = 100_000;
+    private static double Hours(JsonElement x, string key) =>
+        Prop(x, key) is { ValueKind: JsonValueKind.Number } n && n.TryGetDouble(out var v) && double.IsFinite(v) && v is >= 0 and <= MaxHours ? v : 0;
     private static DateTime? Date(JsonElement x, string key) => Prop(x, key).TryDate();
     private static int Bit(JsonElement x, string key) => Prop(x, key).ValueKind == JsonValueKind.True ? 1 : 0;
 
