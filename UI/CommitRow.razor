@@ -1,0 +1,99 @@
+@using MudBlazor
+
+<MudPaper Outlined="true" Class="pa-3 commit-row">
+    <MudStack Spacing="1">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
+            @if (Url is not null)
+            {
+                <MudLink Href="@Url" Target="_blank" rel="noopener noreferrer" Class="commit-sha"
+                         aria-label="@($"Open commit {Commit.ShortSha} on GitHub")">
+                    <MudIcon Icon="@Icons.Custom.Brands.GitHub" Size="Size.Small" aria-hidden="true" />
+                    <MudText Typo="Typo.body2" Inline="true" Class="commit-sha-text">@Commit.ShortSha</MudText>
+                </MudLink>
+            }
+            else
+            {
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                    <MudIcon Icon="@Icons.Material.Outlined.Commit" Size="Size.Small" aria-hidden="true" />
+                    <MudText Typo="Typo.body2" Inline="true" Class="commit-sha-text">@Commit.ShortSha</MudText>
+                </MudStack>
+            }
+            @if (Commit.OnMaster == true)
+            {
+                <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Outlined"
+                         Icon="@Icons.Material.Outlined.CallMerge">on master</MudChip>
+            }
+            else if (Commit.OnMaster == false)
+            {
+                <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Outlined"
+                         Icon="@Icons.Material.Outlined.CallSplit">branch only</MudChip>
+            }
+            else
+            {
+                <MudChip T="string" Size="Size.Small" Color="Color.Default" Variant="Variant.Outlined"
+                         Icon="@Icons.Material.Outlined.HelpOutline">ancestry unknown</MudChip>
+            }
+            @if (Commit.IsMerge)
+            {
+                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Icon="@Icons.Material.Outlined.MergeType">merge</MudChip>
+            }
+        </MudStack>
+        <MudText Typo="Typo.body2" Class="commit-subject">@Commit.Subject</MudText>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="1" Class="mud-text-secondary">
+            <MudIcon Icon="@Icons.Material.Outlined.Person" Size="Size.Small" aria-hidden="true" />
+            <MudText Typo="Typo.caption">@Commit.Author</MudText>
+            <MudIcon Icon="@Icons.Material.Outlined.Schedule" Size="Size.Small" aria-hidden="true" />
+            <MudText Typo="Typo.caption">@Date</MudText>
+        </MudStack>
+        @if (Branches.Count > 0)
+        {
+            <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
+                @foreach (var branch in Branches)
+                {
+                    @if (Repository is { Length: > 0 })
+                    {
+                        <MudLink Href="@CommitLinks.BranchUrl(Repository, branch)" Target="_blank" rel="noopener noreferrer"
+                                 Typo="Typo.caption" Class="commit-branch">
+                            <MudIcon Icon="@Icons.Material.Outlined.AccountTree" Size="Size.Small" aria-hidden="true" />
+                            @branch
+                        </MudLink>
+                    }
+                    else
+                    {
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Icon="@Icons.Material.Outlined.AccountTree">@branch</MudChip>
+                    }
+                }
+            </MudStack>
+        }
+        @if (Commit.Note.Length > 0)
+        {
+            <MudText Typo="Typo.caption" Class="mud-text-secondary">@Commit.Note</MudText>
+        }
+        @if (SearchUrl is not null)
+        {
+            <DetailLink Text="Search GitHub for this commit" Href="@SearchUrl" />
+        }
+    </MudStack>
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public CommitInfo Commit { get; set; } = null!;
+    /// <summary>owner/name of the GitHub repository; branch links are shown when set.</summary>
+    [Parameter] public string? Repository { get; set; }
+    [Parameter] public string? Url { get; set; }
+    [Parameter] public string? SearchUrl { get; set; }
+
+    private string Date => DateTimeOffset.TryParse(Commit.Date, out var date)
+        ? date.ToString("MMM d, yyyy h:mm tt zzz") : Commit.Date;
+
+    /// <summary>Distinct branch names without the origin/ prefix; master only when nothing else is known.</summary>
+    private List<string> Branches
+    {
+        get
+        {
+            var names = Commit.Branches.Select(b => b.StartsWith("origin/") ? b[7..] : b).Distinct().ToList();
+            var others = names.Where(b => b != "master").ToList();
+            return (others.Count > 0 && Commit.OnMaster != true ? others : names).Take(4).ToList();
+        }
+    }
+}

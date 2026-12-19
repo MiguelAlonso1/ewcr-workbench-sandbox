@@ -1,0 +1,26 @@
+.commit-row {
+    min-inline-size: 0;
+}
+
+.commit-sha {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+}
+
+.commit-sha-text {
+    font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+}
+
+.commit-subject {
+    overflow-wrap: anywhere;
+}
+
+.commit-branch {
+    overflow-wrap: anywhere;
+}
+
+.commit-branch ::deep .mud-icon-root {
+    vertical-align: text-bottom;
+    margin-inline-end: .2rem;
+}

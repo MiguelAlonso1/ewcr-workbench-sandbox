@@ -4,10 +4,59 @@ using System.Text.RegularExpressions;
 namespace Workbench;
 
 public sealed record EvidenceResult(string Finding, string Explanation, string Tracker,
-    List<string> Links, List<string> Commits, List<string> Reviews);
+    List<string> Links, List<string> Commits, List<string> Reviews, List<CommitInfo>? Details = null)
+{
+    /// <summary>Structured commits: the recorded ones carry full SHAs, live ones are parsed from the display lines.</summary>
+    public IReadOnlyList<CommitInfo> CommitRows =>
+        Details ?? Commits.Select(CommitInfo.Parse).OfType<CommitInfo>().ToList();
+}
+
+/// <summary>One commit shown in the Git section. <see cref="Raw"/> is the display line it came from.</summary>
+public sealed record CommitInfo(string Raw, string Sha, string Subject, string Author, string Date,
+    bool? OnMaster, IReadOnlyList<string> Branches, bool IsMerge, string Note)
+{
+    public string Url(string repository) => $"https://github.com/{repository}/commit/{Sha}";
+
+    public static string BranchUrl(string repository, string branch) =>
+        $"https://github.com/{repository}/tree/{string.Join('/', branch.Split('/').Select(Uri.EscapeDataString))}";
+
+    public string ShortSha => Sha.Length > 8 ? Sha[..8] : Sha;
+
+    public static CommitInfo? Parse(string line)
+    {
+        var master = (bool?)null;
+        var text = line;
+        foreach (var (prefix, state) in new (string, bool?)[]
+            { ("On origin/master · ", true), ("Branch only · ", false), ("Ancestry unknown · ", null) })
+            if (text.StartsWith(prefix, StringComparison.Ordinal)) { text = text[prefix.Length..]; master = state; break; }
+        var parts = text.Split(" · ");
+        if (parts.Length < 4 || !Regex.IsMatch(parts[0], "^[0-9a-f]{8,40}$")) return null;
+        var branches = new List<string>();
+        var notes = new List<string>();
+        var merge = false;
+        foreach (var part in parts.Skip(4))
+        {
+            if (part == "on origin/master") master = true;
+            else if (part == "branch only") master = false;
+            else if (part == "Merge commit") merge = true;
+            else if (part.StartsWith("Branches ", StringComparison.Ordinal))
+                branches.AddRange(part[9..].Split(", ", StringSplitOptions.RemoveEmptyEntries));
+            else if (part.StartsWith("Submodule ", StringComparison.Ordinal)) notes.Add(part);
+            else if (!part.Contains(' ') || part.Contains(", ")) branches.AddRange(part.Split(", ", StringSplitOptions.RemoveEmptyEntries));
+            else notes.Add(part);
+        }
+        return new(line, parts[0], parts[1], parts[2], parts[3], master, branches, merge, string.Join(" · ", notes));
+    }
+}
 
 public sealed class Evidence(string root)
 {
+    /// <summary>Repository that holds the real commits behind the recorded sample evidence.</summary>
+    public const string SampleRepository = "MiguelAlonso1/ewcr-workbench-sandbox";
+
+    /// <summary>Pull requests that really exist in <see cref="SampleRepository"/>, by EWCR number.</summary>
+    public static readonly IReadOnlyDictionary<int, int> SamplePullRequests = new Dictionary<int, int> { [90012] = 1 };
+
     private static readonly Regex Reference = new(@"(?<![\p{L}\p{N}])EWCR\s*[:#-]?\s*(\d{5})(?!\d)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
@@ -54,11 +103,13 @@ public sealed class Evidence(string root)
         var commits = Items(Field(git, "commits")).Where(commit => Items(Field(commit, "ewcrs"))
             .Any(number => number.ToString() == id.ToString()))
             .OrderByDescending(commit => Text(commit, "authorDate"), StringComparer.Ordinal)
-            .Select(FormatCommit).ToList();
+            .ToList();
+        var details = commits.Select(Describe).ToList();
+        var lines = commits.Select(FormatCommit).ToList();
         var reviews = Items(Field(Field(observations, "github"), "pullRequests")).Select(pr =>
             $"Mock PR #{Text(pr, "number")} · {Text(pr, "state")} · {ReviewState(pr)}"
             + (Flag(pr, "hasFailedCheck") ? " · check failed" : "")).ToList();
-        return new(findings, explanation, trackerSummary, links, commits, reviews);
+        return new(findings, explanation, trackerSummary, links, lines, reviews, details);
     }
 
     public static string[] Evaluate(JsonElement scenario)
@@ -124,6 +175,17 @@ public sealed class Evidence(string root)
                 findings.Add("SOURCE_" + state.ToUpperInvariant());
         }
         return [.. findings];
+    }
+
+    private static CommitInfo Describe(JsonElement commit)
+    {
+        var submodule = Field(commit, "submoduleChange");
+        var note = submodule.ValueKind == JsonValueKind.Object
+            ? $"Submodule {Text(submodule, "path")} {Text(submodule, "change")}" : "";
+        return new(FormatCommit(commit), Text(commit, "sha"), Text(commit, "subject"), Text(commit, "authorName"),
+            Text(commit, "authorDate"), Flag(commit, "onMaster"),
+            Items(Field(commit, "branches")).Select(branch => branch.GetString() ?? "").ToList(),
+            Flag(commit, "isMerge"), note);
     }
 
     private static string FormatCommit(JsonElement commit)

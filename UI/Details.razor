@@ -1,34 +1,61 @@
 @using MudBlazor
 @using System.Text.RegularExpressions
 @implements IDisposable
+@inject ISnackbar Snackbar
 
 <MudStack Spacing="4">
-    <MudStack Spacing="1">
+    <MudStack Spacing="2">
         @if (Item.IsSpecDemo)
         {
-            <MudAlert Severity="Severity.Info" Dense="true">Specification example · December 18, 2026</MudAlert>
+            <MudAlert Severity="Severity.Info" Dense="true" Icon="@Icons.Material.Outlined.Info">Specification example · December 18, 2026</MudAlert>
         }
-        <MudText Typo="Typo.h4" HtmlTag="h1">EWCR @Item.Id</MudText>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
+            <MudIcon Icon="@Icons.Material.Outlined.Assignment" Color="Color.Primary" Size="Size.Large" aria-hidden="true" />
+            <MudText Typo="Typo.h4" HtmlTag="h1">EWCR @Item.Id</MudText>
+            <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined" Icon="@Icons.Material.Outlined.Flag">@Item.Status</MudChip>
+            @if (Offline)
+            {
+                <MudChip T="string" Color="Color.Warning" Variant="Variant.Outlined" Icon="@Icons.Material.Outlined.CloudOff">Cached</MudChip>
+            }
+            <MudSpacer />
+            @if (Repo.Length > 0)
+            {
+                <MudButton Href="@($"https://github.com/{Repo}")" Target="_blank" rel="noopener noreferrer"
+                           Variant="Variant.Outlined" Color="Color.Default" StartIcon="@Icons.Custom.Brands.GitHub">View on GitHub</MudButton>
+            }
+        </MudStack>
         <MudText Typo="Typo.h6" HtmlTag="p">@Item.Title</MudText>
     </MudStack>
     <MudGrid Spacing="3">
         <MudItem xs="12" lg="6">
             <DetailCard Title="ACRS" Icon="@Icons.Material.Outlined.Assignment">
-                <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="1">
-                    <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Small">@Item.Status</MudChip>
-                    @if (Offline)
-                    {
-                        <MudChip T="string" Color="Color.Warning" Variant="Variant.Outlined" Size="Size.Small">Cached</MudChip>
-                    }
-                </MudStack>
-                <MudText Typo="Typo.body2">@Item.SystemName · @Item.Environment</MudText>
-                <MudText Typo="Typo.body2">@Item.Description</MudText>
-                <MudText Typo="Typo.body2">Target · @(Item.Target?.ToString("MMM d, yyyy") ?? "Unscheduled")</MudText>
-                <MudText Typo="Typo.body2">Developer · @Item.Developer</MudText>
-                @foreach (var assignment in Item.Assignments)
+                <MudList T="string" Dense="true" ReadOnly="true" Padding="false">
+                    <MudListItem T="string" Icon="@Icons.Material.Outlined.Dns" Text="@($"{Item.SystemName} · {Item.Environment}")" SecondaryText="System and environment" />
+                    <MudListItem T="string" Icon="@Icons.Material.Outlined.Notes" Text="@Item.Description" SecondaryText="Description" />
+                    <MudListItem T="string" Icon="@Icons.Material.Outlined.Event" Text="@(Item.Target?.ToString("MMM d, yyyy") ?? "Unscheduled")" SecondaryText="Target" />
+                    <MudListItem T="string" Icon="@Icons.Material.Outlined.Code" Text="@Item.Developer" SecondaryText="Developer" />
+                </MudList>
+                <MudText Typo="Typo.subtitle2" HtmlTag="h3">Assignments</MudText>
+                @if (Item.Assignments.Count == 0)
                 {
-                    <MudText Typo="Typo.body2">@assignment.Role · @assignment.UserName @(assignment.Current ? "(current)" : "")</MudText>
+                    <MudText Typo="Typo.body2">No assignments recorded</MudText>
                 }
+                <MudList T="string" Dense="true" ReadOnly="true" Padding="false">
+                    @foreach (var assignment in Item.Assignments)
+                    {
+                        <MudListItem T="string" Icon="@(assignment.Current ? Icons.Material.Filled.Person : Icons.Material.Outlined.PersonOutline)"
+                                     IconColor="@(assignment.Current ? Color.Primary : Color.Default)">
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
+                                <MudText Typo="Typo.body2">@assignment.UserName</MudText>
+                                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined"
+                                         Color="@(assignment.Current ? Color.Primary : Color.Default)">@assignment.Role</MudChip>
+                                <MudChip T="string" Size="Size.Small" Variant="@(assignment.Current ? Variant.Filled : Variant.Text)"
+                                         Color="@(assignment.Current ? Color.Success : Color.Default)"
+                                         Icon="@(assignment.Current ? Icons.Material.Outlined.CheckCircle : Icons.Material.Outlined.History)">@(assignment.Current ? "current" : "past")</MudChip>
+                            </MudStack>
+                        </MudListItem>
+                    }
+                </MudList>
                 @foreach (var obstacle in Item.Obstacles)
                 {
                     <MudAlert Severity="Severity.Warning" Dense="true">@obstacle</MudAlert>
@@ -46,57 +73,111 @@
                 }
                 @if (Result is { } evidence)
                 {
-                    <MudText Typo="Typo.subtitle2">@evidence.Finding</MudText>
+                    @if (Codes.Count == 0)
+                    {
+                        <MudAlert Severity="@(Clean ? Severity.Success : Severity.Normal)" Dense="true"
+                                  Icon="@(Clean ? Icons.Material.Outlined.CheckCircle : Icons.Material.Outlined.HelpOutline)">@evidence.Finding</MudAlert>
+                    }
+                    else
+                    {
+                        <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="1">
+                            @foreach (var finding in Codes)
+                            {
+                                <MudChip T="string" Color="@SeverityOf(finding).Color" Icon="@SeverityOf(finding).Icon" Variant="Variant.Filled" Size="Size.Small">@finding</MudChip>
+                            }
+                        </MudStack>
+                    }
                     <MudText Typo="Typo.body2">@evidence.Explanation</MudText>
                     <MudDivider />
-                    <MudText Typo="Typo.subtitle2" HtmlTag="h3">Tracker @(Options.Mode == "Sandbox" ? "· sample" : "")</MudText>
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                        <MudIcon Icon="@Icons.Material.Outlined.ViewKanban" Size="Size.Small" aria-hidden="true" />
+                        <MudText Typo="Typo.subtitle2" HtmlTag="h3">Tracker @(Options.Mode == "Sandbox" ? "· sample" : "")</MudText>
+                    </MudStack>
                     @foreach (var entry in evidence.Tracker.Split("\n\n", StringSplitOptions.RemoveEmptyEntries))
                     {
                         <MudText Typo="Typo.body2">@entry</MudText>
                     }
                     @foreach (var link in evidence.Links)
                     {
-                        <DetailLink Text="@link" />
+                        <DetailLink Text="@link" Local="true" />
                     }
                 }
                 else if (!loading)
                 {
-                    <MudText Typo="Typo.body2">No evidence available</MudText>
+                    <MudAlert Severity="Severity.Normal" Dense="true" Icon="@Icons.Material.Outlined.SearchOff">No evidence available</MudAlert>
                 }
             </DetailCard>
         </MudItem>
+        @if (loading && Result is null)
+        {
+            <MudItem xs="12" md="6">
+                <DetailCard Title="@GitTitle" Icon="@Icons.Material.Outlined.Commit">
+                    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="72px" />
+                    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="72px" />
+                </DetailCard>
+            </MudItem>
+        }
         @if (Result is { } sources)
         {
             <MudItem xs="12" md="6">
                 <DetailCard Title="@GitTitle" Icon="@Icons.Material.Outlined.Commit">
-                    @if (sources.Commits.Count == 0)
-                    {
-                        <MudText Typo="Typo.body2">No matching commits available</MudText>
-                    }
-                    @foreach (var commit in sources.Commits)
-                    {
-                        <DetailLink Text="@commit" Href="@commitLinks.GetValueOrDefault(commit)" />
-                        @if (!commitLinks.ContainsKey(commit) && SearchCommit(commit) is { } search)
+                    <Actions>
+                        @if (Repo.Length > 0)
                         {
-                            <DetailLink Text="Search GitHub for this commit" Href="@search" />
+                            <MudButton Href="@($"https://github.com/{Repo}")" Target="_blank" rel="noopener noreferrer" Size="Size.Small"
+                                       Variant="Variant.Text" StartIcon="@Icons.Custom.Brands.GitHub">View on GitHub</MudButton>
                         }
-                    }
+                    </Actions>
+                    <ChildContent>
+                        @if (sources.Commits.Count == 0)
+                        {
+                            <MudAlert Severity="Severity.Normal" Dense="true" Icon="@Icons.Material.Outlined.SearchOff">No matching commits available</MudAlert>
+                        }
+                        @foreach (var commit in sources.Commits)
+                        {
+                            var info = Item.IsSpecDemo ? null : sources.CommitRows.FirstOrDefault(row => row.Raw == commit);
+                            @if (info is null)
+                            {
+                                <DetailLink Text="@commit" Href="@commitLinks.GetValueOrDefault(commit)" />
+                            }
+                            else
+                            {
+                                <CommitRow Commit="info" Repository="@Repo" Url="@commitLinks.GetValueOrDefault(commit)"
+                                           SearchUrl="@(commitLinks.ContainsKey(commit) ? null : SearchCommit(commit))" />
+                            }
+                        }
+                    </ChildContent>
                 </DetailCard>
             </MudItem>
             <MudItem xs="12" md="6">
                 <DetailCard Title="GitHub reviews" Icon="@Icons.Custom.Brands.GitHub">
-                    @if (!string.IsNullOrWhiteSpace(Options.Repository))
-                    {
-                        <DetailLink Text="@Options.Repository" Href="@($"https://github.com/{Options.Repository}")" />
-                    }
-                    @if (sources.Reviews.Count == 0)
-                    {
-                        <MudText Typo="Typo.body2">No recorded reviews</MudText>
-                    }
-                    @foreach (var review in sources.Reviews)
-                    {
-                        <DetailLink Text="@review" />
-                    }
+                    <Actions>
+                        @if (Repo.Length > 0)
+                        {
+                            <MudButton Href="@($"https://github.com/{Repo}")" Target="_blank" rel="noopener noreferrer" Size="Size.Small"
+                                       Variant="Variant.Text" StartIcon="@Icons.Custom.Brands.GitHub">View on GitHub</MudButton>
+                        }
+                    </Actions>
+                    <ChildContent>
+                        @if (Repo.Length > 0)
+                        {
+                            <DetailLink Text="@Repo" Href="@($"https://github.com/{Repo}")" />
+                        }
+                        @if (SamplePull is { } pull)
+                        {
+                            <MudButton Href="@($"https://github.com/{Repo}/pull/{pull}")" Target="_blank" rel="noopener noreferrer"
+                                       Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small"
+                                       StartIcon="@Icons.Material.Outlined.CallMerge">Pull request #@pull</MudButton>
+                        }
+                        @if (sources.Reviews.Count == 0)
+                        {
+                            <MudAlert Severity="Severity.Normal" Dense="true" Icon="@Icons.Material.Outlined.RateReview">No recorded reviews</MudAlert>
+                        }
+                        @foreach (var review in sources.Reviews)
+                        {
+                            <DetailLink Text="@review" />
+                        }
+                    </ChildContent>
                 </DetailCard>
             </MudItem>
         }
@@ -104,14 +185,26 @@
             <DetailCard Title="Timeline" Icon="@Icons.Material.Outlined.Timeline">
                 @if (Item.Timeline.Count == 0)
                 {
-                    <MudText Typo="Typo.body2">No recorded milestones</MudText>
+                    <MudAlert Severity="Severity.Normal" Dense="true" Icon="@Icons.Material.Outlined.EventBusy">No recorded milestones</MudAlert>
                 }
-                @foreach (var milestone in Item.Timeline)
+                else
                 {
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-                        <MudIcon Icon="@Icons.Material.Outlined.Schedule" Size="Size.Small" Color="Color.Secondary" />
-                        <MudText Typo="Typo.body2">@milestone</MudText>
-                    </MudStack>
+                    <MudTimeline TimelineOrientation="TimelineOrientation.Vertical" TimelinePosition="TimelinePosition.Start" Class="detail-timeline">
+                        @foreach (var milestone in Item.Timeline.Select(Milestone.Parse))
+                        {
+                            <MudTimelineItem Color="@milestone.Color" Size="Size.Small" Variant="Variant.Filled">
+                                <ItemDot>
+                                    <MudAvatar Color="@milestone.Color" Size="Size.Small"><MudIcon Icon="@milestone.Icon" Size="Size.Small" /></MudAvatar>
+                                </ItemDot>
+                                <ItemContent>
+                                    <MudStack Spacing="0">
+                                        <MudText Typo="Typo.caption" Class="mud-text-secondary">@milestone.When</MudText>
+                                        <MudText Typo="Typo.body2" Class="detail-milestone">@milestone.Text</MudText>
+                                    </MudStack>
+                                </ItemContent>
+                            </MudTimelineItem>
+                        }
+                    </MudTimeline>
                 }
             </DetailCard>
         </MudItem>
@@ -135,6 +228,44 @@
     private string GitTitle => Options.Recorded ? "Git · recorded" :
         Options.GitFolder.Length == 0 ? "Git · disconnected" : "Git · local checkout";
 
+    /// <summary>The repository behind this EWCR's evidence; the recorded sample evidence is backed by the sandbox repository.</summary>
+    private string Repo => Item.IsSpecDemo ? "" :
+        Options.Recorded ? Workbench.Evidence.SampleRepository :
+        Regex.IsMatch(Options.Repository, @"\A[A-Za-z0-9-]+/(?!\.{1,2}\z)[A-Za-z0-9_.-]+\z") ? Options.Repository : "";
+    private int? SamplePull => Options.Recorded && !Item.IsSpecDemo &&
+        Workbench.Evidence.SamplePullRequests.TryGetValue(Item.Id, out var number) ? number : null;
+    private bool Clean => Result?.Finding.StartsWith("No findings") == true;
+    private List<string> Codes => Result is null ? [] :
+        Result.Finding.Split(", ", StringSplitOptions.RemoveEmptyEntries).Where(c => Regex.IsMatch(c, "^[A-Z][A-Z_]+$")).ToList();
+
+    private static (Color Color, string Icon) SeverityOf(string code) => code switch
+    {
+        "CHECKS_FAILED" or "SOURCE_UNAVAILABLE" or "SOURCE_UNAUTHORIZED" => (Color.Error, Icons.Material.Outlined.ErrorOutline),
+        "SOURCE_STALE" or "ANCESTRY_UNKNOWN" => (Color.Info, Icons.Material.Outlined.Info),
+        "PEER_REVIEW_PENDING" or "PR_REVIEW_PENDING" or "TRACKER_BEHIND" => (Color.Info, Icons.Material.Outlined.HourglassEmpty),
+        _ => (Color.Warning, Icons.Material.Outlined.WarningAmber)
+    };
+
+    private sealed record Milestone(string When, string Text, string Icon, Color Color)
+    {
+        public static Milestone Parse(string line)
+        {
+            var split = line.IndexOf(" UTC · ", StringComparison.Ordinal);
+            var when = split >= 0 ? line[..(split + 4)] : "";
+            var text = split >= 0 ? line[(split + 7)..] : line;
+            var kind = text.Split(" · ")[0].ToLowerInvariant();
+            var (icon, color) = kind switch
+            {
+                "milestone" => (Icons.Material.Outlined.Flag, Color.Primary),
+                _ when kind.Contains("deploy") => (Icons.Material.Outlined.RocketLaunch, Color.Success),
+                _ when kind.Contains("review") => (Icons.Material.Outlined.RateReview, Color.Warning),
+                _ when kind.Contains("comment") => (Icons.Material.Outlined.ChatBubbleOutline, Color.Info),
+                _ => (Icons.Material.Outlined.Event, Color.Secondary)
+            };
+            return new(when, text, icon, color);
+        }
+    }
+
     private string? SearchCommit(string commit)
     {
         if (Item.IsSpecDemo || !Regex.IsMatch(Options.Repository, @"\A[A-Za-z0-9-]+/(?!\.{1,2}\z)[A-Za-z0-9_.-]+\z"))
@@ -152,8 +283,8 @@
         if (Options.Recorded || Item.IsSpecDemo)
         {
             Result = recorded;
-            if (!Item.IsSpecDemo && recorded!=null)
-                commitLinks = CommitLinks.Recorded(recorded.Commits);
+            if (!Item.IsSpecDemo && recorded != null)
+                commitLinks = CommitLinks.Recorded(recorded.CommitRows);
             return;
         }
 
@@ -171,6 +302,9 @@
             }
             if (token.IsCancellationRequested) return;
             Result = result;
+            if (Codes.Any(c => c.StartsWith("SOURCE_")))
+                Snackbar.Add("Some evidence sources could not be read. See the reconciliation findings.", Severity.Warning,
+                    options => options.Icon = Icons.Material.Outlined.WarningAmber);
             await Checked.InvokeAsync((Item.Id, Result.Finding.Contains('_')));
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
@@ -183,4 +317,3 @@
         cancel.Dispose();
     }
 }
-
