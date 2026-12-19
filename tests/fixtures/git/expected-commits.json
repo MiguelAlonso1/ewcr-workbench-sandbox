@@ -11,7 +11,7 @@
     "origin/EWCR/90012-MockForm-review": "69ee2871fc24105eb937face87a56514135a62bc"
   },
   "counts": {
-    "commits": 18,
+    "commits": 20,
     "merges": 2,
     "onMaster": 16
   },
@@ -444,6 +444,46 @@
         "origin/EWCR/90012-MockForm-review"
       ],
       "submoduleChange": null
+    },
+    {
+      "ref": "c-90020-a",
+      "sha": "2ae7b7bec1ada88c928b4d82a350b018534261fd",
+      "parents": [
+        "e72eebb0fe1dec70660fc8cbb504d5dc97e58d37"
+      ],
+      "isMerge": false,
+      "authorName": "Miguel Alonso",
+      "authorDate": "2026-12-18T20:45:39-05:00",
+      "subject": "EWCR 90020 - Add acceptance steps for the mock form",
+      "ewcrs": [
+        "90020"
+      ],
+      "onMaster": false,
+      "branches": [
+        "EWCR/90020-sandbox",
+        "origin/EWCR/90020-sandbox"
+      ],
+      "submoduleChange": null
+    },
+    {
+      "ref": "c-90021-a",
+      "sha": "5da443dd77917cf0c3e0a93552d2218a43ffc1c9",
+      "parents": [
+        "e72eebb0fe1dec70660fc8cbb504d5dc97e58d37"
+      ],
+      "isMerge": false,
+      "authorName": "Miguel Alonso",
+      "authorDate": "2026-12-18T20:45:36-05:00",
+      "subject": "EWCR 90021 - Add acceptance steps for the mock form",
+      "ewcrs": [
+        "90021"
+      ],
+      "onMaster": false,
+      "branches": [
+        "EWCR/90021-sandbox",
+        "origin/EWCR/90021-sandbox"
+      ],
+      "submoduleChange": null
     }
   ],
   "byEwcr": {
@@ -619,12 +659,37 @@
           "c-90019-a"
         ]
       ]
+    },
+    "90020": {
+      "commitRefs": [
+        "c-90020-a"
+      ],
+      "anyOnMaster": false,
+      "newestCommitDate": "2026-12-18T20:45:39-05:00",
+      "commitSetsOnWorkCommits": [
+        [
+          "c-90020-a"
+        ]
+      ]
+    },
+    "90021": {
+      "commitRefs": [
+        "c-90021-a"
+      ],
+      "anyOnMaster": false,
+      "newestCommitDate": "2026-12-18T20:45:36-05:00",
+      "commitSetsOnWorkCommits": [
+        [
+          "c-90021-a"
+        ]
+      ]
     }
   },
   "notes": [
     "Mock.ERNIE_V4 is a gitlink (mode 160000) with no checked-out repository; it stands in for a real submodule pointer. Commit c-90011-a changes it (old 1111..., new 2222...).",
     "m-origin-1 is a merge of origin/master whose subject has no EWCR; m-origin-2 is a merge of origin/master whose subject mentions EWCR 90004 and must still be reported as a merge, not as work.",
     "c-90005-a and c-90012-a exist only on origin branches (onMaster = false).",
-    "c-90009-90010 references two EWCRs and must be returned for both."
+    "c-90009-90010 references two EWCRs and must be returned for both.",
+    "c-90020-a and c-90021-a are real commits in the GitHub sandbox repository (MiguelAlonso1/ewcr-workbench-sandbox, branches EWCR/90020-sandbox and EWCR/90021-sandbox); New-MockRepo.ps1 does not generate them."
   ]
 }

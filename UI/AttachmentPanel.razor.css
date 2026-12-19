@@ -1,3 +1,20 @@
+::deep .attachment-drop {
+    position: relative;
+    inline-size: 100%;
+}
+
+::deep .attachment-zone {
+    border-style: dashed;
+    border-width: 2px;
+    border-color: var(--mud-palette-lines-inputs);
+    text-align: center;
+}
+
+::deep .attachment-zone-active {
+    border-color: var(--mud-palette-primary);
+    background-color: var(--mud-palette-action-default-hover);
+}
+
 ::deep .attachment-row {
     border-block-start: 1px solid var(--mud-palette-divider);
     min-inline-size: 0;
@@ -6,5 +23,8 @@
 ::deep .attachment-name {
     flex: 1;
     min-inline-size: 0;
+}
+
+::deep .attachment-title {
     overflow-wrap: anywhere;
 }

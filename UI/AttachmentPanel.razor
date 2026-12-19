@@ -3,57 +3,62 @@
 @inject IServiceProvider Services
 @inject IJSRuntime Js
 @inject IDialogService Dialogs
+@inject ISnackbar Snackbar
 
-<div class="attachment-panel">
-<MudPaper Outlined="true" Class="pa-4">
-    <MudStack Spacing="2">
-        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap">
-            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-                <MudIcon Icon="@Icons.Material.Outlined.AttachFile" Color="Color.Primary" />
-                <MudText Typo="Typo.h6" HtmlTag="h2">Attachments</MudText>
-            </MudStack>
-            <MudFileUpload @ref="uploader" T="IReadOnlyList<IBrowserFile>" FilesChanged="UploadAsync"
-                           MaximumFileCount="10" Disabled="busy">
-                <CustomContent Context="picker">
-                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" Disabled="busy"
-                               StartIcon="@Icons.Material.Outlined.UploadFile" OnClick="picker.OpenFilePickerAsync">
-                        Add files
-                    </MudButton>
-                </CustomContent>
-            </MudFileUpload>
-        </MudStack>
-        <MudText Typo="Typo.body2">Stored on this computer · Up to 10 files per selection, 20 MB each</MudText>
+<DetailCard Title="Attachments" Icon="@Icons.Material.Outlined.AttachFile">
+    <ChildContent>
+        <MudFileUpload @ref="uploader" T="IReadOnlyList<IBrowserFile>" FilesChanged="UploadAsync" @bind-Dragging="dragging"
+                       DragAndDrop="true" MaximumFileCount="10" Disabled="busy" Class="attachment-drop">
+            <CustomContent Context="picker">
+                <MudPaper Outlined="true" Class="@DropClass">
+                    <MudStack AlignItems="AlignItems.Center" Spacing="1" Class="pa-4">
+                        <MudIcon Icon="@Icons.Material.Outlined.CloudUpload" Size="Size.Large" Color="Color.Primary" aria-hidden="true" />
+                        <MudText Typo="Typo.body1">Drag and drop files here</MudText>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Disabled="busy" Size="Size.Small"
+                                   StartIcon="@Icons.Material.Outlined.UploadFile" OnClick="picker.OpenFilePickerAsync">Browse files</MudButton>
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">Stored on this computer · Up to 10 files per selection, 20 MB each</MudText>
+                    </MudStack>
+                </MudPaper>
+            </CustomContent>
+        </MudFileUpload>
         @if (busy)
         {
             <MudProgressLinear Indeterminate="true" Color="Color.Primary" aria-label="Working with attachments" />
         }
-        @foreach (var error in errors)
-        {
-            <MudAlert Severity="Severity.Error" Dense="true">@error</MudAlert>
-        }
         @if (files.Count == 0)
         {
-            <MudText Typo="Typo.body2">No attachments</MudText>
+            <MudAlert Severity="Severity.Normal" Dense="true" Icon="@Icons.Material.Outlined.FolderOff">No attachments</MudAlert>
         }
-        @foreach (var file in files)
-        {
-            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Class="attachment-row" @key="file.Path">
-                <MudIcon Icon="@Icons.Material.Outlined.Description" />
-                <MudText Typo="Typo.body2" Class="attachment-name">@file.Name</MudText>
-                @if (file.MediaType is not null)
-                {
-                    <MudIconButton Disabled="busy" Icon="@Icons.Material.Outlined.OpenInNew" title="Open attachment"
-                                   aria-label="@($"Open {file.Name}")" OnClick="() => TransferAsync(file, true)" />
-                }
-                <MudIconButton Disabled="busy" Icon="@Icons.Material.Outlined.Download" title="Save attachment"
-                               aria-label="@($"Save {file.Name}")" OnClick="() => TransferAsync(file, false)" />
-                <MudIconButton Disabled="busy" Icon="@Icons.Material.Outlined.DeleteOutline" title="Remove attachment"
-                               aria-label="@($"Remove {file.Name}")" OnClick="() => RemoveAsync(file)" />
-            </MudStack>
-        }
-    </MudStack>
-</MudPaper>
-</div>
+        <MudList T="string" Dense="true" ReadOnly="true" Padding="false">
+            @foreach (var file in files)
+            {
+                <MudListItem T="string" Icon="@IconFor(file)" @key="file.Path" Class="attachment-row">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                        <MudStack Spacing="0" Class="attachment-name">
+                            <MudText Typo="Typo.body2" Class="attachment-title">@file.Name</MudText>
+                            <MudText Typo="Typo.caption" Class="mud-text-secondary">@Describe(file)</MudText>
+                        </MudStack>
+                        @if (file.MediaType is not null)
+                        {
+                            <MudTooltip Text="Open">
+                                <MudIconButton Disabled="busy" Icon="@Icons.Material.Outlined.OpenInNew" Size="Size.Small"
+                                               aria-label="@($"Open {file.Name}")" OnClick="() => TransferAsync(file, true)" />
+                            </MudTooltip>
+                        }
+                        <MudTooltip Text="Save a copy">
+                            <MudIconButton Disabled="busy" Icon="@Icons.Material.Outlined.Download" Size="Size.Small"
+                                           aria-label="@($"Save {file.Name}")" OnClick="() => TransferAsync(file, false)" />
+                        </MudTooltip>
+                        <MudTooltip Text="Remove">
+                            <MudIconButton Disabled="busy" Icon="@Icons.Material.Outlined.DeleteOutline" Size="Size.Small" Color="Color.Error"
+                                           aria-label="@($"Remove {file.Name}")" OnClick="() => RemoveAsync(file)" />
+                        </MudTooltip>
+                    </MudStack>
+                </MudListItem>
+            }
+        </MudList>
+    </ChildContent>
+</DetailCard>
 
 @code {
     [Parameter, EditorRequired] public Request Item { get; set; } = null!;
@@ -61,9 +66,11 @@
 
     private AttachmentStore store = null!;
     private List<Attachment> files = [];
-    private readonly List<string> errors = [];
     private MudFileUpload<IReadOnlyList<IBrowserFile>>? uploader;
     private bool busy;
+    private bool dragging;
+
+    private string DropClass => dragging ? "attachment-zone attachment-zone-active" : "attachment-zone";
 
     protected override void OnInitialized()
     {
@@ -71,40 +78,72 @@
         Refresh();
     }
 
+    private static string IconFor(Attachment file) => Path.GetExtension(file.Name).ToLowerInvariant() switch
+    {
+        ".pdf" => Icons.Custom.FileFormats.FilePdf,
+        ".png" or ".jpg" or ".jpeg" or ".gif" or ".webp" or ".bmp" or ".svg" => Icons.Custom.FileFormats.FileImage,
+        ".xls" or ".xlsx" or ".csv" => Icons.Custom.FileFormats.FileExcel,
+        ".doc" or ".docx" or ".rtf" => Icons.Custom.FileFormats.FileWord,
+        ".cs" or ".sql" or ".json" or ".xml" or ".ps1" or ".js" or ".razor" or ".html" or ".css" => Icons.Custom.FileFormats.FileCode,
+        ".mp3" or ".wav" => Icons.Custom.FileFormats.FileMusic,
+        ".mp4" or ".mov" or ".avi" => Icons.Custom.FileFormats.FileVideo,
+        ".zip" or ".7z" or ".rar" => Icons.Material.Outlined.FolderZip,
+        _ => Icons.Custom.FileFormats.FileDocument
+    };
+
+    private static string Describe(Attachment file)
+    {
+        var info = new FileInfo(file.Path);
+        if (!info.Exists) return "";
+        var size = info.Length switch
+        {
+            < 1024 => $"{info.Length} B",
+            < 1024 * 1024 => $"{info.Length / 1024.0:0.#} KB",
+            _ => $"{info.Length / 1024.0 / 1024.0:0.#} MB"
+        };
+        return $"{size} · {info.LastWriteTime:MMM d, yyyy h:mm tt}";
+    }
+
+    private void Fail(string message) =>
+        Snackbar.Add(message, Severity.Error, options => options.Icon = Icons.Material.Outlined.ErrorOutline);
+
     private void Refresh()
     {
         try { files = store.Read(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        { errors.Add("The attachment folder could not be read."); }
+        {  Fail("The attachment folder could not be read."); }
     }
 
     private async Task UploadAsync(IReadOnlyList<IBrowserFile>? selection)
     {
         if (selection is null || selection.Count == 0 || busy) return;
         busy = true;
-        errors.Clear();
+        var added = 0;
         try
         {
             foreach (var file in selection)
             {
-                try { await store.AddAsync(file); }
-                catch (InvalidDataException ex) { errors.Add(ex.Message); }
+                try { await store.AddAsync(file); added++; }
+                catch (InvalidDataException ex) {  Fail(ex.Message); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JSException)
-                { errors.Add($"Could not attach {file.Name}."); }
+                {  Fail($"Could not attach {file.Name}."); }
             }
         }
         finally
         {
             busy = false;
+            dragging = false;
             Refresh();
             if (uploader is not null) await uploader.ClearAsync();
+            if (added > 0)
+                Snackbar.Add(added == 1 ? "Attached 1 file." : $"Attached {added} files.", Severity.Success,
+                    options => options.Icon = Icons.Material.Outlined.CheckCircle);
         }
     }
 
     private async Task TransferAsync(Attachment file, bool preview)
     {
         busy = true;
-        errors.Clear();
         try
         {
             if (Services.GetService(typeof(IExportBridge)) is IExportBridge bridge)
@@ -112,10 +151,13 @@
                 if (preview)
                 {
                     if (!await bridge.OpenAsync(file.Path))
-                        errors.Add($"Windows could not open {file.Name}. You can save a copy.");
+                         Fail($"Windows could not open {file.Name}. You can save a copy.");
                 }
                 else
+                {
                     await bridge.SaveAsync(file.Name, await File.ReadAllBytesAsync(file.Path));
+                    Snackbar.Add($"Saved {file.Name}.", Severity.Success, options => options.Icon = Icons.Material.Outlined.Download);
+                }
                 return;
             }
 
@@ -124,11 +166,13 @@
             using var reference = new DotNetStreamReference(stream);
             await module.InvokeVoidAsync("transfer", file.Name,
                 preview ? file.MediaType : "application/octet-stream", reference, preview);
+            if (!preview)
+                Snackbar.Add($"Saved {file.Name}.", Severity.Success, options => options.Icon = Icons.Material.Outlined.Download);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JSException
             or InvalidOperationException or ArgumentException or System.Runtime.InteropServices.COMException)
         {
-            errors.Add(preview ? $"Could not open {file.Name}. You can save a copy." : $"Could not save {file.Name}.");
+             Fail(preview ? $"Could not open {file.Name}. You can save a copy." : $"Could not save {file.Name}.");
         }
         finally { busy = false; }
     }
@@ -137,11 +181,13 @@
     {
         if (await Dialogs.ShowMessageBoxAsync("Remove attachment?", $"Remove {file.Name} from this EWCR?",
                 yesText: "Remove", cancelText: "Cancel") is not true) return;
-        errors.Clear();
-        try { AttachmentStore.Remove(file); }
+        try
+        {
+            AttachmentStore.Remove(file);
+            Snackbar.Add($"Removed {file.Name}.", Severity.Info, options => options.Icon = Icons.Material.Outlined.DeleteOutline);
+        }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        { errors.Add($"Could not remove {file.Name}."); }
+        {  Fail($"Could not remove {file.Name}."); }
         Refresh();
     }
 }
-
