@@ -1,0 +1,10 @@
+@using MudBlazor
+@if (broken)
+{
+    throw new InvalidOperationException("Injected test fault");
+}
+<MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.BugReport" OnClick="Break">Throw in this region</MudButton>
+@code {
+    private bool broken;
+    private void Break() => broken = true;
+}

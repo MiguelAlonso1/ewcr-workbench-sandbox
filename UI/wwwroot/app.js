@@ -16,6 +16,7 @@ window.workbench = {
         ref.invokeMethodAsync('Toggle',e.key==='Escape');
       }
     };
+    document.onfullscreenchange = () => ref.invokeMethodAsync('Sync', !!document.fullscreenElement);
     const mode = localStorage.getItem('theme') || 'System';
     this.theme(mode);
     return mode;

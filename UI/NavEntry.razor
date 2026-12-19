@@ -1,0 +1,19 @@
+@using MudBlazor
+<MudTooltip Text="@Tip" Placement="Placement.Right" Disabled="Full" Inline="false">
+    <MudNavLink Icon="@Icon" IconColor="Color.Inherit" Class="@(Current ? "current" : "")" OnClick="OnClick">
+        @Text
+        @if (Count > 0)
+        {
+            <MudBadge Content="@Count" Max="99" Color="Color.Secondary" Overlap="false" Class="ms-3" BadgeAriaLabel="@($"{Count} items")" />
+        }
+    </MudNavLink>
+</MudTooltip>
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    [Parameter, EditorRequired] public string Icon { get; set; } = "";
+    [Parameter] public int Count { get; set; }
+    [Parameter] public bool Current { get; set; }
+    [Parameter] public bool Full { get; set; } = true;
+    [Parameter] public EventCallback OnClick { get; set; }
+    private string Tip => Count > 0 ? $"{Text} · {Count}" : Text;
+}

@@ -2,9 +2,13 @@
 @using Microsoft.AspNetCore.Components.Forms
 @using MudBlazor
 @inject IJSRuntime JS
+@inject ISnackbar Snackbar
 
-<div class="profile-page">
-    <MudText Typo="Typo.h4" HtmlTag="h1">Developer profile</MudText>
+<MudStack Spacing="4">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+        <MudIcon Icon="@Icons.Material.Outlined.Badge" Color="Color.Primary" />
+        <MudText Typo="Typo.h4" HtmlTag="h1">Developer profile</MudText>
+    </MudStack>
     <MudCard Outlined="true" Elevation="0">
         <MudCardContent>
             <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="4">
@@ -22,30 +26,27 @@
                     <MudText Typo="Typo.h5" HtmlTag="h2">@User.Name</MudText>
                     <MudText Typo="Typo.body2">Windows account · @Environment.UserDomainName\@Environment.UserName</MudText>
                     <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
-                        <div class="photo-upload">
+                        <MudStack Row="true" Class="photo-upload">
                             <MudFileUpload T="IBrowserFile" Accept="image/png,image/jpeg,image/webp" OnFilesChanged="Upload">
                                 <CustomContent Context="picker">
                                     <MudButton Color="Color.Primary" Variant="Variant.Filled" StartIcon="@Icons.Material.Outlined.PhotoCamera"
                                                OnClick="@(() => picker.OpenFilePickerAsync())">Upload picture</MudButton>
                                 </CustomContent>
                             </MudFileUpload>
-                        </div>
+                        </MudStack>
                         @if (User.Photo.Length > 0)
                         {
-                            <MudButton Color="Color.Primary" OnClick='() => Save(User with { Photo = "" })'>Remove picture</MudButton>
+                            <MudButton Color="Color.Primary" StartIcon="@Icons.Material.Outlined.DeleteOutline" OnClick='() => Save(User with { Photo = "" })'>Remove picture</MudButton>
                         }
                     </MudStack>
                     <MudText Typo="Typo.caption">JPG, PNG or WebP · up to 5 MB · saved on this PC</MudText>
-                    @if (notice.Length > 0)
-                    {
-                        <MudText Typo="Typo.body2" role="status">@notice</MudText>
-                    }
                 </MudStack>
             </MudStack>
         </MudCardContent>
     </MudCard>
 
     <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center">
+        <MudIcon Icon="@Icons.Material.Outlined.Fingerprint" Color="Color.Primary" />
         <MudText Typo="Typo.h5" HtmlTag="h2">Work identity</MudText>
         <MudChip T="string" Variant="Variant.Outlined" Size="Size.Small">@Source</MudChip>
     </MudStack>
@@ -53,7 +54,10 @@
         <MudItem xs="12" md="6">
             <MudCard Outlined="true" Elevation="0">
                 <MudCardContent>
-                    <MudText Typo="Typo.subtitle2" HtmlTag="h3">ACRS · tblUsers</MudText>
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                        <MudIcon Icon="@Icons.Material.Outlined.Storage" Size="Size.Small" />
+                        <MudText Typo="Typo.subtitle2" HtmlTag="h3">ACRS · tblUsers</MudText>
+                    </MudStack>
                     @if (acrs.ValueKind != JsonValueKind.Object)
                     {
                         <MudText Typo="Typo.body2">No matching work account.</MudText>
@@ -61,13 +65,13 @@
                     else
                     {
                         <MudText Typo="Typo.h6">@Data.UserName</MudText>
-                        <dl class="profile-fields">
+                        <MudStack Spacing="1" Class="mt-3">
                             @foreach (var field in workFields)
                             {
-                                <dt>@field.Label</dt><dd>@Value(acrs, field.Key)</dd>
+                                @Field(field.Label, Value(acrs, field.Key))
                             }
-                            <dt>My current work</dt><dd>@CurrentWorkCount requests</dd>
-                        </dl>
+                            @Field("My current work", $"{CurrentWorkCount} requests")
+                        </MudStack>
                     }
                 </MudCardContent>
             </MudCard>
@@ -75,7 +79,10 @@
         <MudItem xs="12" md="6">
             <MudCard Outlined="true" Elevation="0">
                 <MudCardContent>
-                    <MudText Typo="Typo.subtitle2" HtmlTag="h3">ERNIE · tblUserNew</MudText>
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                        <MudIcon Icon="@Icons.Material.Outlined.Dns" Size="Size.Small" />
+                        <MudText Typo="Typo.subtitle2" HtmlTag="h3">ERNIE · tblUserNew</MudText>
+                    </MudStack>
                     @if (Data.OwnErnie.ValueKind != JsonValueKind.Object)
                     {
                         <MudText Typo="Typo.body2">No matching ERNIE profile available.</MudText>
@@ -83,18 +90,25 @@
                     else
                     {
                         <MudText Typo="Typo.h6">@Data.Profile.UserType</MudText>
-                        <dl class="profile-fields">
+                        <MudStack Spacing="1" Class="mt-3">
                             @foreach (var field in ernieFields)
                             {
-                                <dt>@field.Label</dt><dd>@Value(Data.OwnErnie, field.Key)</dd>
+                                @Field(field.Label, Value(Data.OwnErnie, field.Key))
                             }
-                        </dl>
+                        </MudStack>
                     }
                 </MudCardContent>
             </MudCard>
         </MudItem>
     </MudGrid>
-</div>
+</MudStack>
+
+@code {
+    private RenderFragment Field(string label, string value) => @<MudGrid Spacing="1" Class="profile-field">
+        <MudItem xs="6"><MudText Typo="Typo.body2" Class="mud-text-secondary">@label</MudText></MudItem>
+        <MudItem xs="6"><MudText Typo="Typo.body2">@value</MudText></MudItem>
+    </MudGrid>;
+}
 
 @code {
     [Parameter,EditorRequired] public Requests Data {get;set;}=null!;
@@ -102,7 +116,7 @@
     [Parameter] public string Source {get;set;}="";
     [Parameter] public EventCallback<Account> Changed {get;set;}
     private JsonElement acrs;
-    private string notice="";
+    private void Tell(string text, Severity severity) => Snackbar.Add(text, severity);
     private int CurrentWorkCount => Data.ActiveWork.Count;
     private static readonly (string Label,string Key)[] workFields=[
         ("Login","loginName"),("User ID","usrId"),("Email","usrEMail"),("Manager","mgrName"),
@@ -133,19 +147,19 @@
         const int limit=5*1024*1024;
         if (args.File.Size is <=0 or >limit || args.File.ContentType is not ("image/jpeg" or "image/png" or "image/webp"))
         {
-            notice="Choose a JPG, PNG or WebP under 5 MB.";
+            Tell("Choose a JPG, PNG or WebP under 5 MB.", Severity.Warning);
             return;
         }
         try
         {
-            if (!await JS.InvokeAsync<bool>("workbench.validPhoto")) { notice="This image could not be decoded."; return; }
+            if (!await JS.InvokeAsync<bool>("workbench.validPhoto")) { Tell("This image could not be decoded.", Severity.Warning); return; }
             await using var stream=args.File.OpenReadStream(limit);
             using var buffer=new MemoryStream();
             await stream.CopyToAsync(buffer);
             await Save(User with { Photo=$"data:{args.File.ContentType};base64,{Convert.ToBase64String(buffer.ToArray())}" });
         }
         catch(Exception ex) when(ex is IOException or JSException or InvalidOperationException)
-        { notice="Unable to read this image. Try another picture."; }
+        { Tell("Unable to read this image. Try another picture.", Severity.Error); }
     }
     private async Task Save(Account next)
     {
@@ -153,9 +167,9 @@
         {
             next.Save();
             await Changed.InvokeAsync(next);
-            notice=next.Photo.Length==0?"Picture removed.":"Picture saved.";
+            Tell(next.Photo.Length==0?"Picture removed.":"Picture saved.", Severity.Success);
         }
-        catch(Exception ex) when(ex is IOException or UnauthorizedAccessException) { notice="Could not save this picture locally."; }
+        catch(Exception ex) when(ex is IOException or UnauthorizedAccessException) { Tell("Could not save this picture locally.", Severity.Error); }
     }
 }
 
