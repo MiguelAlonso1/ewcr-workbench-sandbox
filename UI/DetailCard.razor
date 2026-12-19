@@ -10,7 +10,7 @@
             @Actions
         </MudStack>
         <MudDivider />
-        @ChildContent
+        <SafeRegion Name="@Title" Compact="true">@ChildContent</SafeRegion>
     </MudStack>
 </MudPaper>
 

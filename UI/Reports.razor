@@ -107,17 +107,17 @@
         }
         else
         {
-            <ReportGuard Area="Metrics and charts" ResetKey="@visible">
+            <SafeRegion Name="Metrics and charts" ResetKey="@visible">
                 <MudStack Spacing="3">
                     <ReportMetrics Source="source" Rows="visible" />
                     <ReportCharts Source="source" Rows="visible" />
                 </MudStack>
-            </ReportGuard>
+            </SafeRegion>
         }
-        <ReportGuard Area="The results grid" ResetKey="@rows">
+        <SafeRegion Name="The results grid" ResetKey="@rows">
             <ReportGrid Source="source" Data="Data" Rows="rows" Columns="columns" Sorts="sorts" Group="@group" Runnable="runnable" Loading="busy" Search="@search" SearchChanged="SearchChanged"
                         Info="@ExportInfo()" Open="Open" VisibleChanged="GridVisibleChanged" />
-        </ReportGuard>
+        </SafeRegion>
     }
     else if (notice.Length > 0)
     {
