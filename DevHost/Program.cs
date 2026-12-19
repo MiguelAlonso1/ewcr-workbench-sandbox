@@ -9,6 +9,6 @@ app.UseStaticFiles();
 app.MapStaticAssets();
 app.UseAntiforgery();
 app.MapRazorComponents<Workbench.Host>().AddInteractiveServerRenderMode();
-app.Run("http://127.0.0.1:5287");
+app.Run(Environment.GetEnvironmentVariable("WORKBENCH_URL") ?? "http://127.0.0.1:5287");
 
 
