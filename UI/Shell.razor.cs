@@ -13,7 +13,12 @@ public partial class Shell
     private Request? selected;
     private DateTime updated;
     private bool offline,full,dark;
-    private bool drawer=true;
+    private readonly bool faults=Environment.GetEnvironmentVariable("WORKBENCH_FAULTS")=="1";
+    private (string,DateTime) PageKey=>(page,updated);
+    private bool mini,mobileOpen,isMobile;
+    private bool DrawerOpen=>isMobile?mobileOpen:!mini;
+    private bool drawerFull=>isMobile||!mini;
+    private string MenuLabel=>isMobile?"Open navigation":mini?"Expand navigation":"Collapse navigation";
     private string query="",page="Dashboard",theme="System",error="";
     private DotNetObjectReference<Shell>? reference;
     private MudThemeProvider provider=null!;
@@ -22,7 +27,7 @@ public partial class Shell
         PaletteLight=new PaletteLight
         {
             Primary="#006f66", Secondary="#6951b6", Background="#f4f6fa", Surface="#ffffff",
-            DrawerBackground="#12263a", DrawerText="#e2edf6", DrawerIcon="#b7ccdd",
+            DrawerBackground="#ffffff", DrawerText="#192c40", DrawerIcon="#52677b",
             AppbarBackground="#ffffff", AppbarText="#1e3549", TextPrimary="#192c40",
             TextSecondary="#52677b", Info="#2164a2", Success="#167552", Warning="#9e5b08"
         },
@@ -68,6 +73,7 @@ public partial class Shell
         await Reload();
     }
 
+    private void Notify(string text,Severity severity)=>Snackbar.Add(text,severity);
     private Task Reload()=>Load(connections,false);
     private Task Apply(Connections next)=>Load(next,true);
     private async Task Load(Connections next,bool save)
@@ -75,15 +81,17 @@ public partial class Shell
         if(busy) return;
         if(next.Mode=="Live" && new[]{next.AcrsServer,next.AcrsDatabase,next.ErnieServer,next.ErnieDatabase}.Any(string.IsNullOrWhiteSpace))
         {
-            message="Enter both server and database names.";
+            Notify("Enter both server and database names.",Severity.Warning);
             return;
         }
         busy=true;
         error=message="";
+        StateHasChanged();
+        await Task.Yield();
         try
         {
             Requests snapshot;
-            if(next.Mode=="Sample") snapshot=new Requests(root);
+            if(next.Mode=="Sample") snapshot=await Task.Run(()=>new Requests(root));
             else
             {
                 using var timeout=CancellationTokenSource.CreateLinkedTokenSource(shutdown.Token);
@@ -92,7 +100,7 @@ public partial class Shell
                 foreach(var source in result.UnavailableSources) Failure(source);
                 if(result.UnavailableSources.Contains("ACRS") && result.UnavailableSources.Contains("ERNIE"))
                 {
-                    message="Connection failed. Check the server names and access.";
+                    Notify("Connection failed. Check the server names and access.",Severity.Error);
                     return;
                 }
                 snapshot=result.Requests;
@@ -101,7 +109,7 @@ public partial class Shell
             {
                 Account.SaveFile(Connections.SettingsPath,next);
                 offline=false;
-                message=error.Length==0?"Connected and saved.":"Saved with partial results.";
+                if(error.Length==0) Notify("Connected and saved.",Severity.Success); else Notify("Saved with partial results.",Severity.Warning);
                 Clear();
             }
             connections=next;
@@ -109,6 +117,7 @@ public partial class Shell
             if(selected!=null) selected=data.All.Find(r=>r.Id==selected.Id);
             if(offline) Failure("ACRS (simulated)");
             updated=DateTime.Now;
+            if(!save&&error.Length==0) Notify("Data refreshed.",Severity.Success);
             findings.Clear();
             evidence=next.Mode=="Live"?null:new Evidence(root);
             if(next.Recorded && evidence!=null)
@@ -129,6 +138,7 @@ public partial class Shell
     {
         var correlation = Guid.NewGuid().ToString("N")[..12];
         error += $"{source} unavailable · {correlation}. Showing any cached results. ";
+        Notify($"{source} unavailable · {correlation}",Severity.Error);
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(log)!);
@@ -138,21 +148,48 @@ public partial class Shell
     }
     private Task Simulate(){ offline=!offline; return Reload(); }
     private Task Retry(){ offline=false; return Reload(); }
-    private IEnumerable<(string Icon,string Value)> SourceLines(Requests snapshot)
+    private IReadOnlyList<DiagnosticsRow> SourceRows(Requests snapshot)
     {
-        yield return (Icons.Material.Outlined.Storage,offline?"ACRS · Unavailable":$"ACRS · {snapshot.Fixture.Count} requests");
-        yield return (Icons.Material.Outlined.Badge,$"ERNIE · {snapshot.Login} · {(snapshot.OwnErnie.ValueKind==JsonValueKind.Object?"Matched":"Unavailable")}");
-        yield return (Icons.Material.Outlined.Source,"Git · "+(connections.Recorded?"Recorded observations":connections.GitFolder));
-        yield return (Icons.Custom.Brands.GitHub,"GitHub · "+(connections.Recorded?"Recorded observations":connections.Repository));
-        yield return (Icons.Material.Outlined.Schedule,$"Snapshot · {snapshot.AnchorUtc:u} · Last refresh {updated:T}");
-        yield return (Icons.Material.Outlined.Description,$"Diagnostic log · {log}");
+        var matched=snapshot.OwnErnie.ValueKind==JsonValueKind.Object;
+        var git=connections.Recorded||connections.GitFolder.Length>0;
+        var hub=connections.Recorded||connections.Repository.Length>0;
+        return [
+            new(Icons.Material.Outlined.Storage,"ACRS",offline?"Unavailable":"OK",offline?"Unavailable":$"{snapshot.Fixture.Count} requests"),
+            new(Icons.Material.Outlined.Badge,"ERNIE",matched?"OK":"Unavailable",$"{snapshot.Login} · {(matched?"Matched":"Unavailable")}"),
+            new(Icons.Material.Outlined.Source,"Git",git?"OK":"Not configured",connections.Recorded?"Recorded observations":git?connections.GitFolder:"No local checkout set"),
+            new(Icons.Custom.Brands.GitHub,"GitHub",hub?"OK":"Not configured",connections.Recorded?"Recorded observations":hub?connections.Repository:"No repository set"),
+            new(Icons.Material.Outlined.Schedule,"Snapshot","OK",$"{snapshot.AnchorUtc:u} · Last refresh {updated:T}"),
+            new(Icons.Material.Outlined.Description,"Diagnostic log","OK",log)];
     }
-    private string NavClass(string name)=>page==name?"current":"";
-    private void Clear()=>query="";
-    private async Task CloseMobileDrawer()
+    private int Count(string name)=>data is null?0:name switch
     {
-        try { if(drawer && await JS.InvokeAsync<bool>("workbench.narrow")) drawer=false; }
-        catch(JSDisconnectedException) { }
+        "Dashboard"=>data.ActiveWork.Count,
+        "Associated with me"=>data.AssociatedWork.Count,
+        "Peer review"=>data.PeerReviewQueue.Count,
+        _=>0
+    };
+    private void ToggleDrawer()
+    {
+        if(isMobile) mobileOpen=!mobileOpen;
+        else mini=!mini;
+    }
+    private void SetDrawer(bool open)
+    {
+        if(isMobile) mobileOpen=open;
+        else mini=!open;
+    }
+    private void BreakpointChanged(Breakpoint breakpoint)
+    {
+        var narrow=breakpoint<Breakpoint.Md;
+        if(narrow==isMobile) return;
+        isMobile=narrow;
+        mobileOpen=false;
+    }
+    private void Clear()=>query="";
+    private Task CloseMobileDrawer()
+    {
+        mobileOpen=false;
+        return Task.CompletedTask;
     }
     private async Task Navigate(string name)
     {
@@ -219,6 +256,13 @@ public partial class Shell
             try { await JS.InvokeVoidAsync("workbench.screen",full); }
             catch (JSDisconnectedException) { return; }
         }
+        StateHasChanged();
+    }
+    [JSInvokable]
+    public void Sync(bool on)
+    {
+        if(DesktopBridge.Fullscreen!=null||full==on) return;
+        full=on;
         StateHasChanged();
     }
     public void Dispose()

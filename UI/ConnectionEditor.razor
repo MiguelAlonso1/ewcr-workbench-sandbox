@@ -1,8 +1,12 @@
 @using MudBlazor
-<MudText Typo="Typo.h4">Connections</MudText>
+<MudStack Spacing="3">
+<MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+    <MudIcon Icon="@Icons.Material.Outlined.Settings" Color="Color.Primary" />
+    <MudText Typo="Typo.h4" HtmlTag="h1">Connections</MudText>
+</MudStack>
 <MudPaper Outlined="true" Class="pa-5">
     <MudStack Spacing="3">
-        <MudText Typo="Typo.h6">Work data</MudText>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2"><MudIcon Icon="@Icons.Material.Outlined.Storage" Size="Size.Small" /><MudText Typo="Typo.h6">Work data</MudText></MudStack>
         <MudStack Row="true" Wrap="Wrap.Wrap">
             <MudButton StartIcon="@Icons.Material.Outlined.Folder" Color="Color.Primary" Variant="@Mode("Sample")" OnClick="()=>Choose(new())">Sample files</MudButton>
             @if(sandbox!=null)
@@ -13,7 +17,7 @@
         </MudStack>
         @if(draft.Mode=="Live")
         {
-            <MudText>Windows authentication · @Environment.UserDomainName\@Environment.UserName</MudText>
+            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Icon="@Icons.Material.Outlined.Lock">Windows authentication · @Environment.UserDomainName\@Environment.UserName</MudChip>
             <MudGrid Spacing="3">
                 <MudItem xs="12" md="6"><MudTextField @bind-Value="draft.AcrsServer" Label="ACRS server" Variant="Variant.Outlined" /></MudItem>
                 <MudItem xs="12" md="6"><MudTextField @bind-Value="draft.AcrsDatabase" Label="ACRS database" Variant="Variant.Outlined" /></MudItem>
@@ -28,16 +32,20 @@
         }
         else { <MudText>Use the packaged ACRS and ERNIE snapshot.</MudText> }
         <MudDivider />
-        <MudText Typo="Typo.h6">Code evidence</MudText>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2"><MudIcon Icon="@Icons.Material.Outlined.Code" Size="Size.Small" /><MudText Typo="Typo.h6">Code evidence</MudText></MudStack>
         <MudTextField Label="Local Git checkout" Placeholder="Full path to a working tree" @bind-Value="draft.GitFolder" Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.FolderOpen" />
         <MudTextField Label="GitHub repository" Placeholder="owner/repository" @bind-Value="draft.Repository" Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentIcon="@Icons.Custom.Brands.GitHub" />
         <MudText Typo="Typo.body2">Opening a request checks the local clone and queries GitHub with your signed-in CLI account. Leave either field blank to skip that check.</MudText>
         <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center">
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" Disabled="Busy" OnClick="Apply">@(Busy?"Connecting…":"Connect and save")</MudButton>
-            <MudText role="status">@Message</MudText>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@(Busy?null:Icons.Material.Outlined.Save)" Disabled="Busy" OnClick="Apply">
+                @if(Busy){<MudProgressCircular Size="Size.Small" Indeterminate="true" Class="me-2" aria-label="Connecting" />}
+                @(Busy?"Connecting…":"Connect and save")
+            </MudButton>
+            <MudText role="status" Class="flex-grow-1">@Message</MudText>
         </MudStack>
     </MudStack>
 </MudPaper>
+</MudStack>
 @code { private Variant Mode(string name)=>draft.Mode==name?Variant.Filled:Variant.Outlined; }
 @code {
     [Parameter,EditorRequired] public Connections Current {get;set;}=null!;

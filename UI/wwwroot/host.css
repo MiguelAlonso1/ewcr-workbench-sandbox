@@ -1,0 +1,101 @@
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2000;
+    padding: 12px 20px;
+    background-color: var(--mud-palette-error, #b3261e);
+    color: var(--mud-palette-error-text, #ffffff);
+    font-family: "Segoe UI Variable", "Segoe UI", sans-serif;
+}
+#blazor-error-ui .reload {
+    color: inherit;
+    margin-left: 8px;
+    text-decoration: underline;
+}
+#blazor-error-ui .dismiss {
+    position: absolute;
+    right: 16px;
+    top: 10px;
+    cursor: pointer;
+}
+
+/* Shell layout rules: global because the Shell markup has no raw elements to carry a scope id */
+.workbench {
+    overflow-wrap: break-word;
+}
+.workbench .inactive-page { display:none !important; }
+.workbench .mud-typography-body1 {overflow-wrap:anywhere;}
+.workbench .mud-chip-content {max-width:100%;}
+.workbench .mud-input-control {min-width:0;}
+.workbench .toolbar {
+    border-bottom: 1px solid var(--mud-palette-divider);
+}
+.workbench .toolbar .mud-toolbar {
+    position: relative;
+}
+.workbench .toolbar-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+.workbench .search {
+    flex: 1 1 auto;
+    max-width: 480px;
+    margin: 0 12px;
+    min-width: 0;
+}
+.workbench .mud-drawer .mud-nav-link {
+    padding: 12px;
+    border-radius: 9px;
+    margin: 3px 0;
+}
+.workbench .mud-drawer {
+    border-right: 1px solid var(--mud-palette-divider);
+}
+.workbench .mud-drawer .mud-nav-link:hover {
+    background-color: var(--mud-palette-action-default-hover);
+}
+.workbench .mud-drawer .current .mud-nav-link {
+    background-color: color-mix(in srgb, var(--mud-palette-primary) 16%, transparent);
+    color: var(--mud-palette-primary);
+    font-weight: 600;
+}
+.workbench .mud-drawer .current .mud-nav-link .mud-nav-link-icon {
+    color: var(--mud-palette-primary);
+}
+.workbench .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 24px 18px;
+}
+.workbench .collapsed .brand {
+    justify-content: center;
+    padding: 24px 0;
+}
+.workbench .account-button .mud-button-label {
+    justify-content: flex-start;
+}
+.workbench .collapsed .account-button {
+    padding: 12px 0 !important;
+    min-width: 0;
+}
+.workbench .collapsed .account-button .mud-button-label {
+    justify-content: center;
+}
+.workbench .mud-drawer .mud-typography-caption,
+.workbench .mud-drawer .mud-typography-overline {
+    color: var(--mud-palette-drawer-icon);
+}
+.workbench .mud-main-content {
+    min-width: 0;
+}
+@media (max-width: 600px) {
+    .workbench .search { margin: 0 4px; }
+    .workbench .toolbar .mud-icon-button { padding: 9px; }
+    .workbench .search .mud-input-adornment-start {display:none;}
+}

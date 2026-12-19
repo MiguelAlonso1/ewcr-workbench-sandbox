@@ -1,0 +1,53 @@
+@using MudBlazor
+@inject ISnackbar Snackbar
+<ErrorBoundary @ref="boundary">
+    <ChildContent>@ChildContent</ChildContent>
+    <ErrorContent Context="exception">
+        @{ var id = Report(exception); }
+        <MudAlert Severity="Severity.Error" Icon="@Icons.Material.Outlined.ErrorOutline" Dense="@Compact" Class="safe-region" role="alert">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
+                <MudText Typo="@(Compact ? Typo.body2 : Typo.body1)">@Name could not be displayed.</MudText>
+                <MudText Typo="Typo.caption">Reference @id</MudText>
+                <MudButton Size="@(Compact ? Size.Small : Size.Medium)" Color="Color.Inherit" Variant="Variant.Outlined"
+                           StartIcon="@Icons.Material.Filled.Refresh" OnClick="Retry">Try again</MudButton>
+            </MudStack>
+        </MudAlert>
+    </ErrorContent>
+</ErrorBoundary>
+@code {
+    private ErrorBoundary? boundary;
+    private object? lastKey;
+    private Exception? reported;
+    private string reportedId = "";
+    [Parameter] public string Name { get; set; } = "This section";
+    [Parameter] public bool Compact { get; set; }
+    [Parameter] public object? ResetKey { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (!Equals(lastKey, ResetKey))
+        {
+            lastKey = ResetKey;
+            boundary?.Recover();
+        }
+    }
+    private void Retry() => boundary?.Recover();
+    private string Report(Exception exception)
+    {
+        if (ReferenceEquals(reported, exception)) return reportedId;
+        var id = Guid.NewGuid().ToString("N")[..12];
+        reported = exception;
+        reportedId = id;
+        try
+        {
+            var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "EWCR", "events.jsonl");
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            var frame = exception.StackTrace?.Split('\n', 2)[0].Trim() ?? "";
+            File.AppendAllText(path, System.Text.Json.JsonSerializer.Serialize(new { utc = DateTime.UtcNow, region = Name, correlation = id, exception = exception.GetType().FullName, frame }) + Environment.NewLine);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        _ = InvokeAsync(() => Snackbar.Add($"{Name} could not be displayed · {id}", Severity.Error));
+        return id;
+    }
+}
