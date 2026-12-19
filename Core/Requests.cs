@@ -62,7 +62,9 @@ public class Requests
 
     public IReadOnlyList<JsonElement> AcrsRows(string table) => acrsRows(table);
 
-    public Requests(string root) : this(ReadFixture(root)) { }
+    public Requests(string root) : this(ReadFixture(root, false)) { }
+    /// <summary>Loads the packaged sample; with <paramref name="sampleEdits"/> the ACRS tables edited in the app (SampleEdits) replace the packaged ones.</summary>
+    public Requests(string root, bool sampleEdits) : this(ReadFixture(root, sampleEdits)) { }
 
     private Requests(Snapshot snapshot)
         : this(snapshot.Acrs, snapshot.Ernie, snapshot.Login, snapshot.Local, snapshot.Utc, snapshot.UserName,
@@ -196,7 +198,7 @@ public class Requests
         CommentHandling = JsonCommentHandling.Skip
     };
 
-    private static Snapshot ReadFixture(string root)
+    private static Snapshot ReadFixture(string root, bool sampleEdits)
     {
         var warnings = new List<string>();
         var unavailable = new List<string>();
@@ -205,7 +207,14 @@ public class Requests
         {
             try
             {
-                using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine([root, "json", .. path])), Lenient);
+                var file = Path.Combine([root, "json", .. path]);
+                if (sampleEdits && path.Length == 2 && path[0] == "acrs")
+                {
+                    var resolved = SampleEdits.Resolve(Path.GetFileNameWithoutExtension(path[1]), file);
+                    if (resolved != file) warnings.Add($"Sample edits · {path[1]} · loaded from the local edited copy");
+                    file = resolved;
+                }
+                using var document = JsonDocument.Parse(File.ReadAllText(file), Lenient);
                 return document.RootElement.Clone();
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException

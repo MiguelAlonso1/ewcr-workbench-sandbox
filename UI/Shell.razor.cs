@@ -94,7 +94,7 @@ public partial class Shell
         try
         {
             Requests snapshot;
-            if(next.Mode=="Sample") snapshot=await Task.Run(()=>new Requests(root));
+            if(next.Mode=="Sample") snapshot=await Task.Run(()=>new Requests(root,sampleEdits:true));
             else
             {
                 using var timeout=CancellationTokenSource.CreateLinkedTokenSource(shutdown.Token);

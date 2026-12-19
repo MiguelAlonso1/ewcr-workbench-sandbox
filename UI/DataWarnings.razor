@@ -1,0 +1,47 @@
+@using MudBlazor
+
+<MudPaper Outlined="true" Elevation="0" Class="pa-4">
+    <MudStack Spacing="2">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+            <MudIcon Icon="@(Warnings.Count == 0 ? Icons.Material.Outlined.VerifiedUser : Icons.Material.Outlined.ReportProblem)"
+                     Color="@(Warnings.Count == 0 ? Color.Success : Color.Warning)" />
+            <MudText Typo="Typo.h6" HtmlTag="h2">Data quality</MudText>
+            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="@(Warnings.Count == 0 ? Color.Success : Color.Warning)">
+                @(Warnings.Count == 0 ? "No issues" : $"{Warnings.Count} {(Warnings.Count == 1 ? "note" : "notes")}")
+            </MudChip>
+            @if (Unavailable.Count > 0)
+            {
+                <MudChip T="string" Size="Size.Small" Color="Color.Error" Icon="@Icons.Material.Outlined.CloudOff">@Unavailable.Count unavailable</MudChip>
+            }
+        </MudStack>
+        @if (Warnings.Count == 0)
+        {
+            <MudText Typo="Typo.body2">Every loaded row passed the data checks.</MudText>
+        }
+        else
+        {
+            <MudText Typo="Typo.body2">Rows that could not be used were skipped or adjusted while loading. The rest of the data is shown normally.</MudText>
+            <MudList T="string" Dense="true">
+                @foreach (var warning in Warnings.Take(shown))
+                {
+                    <MudListItem T="string" Icon="@(warning.StartsWith("Source unavailable") ? Icons.Material.Outlined.CloudOff : Icons.Material.Outlined.Info)"
+                                 IconColor="@(warning.StartsWith("Source unavailable") ? Color.Error : Color.Warning)">
+                        <MudText Typo="Typo.body2">@warning</MudText>
+                    </MudListItem>
+                }
+            </MudList>
+            @if (Warnings.Count > shown)
+            {
+                <MudButton Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.ExpandMore" OnClick="() => shown = Warnings.Count">
+                    Show all @Warnings.Count
+                </MudButton>
+            }
+        }
+    </MudStack>
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<string> Warnings { get; set; } = [];
+    [Parameter] public IReadOnlyList<string> Unavailable { get; set; } = [];
+    private int shown = 20;
+}

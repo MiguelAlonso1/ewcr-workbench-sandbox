@@ -27,7 +27,7 @@ public sealed class ReportData
     {
         today = data.Today;
         IReadOnlyList<JsonElement> Read(string table) => data.AcrsRows("tbl"+table);
-        var users = Read("Users").ToDictionary(x => Num(x, "usrId"), x => Str(x, "usrName"));
+        var users = Read("Users").GroupBy(x => Num(x, "usrId")).ToDictionary(g => g.Key, g => Str(g.First(), "usrName"));
         foreach (var x in Read("ReportDefs"))
             Saved.Add(new(Num(x, "rptId"), Str(x, "rptDesc"), Str(x, "rptType"), users.GetValueOrDefault(Num(x, "usrId"), ""), Str(x, "org"), Str(x, "lastRunGMT"), Num(x, "views"), Str(x, "rptDef")));
         foreach (var x in Read("ReportFields"))
@@ -39,8 +39,8 @@ public sealed class ReportData
         }
         Fields["TARGETWEEK"] = new("TARGETWEEK", "Target week", "D", "R", "", "");
         Fields["CURRENTROLE"] = new("CURRENTROLE", "Current role", "S", "C", "", "");
-        var dates = Read("RequestDateTime").ToDictionary(x => Num(x, "intSysId"));
-        var releases = Read("Releases").ToDictionary(x => Str(x, "releaseDesc"));
+        var dates = Read("RequestDateTime").GroupBy(x => Num(x, "intSysId")).ToDictionary(g => g.Key, g => g.First());
+        var releases = Read("Releases").GroupBy(x => Str(x, "releaseDesc")).ToDictionary(g => g.Key, g => g.First());
         var assignmentRows = Read("RequestAssignments");
         assignments = assignmentRows.ToLookup(x => Str(x, "usrName"), StringComparer.OrdinalIgnoreCase);
         assignmentsByRequest = assignmentRows.ToLookup(x => Num(x, "intSysId"));
@@ -53,7 +53,8 @@ public sealed class ReportData
     private static JsonElement Prop(JsonElement element, string key) =>
         element.ValueKind == JsonValueKind.Object && element.TryGetProperty(key, out var value) ? value : default;
     private static string Str(JsonElement x, string key) => Prop(x, key).ToString();
-    private static int Num(JsonElement x, string key) => Prop(x, key).GetInt32();
+    private static int Num(JsonElement x, string key) => Prop(x, key) is { ValueKind: JsonValueKind.Number } n && n.TryGetInt32(out var v) ? v
+        : int.TryParse(Prop(x, key).ValueKind == JsonValueKind.String ? Prop(x, key).GetString() : null, NumberStyles.Integer, CultureInfo.InvariantCulture, out var p) ? p : 0;
     private static double Hours(JsonElement x, string key) => Prop(x, key).ValueKind == JsonValueKind.Number ? Prop(x, key).GetDouble() : 0;
     private static DateTime? Date(JsonElement x, string key) => Prop(x, key).TryDate();
     private static int Bit(JsonElement x, string key) => Prop(x, key).ValueKind == JsonValueKind.True ? 1 : 0;
@@ -98,7 +99,11 @@ public sealed class ReportData
             return null;
         return field.Type switch
         {
-            "D" => value.TryDate(), "B" => value.GetBoolean(), "I" => value.GetInt32(), "R" => value.GetDouble(), _ => value.ToString()
+            "D" => value.TryDate(),
+            "B" => value.ValueKind switch { JsonValueKind.True => true, JsonValueKind.False => false, _ => null },
+            "I" => value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var i) ? i : null,
+            "R" => value.ValueKind == JsonValueKind.Number && value.TryGetDouble(out var r) ? r : null,
+            _ => value.ToString()
         };
     }
 
@@ -128,8 +133,12 @@ public sealed class ReportData
             var result = CultureInfo.InvariantCulture.CompareInfo.Compare(s, t, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace);
             return result == 0 ? StringComparer.OrdinalIgnoreCase.Compare(s, t) : result;
         }
-        return ((IComparable)left).CompareTo(right);
+        if (left.GetType() == right.GetType() && left is IComparable comparable) return comparable.CompareTo(right);
+        if (IsNumber(left) && IsNumber(right)) return Convert.ToDouble(left, CultureInfo.InvariantCulture).CompareTo(Convert.ToDouble(right, CultureInfo.InvariantCulture));
+        return StringComparer.OrdinalIgnoreCase.Compare(Display(left), Display(right));
     }
+
+    private static bool IsNumber(object value) => value is int or long or double or decimal or float;
 
     internal bool Matches(ReportRow row, ReportFilter filter)
     {
