@@ -4,13 +4,29 @@
 @inject IDialogService Dialogs
 
 <MudTooltip Text="@Tip" Placement="Placement.Bottom">
-    <MudSwitch T="bool" Value="Edit.IsEnabled" ValueChanged="Toggle" Disabled="!Edit.IsAvailable" Color="Color.Warning"
-               ThumbIcon="@(Edit.IsEnabled ? Icons.Material.Filled.Edit : Icons.Material.Filled.EditOff)"
-               ThumbIconColor="@(Edit.IsEnabled ? Color.Warning : Color.Default)"
-               Label="Editing" LabelPlacement="Placement.End" @key="resets" Class="edit-switch" />
+    @if (Compact)
+    {
+        @* App bar: phones get the switch without its label so the bar does not wrap; the tooltip and aria-label still name it. *@
+        <MudHidden Breakpoint="Breakpoint.Xs">@Switch(true)</MudHidden>
+        <MudHidden Breakpoint="Breakpoint.Xs" Invert="true">@Switch(false)</MudHidden>
+    }
+    else
+    {
+        @Switch(true)
+    }
 </MudTooltip>
 
 @code {
+    /// <summary>App-bar use: drop the label on phones.</summary>
+    [Parameter] public bool Compact { get; set; }
+
+    private RenderFragment Switch(bool labelled) =>
+        @<MudSwitch T="bool" Value="Edit.IsEnabled" ValueChanged="Toggle" Disabled="!Edit.IsAvailable" Color="Color.Warning"
+                    ThumbIcon="@(Edit.IsEnabled ? Icons.Material.Filled.Edit : Icons.Material.Filled.EditOff)"
+                    ThumbIconColor="@(Edit.IsEnabled ? Color.Warning : Color.Default)"
+                    Label="@(labelled ? "Editing" : null)" LabelPlacement="Placement.End" aria-label="Editing"
+                    @key="resets" Class="edit-switch" />;
+
     private string Tip => !Edit.IsAvailable ? "Editing is not available for this connection"
         : Edit.IsEnabled ? $"Editing is on: changes are written to {Edit.Target}. Click to turn off."
         : "Turn on to create, edit and delete requests";
