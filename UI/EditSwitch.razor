@@ -1,0 +1,39 @@
+@using MudBlazor
+@implements IDisposable
+@inject EditMode Edit
+@inject IDialogService Dialogs
+
+<MudTooltip Text="@Tip" Placement="Placement.Bottom">
+    <MudSwitch T="bool" Value="Edit.IsEnabled" ValueChanged="Toggle" Disabled="!Edit.IsAvailable" Color="Color.Warning"
+               ThumbIcon="@(Edit.IsEnabled ? Icons.Material.Filled.Edit : Icons.Material.Filled.EditOff)"
+               ThumbIconColor="@(Edit.IsEnabled ? Color.Warning : Color.Default)"
+               Label="Editing" LabelPlacement="Placement.End" @key="resets" Class="edit-switch" />
+</MudTooltip>
+
+@code {
+    private string Tip => !Edit.IsAvailable ? "Editing is not available for this connection"
+        : Edit.IsEnabled ? $"Editing is on: changes are written to {Edit.Target}. Click to turn off."
+        : "Turn on to create, edit and delete requests";
+
+    private int resets;
+
+    protected override void OnInitialized() => Edit.Changed += OnChanged;
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose() => Edit.Changed -= OnChanged;
+
+    private async Task Toggle(bool on)
+    {
+        if (on && Edit.IsLive)
+        {
+            var ok = await Dialogs.ShowMessageBoxAsync(new MessageBoxOptions
+            {
+                Title = "Write to live ACRS?",
+                Message = $"Changes are written directly to ACRS ({Edit.Target}) and bypass the ACRS application's own rules. Continue?",
+                YesText = "Turn editing on",
+                CancelText = "Cancel"
+            });
+            if (ok != true) { resets++; return; }
+        }
+        Edit.Set(on);
+    }
+}
