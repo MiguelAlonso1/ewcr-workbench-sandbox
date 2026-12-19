@@ -22,7 +22,7 @@ public static class LocalGit
 
         var number = id.ToString("D5", CultureInfo.InvariantCulture);
         var subjectReference = new Regex($@"(?<![\p{{L}}\p{{N}}])EWCR\s*[:#-]?\s*{number}(?!\d)",
-            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(TimeSpan.FromSeconds(10));
@@ -46,7 +46,9 @@ public static class LocalGit
                 if (!subjectReference.IsMatch(subject))
                     continue;
 
-                var sha = entries[index];
+                var sha = entries[index].Trim();
+                if (sha.Length < 8 || !sha.All(Uri.IsHexDigit))
+                    continue;
                 var parents = entries[index + 1].Split(' ', StringSplitOptions.RemoveEmptyEntries);
                 var prefix = UnknownMasterPrefix;
                 if (master.ExitCode == 0)
@@ -62,7 +64,7 @@ public static class LocalGit
                 var branchList = string.Join(", ", branches.Output.Split('\n',
                     StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
                 var branchContext = branchList.Length > 0 ? $" · Branches {branchList}" : "";
-                results.Add($"{prefix}{sha[..8]} · {subject} · {entries[index + 2]} · {entries[index + 3]}"
+                results.Add($"{prefix}{sha[..8]} · {Display(subject, 300)} · {Display(entries[index + 2], 120)} · {Display(entries[index + 3], 40)}"
                     + merge + branchContext + changes);
             }
             return results;
@@ -71,6 +73,20 @@ public static class LocalGit
         {
             throw new TimeoutException("Reading the local Git checkout timed out.");
         }
+        catch (RegexMatchTimeoutException)
+        {
+            throw new TimeoutException("A commit subject was too complex to match.");
+        }
+    }
+
+    /// <summary>Single-line, bounded text for display; control characters become spaces.</summary>
+    internal static string Display(string text, int limit)
+    {
+        var line = new string(text.Select(c => char.IsControl(c) ? ' ' : c).ToArray()).Trim();
+        if (line.Length <= limit)
+            return line;
+        var cut = char.IsHighSurrogate(line[limit - 2]) ? limit - 2 : limit - 1;
+        return line[..cut] + "…";
     }
 
     private static string DescribeGitlinks(string output)

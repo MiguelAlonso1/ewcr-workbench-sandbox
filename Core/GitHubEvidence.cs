@@ -19,7 +19,7 @@ public static class GitHubEvidence
 
     public static async Task<List<string>> ReadAsync(string repository, int id, CancellationToken token)
     {
-        if (!Regex.IsMatch(repository, @"\A[A-Za-z0-9-]+/(?!\.{1,2}\z)[A-Za-z0-9_.-]+\z"))
+        if (repository is null || !Regex.IsMatch(repository, @"\A[A-Za-z0-9-]+/(?!\.{1,2}\z)[A-Za-z0-9_.-]+\z"))
             return ["GitHub unavailable · Configure a repository as owner/name."];
 
         var results = new List<string>();
@@ -48,11 +48,25 @@ public static class GitHubEvidence
         {
             results.Add($"GitHub unavailable · The API could not be reached ({error.HttpRequestError}).");
         }
-        catch (JsonException)
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException or ArgumentException)
         {
             results.Add("GitHub unavailable · The API returned an invalid response.");
         }
         return results;
+    }
+
+    internal static async Task<List<string>> ReadAsyncForTest(HttpClient client, string repository, int id)
+    {
+        var results = new List<string>();
+        try
+        {
+            return await ReadAuthenticatedAsync(client, "test-credential", repository, id, results, CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException or HttpRequestException)
+        {
+            results.Add("GitHub unavailable · The API returned an invalid response.");
+            return results;
+        }
     }
 
     internal static async Task<List<string>> ReadAuthenticatedAsync(HttpClient client, string credential,
@@ -69,7 +83,7 @@ public static class GitHubEvidence
 
             if (Field(pull, "number") is not { ValueKind: JsonValueKind.Number } numberField ||
                 !numberField.TryGetInt32(out var number))
-                throw new JsonException("Invalid pull request number.");
+                continue; // a malformed pull request entry is skipped, not fatal
             var state = Text(pull, "merged_at").Length > 0 ? "merged" : Text(pull, "state");
             var sha = Text(head, "sha");
             results.Add($"PR #{number} · {state} · {branch} · {Text(pull, "title")} · {Text(pull, "html_url")}");
@@ -97,8 +111,19 @@ public static class GitHubEvidence
     private static JsonElement Field(JsonElement row, string field) =>
         row.ValueKind == JsonValueKind.Object && row.TryGetProperty(field, out var value) ? value : default;
 
-    private static string Text(JsonElement row, string field) =>
-        Field(row, field) is { ValueKind: JsonValueKind.String } value ? value.GetString()! : "";
+    private static string Text(JsonElement row, string field)
+    {
+        if (Field(row, field) is not { ValueKind: JsonValueKind.String } value)
+            return "";
+        try
+        {
+            return LocalGit.Display(value.GetString() ?? "", 500);
+        }
+        catch (InvalidOperationException)
+        {
+            return "";
+        }
+    }
 
     private static string Author(JsonElement row) => Text(Field(row, "user"), "login");
 
@@ -109,7 +134,7 @@ public static class GitHubEvidence
         IEnumerable<string> prefixes, CancellationToken token)
     {
         var resolved = new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
-        if (!Regex.IsMatch(repository, @"\A[A-Za-z0-9-]+/(?!\.{1,2}\z)[A-Za-z0-9_.-]+\z"))
+        if (repository is null || !Regex.IsMatch(repository, @"\A[A-Za-z0-9-]+/(?!\.{1,2}\z)[A-Za-z0-9_.-]+\z"))
             return resolved;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(TimeSpan.FromSeconds(15));
@@ -134,7 +159,7 @@ public static class GitHubEvidence
             }
         }
         catch (OperationCanceledException) when (!token.IsCancellationRequested) { }
-        catch (Exception ex) when (ex is Win32Exception or HttpRequestException or IOException) { }
+        catch (Exception ex) when (ex is Win32Exception or HttpRequestException or IOException or InvalidOperationException) { }
         return resolved;
     }
 
@@ -149,7 +174,7 @@ public static class GitHubEvidence
         };
         foreach (var argument in new[] { "auth", "token", "--hostname", "github.com" })
             start.ArgumentList.Add(argument);
-        using var process = Process.Start(start)!;
+        using var process = Process.Start(start) ?? throw new Win32Exception("GitHub CLI could not be started.");
         try
         {
             var output = process.StandardOutput.ReadToEndAsync(token);

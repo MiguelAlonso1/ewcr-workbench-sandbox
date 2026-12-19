@@ -2,6 +2,7 @@ using System.Data;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Data.SqlClient;
+using System.Data.SqlTypes;
 
 namespace Workbench;
 
@@ -59,6 +60,7 @@ public static class SqlSources
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(login);
         var errors = new List<string>();
+        var warnings = new List<string>();
         var tables = new Dictionary<string, JsonElement[]>(StringComparer.Ordinal);
         var ernieTask = ReadErnieAsync(ernie, login, token);
         bool canReadAllReports = includeSandboxReports && IsSandbox(acrs, "Acrs") && IsSandbox(ernie, "Ernie");
@@ -70,11 +72,19 @@ public static class SqlSources
             {
                 try
                 {
-                    tables.Add(table, await ReadRowsAsync(connection, select, login, token, canReadAllReports));
+                    var read = await ReadRowsAsync(connection, select, login, token, canReadAllReports, warnings, table);
+                    tables[table] = read;
                 }
                 catch (SqlException ex) when (ex.Number is 207 or 208 or 229 && connection.State == ConnectionState.Open)
                 {
                     errors.Add($"ACRS · {table}");
+                }
+                catch (Exception ex) when (ex is JsonException or NotSupportedException or ArgumentException
+                    or InvalidCastException or FormatException or OverflowException)
+                {
+                    // One unreadable table must not discard the others.
+                    errors.Add($"ACRS · {table}");
+                    warnings.Add($"Source unavailable · {table} · rows could not be read ({ex.GetType().Name})");
                 }
             }
         }
@@ -83,11 +93,13 @@ public static class SqlSources
             errors.Add("ACRS");
         }
         var (profiles, ernieUnavailable) = await ernieTask;
+        warnings.AddRange(errors.Where(e => e.StartsWith("ACRS · ")).Select(e => $"Source unavailable · {e[7..]} · query failed"));
+        warnings = warnings.Distinct().ToList();
         if (ernieUnavailable)
             errors.Add("ERNIE");
         var utc = asOfUtc ?? DateTime.UtcNow;
         return new(new Requests(table => tables.GetValueOrDefault(table) ?? [],
-            profiles, login, utc.ToLocalTime(), utc), errors);
+            profiles, login, utc.ToLocalTime(), utc, null, warnings, errors), errors);
     }
 
     private static async Task<(JsonElement[] Profiles, bool Unavailable)> ReadErnieAsync(
@@ -100,7 +112,8 @@ public static class SqlSources
             var profiles = await ReadRowsAsync(connection, ErnieQuery, login, token);
             return profiles.Length <= 1 ? (profiles, false) : ([], true);
         }
-        catch (Exception ex) when (ex is SqlException or ArgumentException or InvalidOperationException)
+        catch (Exception ex) when (ex is SqlException or ArgumentException or InvalidOperationException
+            or JsonException or NotSupportedException or FormatException)
         {
             return ([], true);
         }
@@ -131,7 +144,8 @@ public static class SqlSources
     }
 
     private static async Task<JsonElement[]> ReadRowsAsync(SqlConnection connection, string select,
-        string login, CancellationToken token, bool includeSandboxReports = false)
+        string login, CancellationToken token, bool includeSandboxReports = false,
+        List<string>? warnings = null, string table = "")
     {
         await using var transaction = (SqlTransaction)await connection.BeginTransactionAsync(token);
         try
@@ -143,22 +157,25 @@ public static class SqlSources
             await using var reader = await command.ExecuteReaderAsync(token);
             var names = Enumerable.Range(0, reader.FieldCount).Select(reader.GetName).ToArray();
             var rows = new List<JsonElement>();
+            int skipped = 0;
             while (await reader.ReadAsync(token))
             {
-                var row = new Dictionary<string, object?>(StringComparer.Ordinal);
-                for (int index = 0; index < names.Length; index++)
+                var values = new object?[names.Length];
+                try
                 {
-                    var value = reader.GetValue(index);
-                    row.Add(names[index], value switch
-                    {
-                        DBNull => null,
-                        DateTime dt when names[index].EndsWith("GMT", StringComparison.OrdinalIgnoreCase)
-                            => DateTime.SpecifyKind(dt, DateTimeKind.Utc),
-                        _ => value
-                    });
+                    for (int index = 0; index < names.Length; index++)
+                        values[index] = reader.GetValue(index);
+                    rows.Add(RowToElement(names, values));
                 }
-                rows.Add(JsonSerializer.SerializeToElement(row));
+                catch (Exception ex) when (ex is JsonException or NotSupportedException or InvalidCastException
+                    or ArgumentException or InvalidOperationException or FormatException or OverflowException
+                    or SqlTypeException)
+                {
+                    skipped++;
+                }
             }
+            if (skipped > 0)
+                warnings?.Add($"Data quality · {table} · {skipped} row(s) could not be read and were skipped");
             return rows.ToArray();
         }
         finally
@@ -166,5 +183,28 @@ public static class SqlSources
             if (transaction.Connection is not null)
                 await transaction.RollbackAsync(CancellationToken.None);
         }
+    }
+
+    /// <summary>Converts one database row to JSON. Duplicate column names keep the first value; values JSON cannot carry become null.</summary>
+    internal static JsonElement RowToElement(IReadOnlyList<string> names, IReadOnlyList<object?> values)
+    {
+        var row = new Dictionary<string, object?>(StringComparer.Ordinal);
+        for (int index = 0; index < names.Count; index++)
+        {
+            var name = string.IsNullOrEmpty(names[index]) ? $"column{index}" : names[index];
+            if (row.ContainsKey(name))
+                continue;
+            row[name] = values[index] switch
+            {
+                null or DBNull => null,
+                DateTime dt when name.EndsWith("GMT", StringComparison.OrdinalIgnoreCase)
+                    => DateTime.SpecifyKind(dt, DateTimeKind.Utc),
+                double d when !double.IsFinite(d) => null,
+                float f when !float.IsFinite(f) => null,
+                byte[] bytes => $"[binary {bytes.Length} bytes]",
+                var other => other
+            };
+        }
+        return JsonSerializer.SerializeToElement(row);
     }
 }
