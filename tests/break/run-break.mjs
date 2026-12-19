@@ -63,7 +63,7 @@ let serverDied = false;
 const logFile = path.join(args.logdir ?? work, `server-${label}.log`);
 async function startServer() {
   server = spawn('dotnet', ['BreakHost.dll'], { cwd: bin, env: { ...process.env, ASPNETCORE_ENVIRONMENT: 'Development', WORKBENCH_URL: `http://127.0.0.1:${port}`, DOTNET_CLI_TELEMETRY_OPTOUT: '1' } });
-  const add = d => { logText += d; fs.appendFileSync(logFile, d); };
+  const add = d => { logText += d; try { fs.appendFileSync(logFile, d); } catch { /* work folder already removed at shutdown */ } };
   server.stdout.on('data', add); server.stderr.on('data', add);
   server.on('exit', code => { serverDied = true; add(`\nfail: DevHost process exited with code ${code}\n`); });
   serverDied = false;
@@ -104,7 +104,7 @@ async function visit(page, c, name, fn) {
 }
 
 async function exercise(page, c) {
-  const nav = async n => { const l = page.getByText(n, { exact: true }); if (!(await l.count())) throw new Error(`"${n}" is not on the page`); await l.first().click({ timeout: 1500 }); };
+  const nav = async n => { const l = page.locator('.mud-nav-link').filter({ hasText: n }); /* nav entries carry count badges, so match the link, not exact text */ if (!(await l.count())) throw new Error(`"${n}" is not on the page`); await l.first().click({ timeout: 1500 }); };
   await visit(page, c, 'load', async () => { await page.goto(URL); await page.locator('.mud-main-content').waitFor({ timeout: 8000 }); await page.waitForTimeout(900); });
   const rendered = await page.locator('.mud-main-content').count();
   if (!rendered) { c.ui.push('app shell never rendered'); return; }
