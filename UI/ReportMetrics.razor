@@ -1,0 +1,50 @@
+@namespace Workbench
+@using System.Globalization
+@using MudBlazor
+
+<div class="report-metrics-scope">
+    <MudGrid Spacing="2" Class="report-metrics">
+        @foreach (var tile in Tiles())
+        {
+            <MudItem xs="6" sm="4" md="3">
+                <MudTooltip Text="@tile.Hint" Placement="Placement.Bottom" RootClass="report-tile-root">
+                    <MudPaper Outlined="true" Elevation="0" Class="pa-3 report-tile">
+                        <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                            <MudAvatar Color="@tile.Color" Variant="Variant.Outlined" Size="Size.Medium"><MudIcon Icon="@tile.Icon" /></MudAvatar>
+                            <MudStack Spacing="0" Class="report-tile-text">
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">@tile.Label</MudText>
+                                <MudText Typo="Typo.h5" Class="report-tile-value">@tile.Value</MudText>
+                            </MudStack>
+                        </MudStack>
+                    </MudPaper>
+                </MudTooltip>
+            </MudItem>
+        }
+    </MudGrid>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ReportData Source { get; set; } = default!;
+    [Parameter, EditorRequired] public IReadOnlyList<ReportRow> Rows { get; set; } = [];
+
+    private sealed record Tile(string Label, string Value, string Icon, Color Color, string Hint);
+
+    private IEnumerable<Tile> Tiles()
+    {
+        var today = Source.Today.Date;
+        var open = Rows.Where(Source.IsOpen).ToList();
+        var overdue = open.Count(x => Source.Target(x)?.Date < today);
+        var soon = open.Count(x => Source.Target(x)?.Date is { } d && d >= today && d <= today.AddDays(7));
+        var ages = Rows.Select(Source.Age).Where(x => x.HasValue).Select(x => (double)x!.Value).ToList();
+        var estimated = Rows.Sum(Source.EstimatedHours);
+        var actual = Rows.Sum(Source.ActualHours);
+        yield return new("Requests", Rows.Count.ToString(CultureInfo.InvariantCulture), Icons.Material.Outlined.Assignment, Color.Primary, "Requests matching the current filters");
+        yield return new("Open", open.Count.ToString(CultureInfo.InvariantCulture), Icons.Material.Outlined.FolderOpen, Color.Info, "Requests that are not closed");
+        yield return new("Overdue", overdue.ToString(CultureInfo.InvariantCulture), Icons.Material.Outlined.EventBusy, Color.Error, "Open requests with a target date before today");
+        yield return new("Due in 7 days", soon.ToString(CultureInfo.InvariantCulture), Icons.Material.Outlined.Schedule, Color.Warning, "Open requests with a target date today through the next 7 days");
+        yield return new("Pending peer review", Rows.Count(Source.IsPeerReview).ToString(CultureInfo.InvariantCulture), Icons.Material.Outlined.RateReview, Color.Secondary, "Requests whose status is a peer review status");
+        yield return new("Implemented", Rows.Count(Source.IsImplemented).ToString(CultureInfo.InvariantCulture), Icons.Material.Outlined.TaskAlt, Color.Success, "Requests with an implemented date or status");
+        yield return new("Avg age (days)", ages.Count == 0 ? "—" : ages.Average().ToString("0.#", CultureInfo.InvariantCulture), Icons.Material.Outlined.HourglassTop, Color.Default, "Average days since the request was entered");
+        yield return new("Est vs actual hrs", $"{estimated:0.#} / {actual:0.#}", Icons.Material.Outlined.Timer, Color.Tertiary, "Estimated and actual programmer hours");
+    }
+}

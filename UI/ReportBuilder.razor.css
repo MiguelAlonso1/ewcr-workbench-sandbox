@@ -1,0 +1,4 @@
+.report-builder-scope ::deep .report-builder { min-width: 0; }
+.report-builder-scope ::deep .report-editor { max-height: 32rem; overflow: auto; padding: .25rem; }
+.report-builder-scope ::deep .report-column-name { flex: 1 1 8rem; }
+.report-builder-scope ::deep .report-column-width { flex: 0 0 7rem; }

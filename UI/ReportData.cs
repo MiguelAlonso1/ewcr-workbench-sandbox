@@ -4,22 +4,23 @@ using System.Text.RegularExpressions;
 
 namespace Workbench;
 
-internal sealed record ReportField(string Key, string Label, string Type, string Group, string Source, string Column);
-internal sealed record ReportSaved(int Id, string Name, string Type, string Owner, string Org, string Last, int Views, string Raw);
-internal sealed record ReportColumn(string Field, int Width = 140);
-internal sealed record ReportFilter(string Field, string Operation, string Value);
-internal sealed record ReportSort(string Field, bool Descending);
-internal sealed record ReportView(string Name, int SavedId, string Preset, string Search, string Group, List<ReportColumn> Columns, List<ReportFilter> Filters, List<ReportSort> Sorts, int? Ewcr = null, string? Status = null, string? Developer = null, DateTime? TargetStart = null, DateTime? TargetEnd = null);
-internal sealed record ReportRow(int Id, JsonElement Request, JsonElement Dates, JsonElement Release);
+public sealed record ReportField(string Key, string Label, string Type, string Group, string Source, string Column);
+public sealed record ReportSaved(int Id, string Name, string Type, string Owner, string Org, string Last, int Views, string Raw);
+public sealed record ReportColumn(string Field, int Width = 140);
+public sealed record ReportFilter(string Field, string Operation, string Value);
+public sealed record ReportSort(string Field, bool Descending);
+public sealed record ReportView(string Name, int SavedId, string Preset, string Search, string Group, List<ReportColumn> Columns, List<ReportFilter> Filters, List<ReportSort> Sorts, int? Ewcr = null, string? Status = null, string? Developer = null, DateTime? TargetStart = null, DateTime? TargetEnd = null, ReportCriteria? Criteria = null);
+public sealed record ReportRow(int Id, JsonElement Request, JsonElement Dates, JsonElement Release);
 
-internal sealed class ReportData
+public sealed class ReportData
 {
     internal static readonly string[] Defaults = ["REQID", "SIMPLEDESC", "SYSTEM", "STATUS", "PROGRAMMER", "TGTDATE"];
-    private static readonly HashSet<string> Calculated = ["PASTDUE", "ACTHRS0", "DAYSTOTGT", "HRSVAR", "AGEDAYS", "STATEGRP", "TGTMONTH", "IMPACTCNT", "TARGETWEEK"];
+    private static readonly HashSet<string> Calculated = ["PASTDUE", "ACTHRS0", "DAYSTOTGT", "HRSVAR", "AGEDAYS", "STATEGRP", "TGTMONTH", "IMPACTCNT", "TARGETWEEK", "CURRENTROLE"];
     internal Dictionary<string, ReportField> Fields { get; } = new(StringComparer.OrdinalIgnoreCase);
     internal List<ReportSaved> Saved { get; } = [];
     internal List<ReportRow> Rows { get; } = [];
     private readonly ILookup<string, JsonElement> assignments;
+    private readonly ILookup<int, JsonElement> assignmentsByRequest;
     private readonly DateTime today;
 
     internal ReportData(Requests data)
@@ -37,9 +38,12 @@ internal sealed class ReportData
                 Fields[key] = new(key, Str(x, "displayFldName"), Str(x, "fldType"), Str(x, "rptGrp"), match.Groups[1].Value, match.Groups[2].Value);
         }
         Fields["TARGETWEEK"] = new("TARGETWEEK", "Target week", "D", "R", "", "");
+        Fields["CURRENTROLE"] = new("CURRENTROLE", "Current role", "S", "C", "", "");
         var dates = Read("RequestDateTime").ToDictionary(x => Num(x, "intSysId"));
         var releases = Read("Releases").ToDictionary(x => Str(x, "releaseDesc"));
-        assignments = Read("RequestAssignments").ToLookup(x => Str(x, "usrName"), StringComparer.OrdinalIgnoreCase);
+        var assignmentRows = Read("RequestAssignments");
+        assignments = assignmentRows.ToLookup(x => Str(x, "usrName"), StringComparer.OrdinalIgnoreCase);
+        assignmentsByRequest = assignmentRows.ToLookup(x => Num(x, "intSysId"));
         foreach (var x in Read("Requests"))
             Rows.Add(new(Num(x, "reqId"), x, dates.GetValueOrDefault(Num(x, "intSysId")), releases.GetValueOrDefault(Str(x, "releaseDesc"))));
     }
@@ -53,6 +57,22 @@ internal sealed class ReportData
     private static double Hours(JsonElement x, string key) => Prop(x, key).ValueKind == JsonValueKind.Number ? Prop(x, key).GetDouble() : 0;
     private static DateTime? Date(JsonElement x, string key) => Prop(x, key).TryDate();
     private static int Bit(JsonElement x, string key) => Prop(x, key).ValueKind == JsonValueKind.True ? 1 : 0;
+
+    internal DateTime Today => today;
+    internal string CurrentRole(ReportRow row)
+    {
+        var roles = assignmentsByRequest[Num(row.Request, "intSysId")].Where(x => Bit(x, "currentRole") == 1)
+            .Select(x => Str(x, "role")).Where(x => x.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        return roles.Length == 0 ? "" : string.Join(", ", roles);
+    }
+    internal DateTime? Target(ReportRow row) => Date(row.Request, "targetDate");
+    internal bool IsOpen(ReportRow row) => Str(row.Request, "reqState") != "Closed";
+    internal string Text(ReportRow row, string key) => Fields.ContainsKey(key) ? Display(Value(row, key)) : "";
+    internal bool IsPeerReview(ReportRow row) => Str(row.Request, "status").Contains("Peer Review", StringComparison.OrdinalIgnoreCase);
+    internal bool IsImplemented(ReportRow row) => Date(row.Request, "dateImplemented") is not null || Str(row.Request, "status") == "Implemented";
+    internal double EstimatedHours(ReportRow row) => Hours(row.Dates, "estPgmrTime");
+    internal double ActualHours(ReportRow row) => Hours(row.Dates, "actPgmrTime");
+    internal int? Age(ReportRow row) => (today.Date - Date(row.Request, "enteredDateGMT")?.Date)?.Days;
 
     internal object? Value(ReportRow row, string key)
     {
@@ -69,6 +89,7 @@ internal sealed class ReportData
                 "STATEGRP" => Str(row.Request, "reqState") == "Closed" ? "Done" : Str(row.Request, "priority") == "Critical" ? "Hot" : "Active",
                 "TGTMONTH" => target?.ToString("yyyy-MM", CultureInfo.InvariantCulture),
                 "TARGETWEEK" => target?.Date.AddDays(-((int)target.Value.DayOfWeek + 6) % 7),
+                "CURRENTROLE" => CurrentRole(row),
                 "IMPACTCNT" => Bit(row.Request, "impactDirectRateCalc") + Bit(row.Request, "impactDirectForms") + Bit(row.Request, "impactDirectReporting"),
                 _ => null
             };
@@ -146,3 +167,109 @@ internal static class ReportJson
     internal static DateTime? TryDate(this JsonElement value) =>
         value.ValueKind == JsonValueKind.String && value.TryGetDateTime(out var date) ? date : null;
 }
+
+
+/// <summary>Report-level criteria edited in the filter bar. Empty collections mean "any".</summary>
+public sealed class ReportCriteria
+{
+    public string Ewcr { get; set; } = "";
+    public IEnumerable<string> Systems { get; set; } = new HashSet<string>();
+    public IEnumerable<string> Statuses { get; set; } = new HashSet<string>();
+    public IEnumerable<string> Developers { get; set; } = new HashSet<string>();
+    public IEnumerable<string> Peers { get; set; } = new HashSet<string>();
+    public IEnumerable<string> Environments { get; set; } = new HashSet<string>();
+    public IEnumerable<string> Roles { get; set; } = new HashSet<string>();
+    public DateTime? From { get; set; }
+    public DateTime? To { get; set; }
+    /// <summary>"", "overdue", "next7" or "month".</summary>
+    public string Quick { get; set; } = "";
+
+    internal static readonly (string Key, string Label)[] QuickDates = [("overdue", "Overdue"), ("next7", "Next 7 days"), ("month", "This month")];
+
+    private IEnumerable<int> EwcrNumbers() => (Ewcr ?? "").Split([',', ' ', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Select(x => int.TryParse(x.TrimStart('#'), NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : -1).Where(x => x >= 0);
+
+    public bool Any => Chips().Any();
+
+    public void Clear()
+    {
+        Ewcr = "";
+        Systems = Statuses = Developers = Peers = Environments = Roles = new HashSet<string>();
+        From = To = null;
+        Quick = "";
+    }
+
+    public ReportCriteria Copy() => new()
+    {
+        Ewcr = Ewcr, Systems = [.. Systems ?? []], Statuses = [.. Statuses ?? []], Developers = [.. Developers ?? []], Peers = [.. Peers ?? []],
+        Environments = [.. Environments ?? []], Roles = [.. Roles ?? []], From = From, To = To, Quick = Quick ?? ""
+    };
+
+    /// <summary>One closable chip per active criterion: key, icon-free text.</summary>
+    public IEnumerable<(string Key, string Text)> Chips()
+    {
+        static string List(IEnumerable<string>? values) => string.Join(", ", values ?? []);
+        if (!string.IsNullOrWhiteSpace(Ewcr)) yield return ("ewcr", $"EWCR {Ewcr.Trim()}");
+        if ((Systems ?? []).Any()) yield return ("system", $"System: {List(Systems)}");
+        if ((Statuses ?? []).Any()) yield return ("status", $"Status: {List(Statuses)}");
+        if ((Developers ?? []).Any()) yield return ("developer", $"Developer: {List(Developers)}");
+        if ((Peers ?? []).Any()) yield return ("peer", $"Peer reviewer: {List(Peers)}");
+        if ((Environments ?? []).Any()) yield return ("environment", $"Environment: {List(Environments)}");
+        if ((Roles ?? []).Any()) yield return ("role", $"Role: {List(Roles)}");
+        if (From.HasValue || To.HasValue)
+            yield return ("dates", $"Target {From?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "…"} → {To?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "…"}");
+        if (!string.IsNullOrEmpty(Quick)) yield return ("quick", QuickDates.FirstOrDefault(x => x.Key == Quick).Label ?? Quick);
+    }
+
+    public void Remove(string key)
+    {
+        switch (key)
+        {
+            case "ewcr": Ewcr = ""; break;
+            case "system": Systems = new HashSet<string>(); break;
+            case "status": Statuses = new HashSet<string>(); break;
+            case "developer": Developers = new HashSet<string>(); break;
+            case "peer": Peers = new HashSet<string>(); break;
+            case "environment": Environments = new HashSet<string>(); break;
+            case "role": Roles = new HashSet<string>(); break;
+            case "dates": From = To = null; break;
+            case "quick": Quick = ""; break;
+        }
+    }
+
+    private static bool In(IEnumerable<string>? wanted, string actual) => wanted is null || !wanted.Any() || wanted.Contains(actual, StringComparer.OrdinalIgnoreCase);
+
+    public bool Matches(ReportData source, ReportRow row)
+    {
+        var numbers = EwcrNumbers().ToArray();
+        if (!string.IsNullOrWhiteSpace(Ewcr) && !numbers.Contains(row.Id)) return false;
+        if (!In(Systems, source.Text(row, "SYSTEM")) || !In(Statuses, source.Text(row, "STATUS")) || !In(Developers, source.Text(row, "PROGRAMMER")) ||
+            !In(Peers, source.Text(row, "PGMRPEER")) || !In(Environments, source.Text(row, "ENVIRONMENT"))) return false;
+        if ((Roles ?? []).Any() && !(Roles ?? []).Any(x => source.CurrentRole(row).Split(", ").Contains(x, StringComparer.OrdinalIgnoreCase))) return false;
+        var target = source.Target(row)?.Date;
+        if (From.HasValue && !(target >= From.Value.Date)) return false;
+        if (To.HasValue && !(target <= To.Value.Date)) return false;
+        var today = source.Today.Date;
+        return Quick switch
+        {
+            "overdue" => source.IsOpen(row) && target < today,
+            "next7" => target >= today && target <= today.AddDays(7),
+            "month" => target is { } t && t.Year == today.Year && t.Month == today.Month,
+            _ => true
+        };
+    }
+}
+
+/// <summary>Typed cell values for one grid row so every column can use the grid's own filter menu.</summary>
+public sealed class ReportGridRow(ReportRow row)
+{
+    public ReportRow Row { get; } = row;
+    public int Id => Row.Id;
+    public Dictionary<string, string?> Texts { get; } = new();
+    public Dictionary<string, DateTime?> Dates { get; } = new();
+    public Dictionary<string, double?> Numbers { get; } = new();
+    public Dictionary<string, bool?> Flags { get; } = new();
+    public Dictionary<string, string> Shown { get; } = new();
+}
+
+public sealed record ReportExportInfo(string Report, string Definition, string Filters);

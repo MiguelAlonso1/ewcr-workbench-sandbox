@@ -1,0 +1,93 @@
+@namespace Workbench
+@using System.Globalization
+@using MudBlazor
+@using MudBlazor.Charts
+
+<div class="report-charts-scope">
+    @if (Rows.Count == 0)
+    {
+        <MudAlert Severity="Severity.Normal" Icon="@Icons.Material.Outlined.InsertChartOutlined" Class="mb-3">Charts appear when at least one request matches the filters.</MudAlert>
+    }
+    else
+    {
+        <MudHidden Breakpoint="Breakpoint.SmAndDown" Invert="true">
+            <MudTabs Elevation="0" Outlined="true" Rounded="true" TabPanelsClass="pa-2" Class="report-chart-tabs" ApplyEffectsToContainer="true">
+                @foreach (var chart in Charts())
+                {
+                    <MudTabPanel Text="@chart.Title" Icon="@chart.Icon">@Body(chart)</MudTabPanel>
+                }
+            </MudTabs>
+        </MudHidden>
+        <MudHidden Breakpoint="Breakpoint.SmAndDown">
+            <MudGrid Spacing="2" Class="report-charts">
+                @foreach (var chart in Charts())
+                {
+                    <MudItem xs="12" md="6">
+                        <MudCard Outlined="true" Elevation="0" Class="report-chart-card">
+                            <MudCardHeader>
+                                <CardHeaderAvatar><MudIcon Icon="@chart.Icon" Color="Color.Primary" /></CardHeaderAvatar>
+                                <CardHeaderContent><MudText Typo="Typo.subtitle1" HtmlTag="h2">@chart.Title</MudText></CardHeaderContent>
+                            </MudCardHeader>
+                            <MudCardContent Class="pt-0">@Body(chart)</MudCardContent>
+                        </MudCard>
+                    </MudItem>
+                }
+            </MudGrid>
+        </MudHidden>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ReportData Source { get; set; } = default!;
+    [Parameter, EditorRequired] public IReadOnlyList<ReportRow> Rows { get; set; } = [];
+
+    private sealed record Chart(string Title, string Icon, ChartType Type, string[] Labels, List<ChartSeries<double>> Series, BarChartOptions? Bars, DonutChartOptions? Donuts, int Height);
+
+    private static readonly string[] Palette =
+    [
+        Colors.Teal.Default, Colors.DeepPurple.Lighten1, Colors.Blue.Default, Colors.Amber.Darken2, Colors.Green.Default,
+        Colors.Pink.Default, Colors.Orange.Default, Colors.Cyan.Darken1, Colors.Indigo.Lighten1, Colors.Brown.Lighten1
+    ];
+    private static BarChartOptions Bars(bool legend) => new() { ChartPalette = Palette, ShowLegend = legend, XAxisLabelRotation = 35, MaxNumYAxisTicks = 5 };
+    private static DonutChartOptions Donuts() => new() { ChartPalette = Palette, ShowLegend = true };
+
+    private RenderFragment Body(Chart chart) => chart.Type == ChartType.Bar
+        ? @<Bar T="double" ChartSeries="@chart.Series" ChartLabels="@chart.Labels" ChartOptions="@chart.Bars" Width="100%" Height="@($"{chart.Height}px")" Class="report-chart" />
+        : @<Donut T="double" ChartSeries="@chart.Series" ChartLabels="@chart.Labels" ChartOptions="@chart.Donuts" Width="100%" Height="@($"{chart.Height}px")" Class="report-chart" />;
+
+    private List<(string Key, int Count)> Count(Func<ReportRow, string> key) => Rows.GroupBy(x => key(x) is { Length: > 0 } text ? text : "Unassigned")
+        .Select(x => (x.Key, x.Count())).OrderByDescending(x => x.Item2).ThenBy(x => x.Key, StringComparer.OrdinalIgnoreCase).ToList();
+
+    private static string Short(string name) => name.Length <= 12 ? name : name.Split(' ') is { Length: > 1 } parts ? $"{parts[0]} {parts[^1][0]}." : name[..11] + "…";
+
+    private IEnumerable<Chart> Charts()
+    {
+        var status = Count(x => Source.Text(x, "STATUS"));
+        var statusTop = status.Take(7).ToList();
+        if (status.Count > 7) statusTop.Add(("Other", status.Skip(7).Sum(x => x.Count)));
+        yield return new("Requests by status", Icons.Material.Outlined.DonutLarge, ChartType.Donut, statusTop.Select(x => x.Key).ToArray(),
+            [new() { Name = "Requests", Data = statusTop.Select(x => (double)x.Count).ToArray() }], null, Donuts(), 260);
+
+        var environment = Count(x => Source.Text(x, "ENVIRONMENT"));
+        yield return new("Requests by environment", Icons.Material.Outlined.Layers, ChartType.Donut, environment.Select(x => x.Key).ToArray(),
+            [new() { Name = "Requests", Data = environment.Select(x => (double)x.Count).ToArray() }], null, Donuts(), 260);
+
+        var developers = Count(x => Source.Text(x, "PROGRAMMER")).Where(x => x.Key != "Unassigned").Take(8).ToList();
+        yield return new("Requests by developer", Icons.Material.Outlined.Groups, ChartType.Bar, developers.Select(x => Short(x.Key)).ToArray(),
+            [new() { Name = "Requests", Data = developers.Select(x => (double)x.Count).ToArray() }], Bars(false), null, 300);
+
+        var weeks = Rows.Select(x => Source.Value(x, "TARGETWEEK") as DateTime?).Where(x => x.HasValue).GroupBy(x => x!.Value).OrderBy(x => x.Key).ToList();
+        if (weeks.Count > 12)
+        {
+            var centre = Source.Today.Date;
+            weeks = weeks.OrderBy(x => Math.Abs((x.Key - centre).TotalDays)).Take(12).OrderBy(x => x.Key).ToList();
+        }
+        yield return new("Requests by target week", Icons.Material.Outlined.CalendarMonth, ChartType.Bar, weeks.Select(x => x.Key.ToString("MMM d", CultureInfo.InvariantCulture)).ToArray(),
+            [new() { Name = "Requests", Data = weeks.Select(x => (double)x.Count()).ToArray() }], Bars(false), null, 300);
+
+        var hours = Rows.GroupBy(x => Source.Text(x, "PROGRAMMER")).Where(x => x.Key.Length > 0)
+            .Select(x => (Name: x.Key, Est: x.Sum(Source.EstimatedHours), Act: x.Sum(Source.ActualHours))).OrderByDescending(x => x.Est + x.Act).Take(6).ToList();
+        yield return new("Estimated vs actual hours by developer", Icons.Material.Outlined.Timer, ChartType.Bar, hours.Select(x => Short(x.Name)).ToArray(),
+            [new() { Name = "Estimated", Data = hours.Select(x => Math.Round(x.Est, 1)).ToArray() }, new() { Name = "Actual", Data = hours.Select(x => Math.Round(x.Act, 1)).ToArray() }], Bars(true), null, 300);
+    }
+}

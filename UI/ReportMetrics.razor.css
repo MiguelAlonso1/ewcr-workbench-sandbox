@@ -1,0 +1,4 @@
+.report-metrics-scope ::deep .report-tile { height: 100%; min-width: 0; }
+.report-metrics-scope ::deep .report-tile-text { min-width: 0; }
+.report-metrics-scope ::deep .report-tile-value { overflow-wrap: anywhere; }
+.report-metrics-scope ::deep .report-tile-root { display: block; width: 100%; height: 100%; }

@@ -1,0 +1,308 @@
+@namespace Workbench
+@using System.Globalization
+@using MudBlazor
+@inject IServiceProvider Services
+@inject IJSRuntime JS
+@inject ISnackbar Snackbar
+
+<div class="report-grid-scope">
+    <MudPaper Outlined="true" Elevation="0" Class="report-grid">
+        @if (exporting)
+        {
+            <MudProgressLinear Indeterminate="true" Color="Color.Primary" aria-label="Exporting report" />
+        }
+        <MudDataGrid @ref="grid" T="ReportGridRow" Items="@items" @key="Layout" Dense="true" Hover="true" Elevation="0" Square="true"
+                     Breakpoint="Breakpoint.Sm" SortMode="SortMode.Multiple" Filterable="true" FilterMode="DataGridFilterMode.ColumnFilterMenu"
+                     Groupable="true" GroupExpanded="true" ShowColumnOptions="false" ShowMenuIcon="false" QuickFilter="@Quick" RowsPerPage="10"
+                     ChildRowContent="@(detail.Count > 0 ? DetailTemplate : null)" RowClass="report-row" RowClick="@OpenRow" FilterChanged="@FilterTouched" Loading="@Loading" ColumnResizeMode="ResizeMode.None">
+            <ToolBarContent>
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap" Class="report-toolbar">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="report-toolbar-title">
+                        <MudIcon Icon="@Icons.Material.Outlined.TableView" Color="Color.Primary" />
+                        <MudText Typo="Typo.h6" HtmlTag="h2">Results</MudText>
+                        <MudChip T="string" Size="Size.Small" Color="Color.Primary" Variant="Variant.Text" Icon="@Icons.Material.Outlined.Tag">@VisibleCount of @Rows.Count</MudChip>
+                    </MudStack>
+                    <MudSpacer />
+                    <MudTextField T="string" Value="@search" ValueChanged="SearchChanged" Placeholder="Search all report columns" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                  Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search" Immediate="true" DebounceInterval="250" Clearable="true"
+                                  Class="report-search" aria-label="Search results" />
+                    <MudStack Row="true" Spacing="1">
+                        @if (detail.Count > 0)
+                        {
+                            <MudTooltip Text="Expand or collapse all rows">
+                                <MudIconButton Icon="@(allExpanded ? Icons.Material.Outlined.UnfoldLess : Icons.Material.Outlined.UnfoldMore)" OnClick="ToggleAll" aria-label="Expand or collapse all rows" />
+                            </MudTooltip>
+                        }
+                        <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Custom.FileFormats.FileDocument" Disabled="@CannotExport" OnClick='() => SaveExport("csv")'>CSV</MudButton>
+                        <MudButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Success" StartIcon="@Icons.Custom.FileFormats.FileExcel" Disabled="@CannotExport" OnClick='() => SaveExport("xlsx")'>Excel</MudButton>
+                    </MudStack>
+                </MudStack>
+            </ToolBarContent>
+            <Columns>
+                @if (detail.Count > 0)
+                {
+                    <HierarchyColumn T="ReportGridRow" />
+                }
+                @foreach (var col in gridColumns)
+                {
+                    var key = col.Field;
+                    var first = key == gridColumns[0].Field;
+                    var title = Source.Fields[key].Label;
+                    var direction = SortOf(key);
+                    switch (Kind(key))
+                    {
+                        case "date":
+                            <PropertyColumn @key="key" T="ReportGridRow" TProperty="DateTime?" Property="@(r => r.Dates[key])" Title="@title" Grouping="@IsGroup(key)" InitialDirection="@direction.Direction">
+                                <CellTemplate>@Cell(key, first)(context.Item)</CellTemplate>
+                                <GroupTemplate>@GroupHeader(title)(context)</GroupTemplate>
+                            </PropertyColumn>
+                            break;
+                        case "number":
+                            <PropertyColumn @key="key" T="ReportGridRow" TProperty="double?" Property="@(r => r.Numbers[key])" Title="@title" Grouping="@IsGroup(key)" InitialDirection="@direction.Direction">
+                                <CellTemplate>@Cell(key, first)(context.Item)</CellTemplate>
+                                <GroupTemplate>@GroupHeader(title)(context)</GroupTemplate>
+                            </PropertyColumn>
+                            break;
+                        case "flag":
+                            <PropertyColumn @key="key" T="ReportGridRow" TProperty="bool?" Property="@(r => r.Flags[key])" Title="@title" Grouping="@IsGroup(key)" InitialDirection="@direction.Direction">
+                                <CellTemplate>@Cell(key, first)(context.Item)</CellTemplate>
+                                <GroupTemplate>@GroupHeader(title)(context)</GroupTemplate>
+                            </PropertyColumn>
+                            break;
+                        default:
+                            <PropertyColumn @key="key" T="ReportGridRow" TProperty="string" Property="@(r => r.Texts[key])" Title="@title" Grouping="@IsGroup(key)" InitialDirection="@direction.Direction">
+                                <CellTemplate>@Cell(key, first)(context.Item)</CellTemplate>
+                                <GroupTemplate>@GroupHeader(title)(context)</GroupTemplate>
+                            </PropertyColumn>
+                            break;
+                    }
+                }
+            </Columns>
+            <NoRecordsContent>
+                <MudStack AlignItems="AlignItems.Center" Class="pa-6">
+                    <MudIcon Icon="@Icons.Material.Outlined.SearchOff" Size="Size.Large" Color="Color.Secondary" />
+                    <MudText Typo="Typo.body2">@(Runnable ? "No requests match this view." : "Select a runnable report or switch views.")</MudText>
+                </MudStack>
+            </NoRecordsContent>
+            <PagerContent><MudDataGridPager T="ReportGridRow" PageSizeOptions="@(new[] { 10, 25, 50 })" /></PagerContent>
+        </MudDataGrid>
+        @if (Rows.Count > 0 && Totals.Length > 0)
+        {
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Class="pa-3 report-total">
+                <MudIcon Icon="@Icons.Material.Outlined.Functions" Size="Size.Small" Color="Color.Secondary" />
+                <MudText Typo="Typo.body2">Totals for @VisibleCount rows · @Totals</MudText>
+            </MudStack>
+        }
+    </MudPaper>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ReportData Source { get; set; } = default!;
+    [Parameter, EditorRequired] public Requests Data { get; set; } = default!;
+    [Parameter, EditorRequired] public IReadOnlyList<ReportRow> Rows { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<ReportColumn> Columns { get; set; } = [];
+    [Parameter] public IReadOnlyList<ReportSort> Sorts { get; set; } = [];
+    [Parameter] public string Group { get; set; } = "";
+    [Parameter] public bool Runnable { get; set; } = true;
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public string Search { get; set; } = "";
+    [Parameter] public EventCallback<string> SearchChanged { get; set; }
+    [Parameter] public ReportExportInfo Info { get; set; } = new("", "", "");
+    [Parameter] public EventCallback<int> Open { get; set; }
+    [Parameter] public EventCallback<IReadOnlyList<ReportRow>> VisibleChanged { get; set; }
+
+    private const int GridColumnCount = 6;
+    private MudDataGrid<ReportGridRow>? grid;
+    private List<ReportGridRow> items = [];
+    private List<ReportColumn> gridColumns = [], detail = [];
+    private IReadOnlyList<ReportRow>? builtFor;
+    private string builtLayout = "";
+    private string search = "", lastSignature = "";
+    private bool exporting, allExpanded;
+    private IExportBridge? ExportBridge => Services.GetService(typeof(IExportBridge)) as IExportBridge;
+    private bool CannotExport => exporting || !Runnable || Columns.Count == 0 || Rows.Count == 0;
+    private string Layout => string.Join(",", Columns.Select(x => x.Field)) + "|" + Group;
+    private int VisibleCount => Visible().Count;
+    private string Totals => string.Join(" · ", Columns.Where(IsMeasure).Select(col => $"{Source.Fields[col.Field].Label} {Visible().Sum(x => x.Numbers.GetValueOrDefault(col.Field) ?? 0):0.##}"));
+
+    protected override void OnParametersSet()
+    {
+        search = Search ?? "";
+        if (ReferenceEquals(builtFor, Rows) && builtLayout == Layout) return;
+        builtFor = Rows;
+        if (builtLayout != Layout) allExpanded = false;
+        builtLayout = Layout;
+        var grouped = Group.Length > 0 && Source.Fields.ContainsKey(Group);
+        gridColumns = Columns.Take(GridColumnCount).ToList();
+        if (grouped && gridColumns.All(x => x.Field != Group)) gridColumns.Add(new(Group));
+        detail = Columns.Skip(GridColumnCount).Where(x => gridColumns.All(g => g.Field != x.Field)).ToList();
+        var keys = Columns.Select(x => x.Field).Concat(gridColumns.Select(x => x.Field)).Distinct().ToList();
+        items = Rows.Select(row =>
+        {
+            var item = new ReportGridRow(row);
+            foreach (var key in keys)
+            {
+                var value = Source.Value(row, key);
+                item.Shown[key] = ReportData.Display(value);
+                switch (Kind(key))
+                {
+                    case "date": item.Dates[key] = value as DateTime?; break;
+                    case "number": item.Numbers[key] = value is null ? null : Convert.ToDouble(value, CultureInfo.InvariantCulture); break;
+                    case "flag": item.Flags[key] = value as bool?; break;
+                    default: item.Texts[key] = value is null ? null : ReportData.Display(value); break;
+                }
+            }
+            return item;
+        }).ToList();
+        lastSignature = "";
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var visible = Visible();
+        var signature = visible.Count + ":" + string.Join(",", visible.Select(x => x.Id));
+        if (signature == lastSignature) return;
+        lastSignature = signature;
+        await VisibleChanged.InvokeAsync(visible.Select(x => x.Row).ToList());
+    }
+
+    private List<ReportGridRow> Visible() => grid?.FilteredItems.ToList() ?? items;
+
+    private string Kind(string key) => Source.Fields[key].Type switch { "D" => "date", "B" => "flag", "I" or "R" => "number", _ => "text" };
+    private bool IsMeasure(ReportColumn col) => col.Field != "REQID" && Source.Fields[col.Field].Type is "I" or "R";
+    private bool IsGroup(string key) => Group.Length > 0 && key == Group;
+    private (SortDirection Direction, int Index) SortOf(string key)
+    {
+        var index = Sorts.ToList().FindIndex(x => x.Field == key);
+        return index < 0 ? (SortDirection.None, 0) : (Sorts[index].Descending ? SortDirection.Descending : SortDirection.Ascending, index);
+    }
+    private string FieldIcon(string key) => Kind(key) switch
+    {
+        "date" => Icons.Material.Outlined.Event, "number" => Icons.Material.Outlined.Numbers,
+        "flag" => Icons.Material.Outlined.ToggleOn, _ => Icons.Material.Outlined.Notes
+    };
+
+    private bool Quick(ReportGridRow row) => search.Length == 0 ||
+        row.Shown.Values.Any(value => value.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+        row.Id.ToString(CultureInfo.InvariantCulture).Contains(search, StringComparison.OrdinalIgnoreCase);
+
+    private void FilterTouched() { }
+    private async Task OpenRow(DataGridRowClickEventArgs<ReportGridRow> args) => await Open.InvokeAsync(args.Item.Id);
+
+    private async Task ToggleAll()
+    {
+        if (grid is null) return;
+        if (allExpanded) await grid.CollapseAllHierarchy(); else await grid.ExpandAllHierarchy();
+        allExpanded = !allExpanded;
+    }
+
+    private RenderFragment<CellContext<ReportGridRow>> DetailTemplate => context => @<text>
+            <MudPaper Elevation="0" Square="true" Class="pa-4 report-detail">
+                <MudGrid Spacing="2">
+                    @foreach (var col in detail)
+                    {
+                        <MudItem xs="12" sm="6" lg="4">
+                            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Start">
+                                <MudIcon Icon="@FieldIcon(col.Field)" Size="Size.Small" Color="Color.Secondary" />
+                                <MudStack Spacing="0" Class="report-detail-field">
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">@Source.Fields[col.Field].Label</MudText>
+                                    <MudText Typo="Typo.body2" HtmlTag="div">
+                                        @if (context.Item.Shown.GetValueOrDefault(col.Field, "") is { Length: > 0 } text)
+                                        {
+                                            <MudHighlighter Text="@text" HighlightedText="@search" />
+                                        }
+                                        else
+                                        {
+                                            <MudText Typo="Typo.body2" Color="Color.Secondary" Inline="true">—</MudText>
+                                        }
+                                    </MudText>
+                                </MudStack>
+                            </MudStack>
+                        </MudItem>
+                    }
+                    <MudItem xs="12">
+                        <MudButton Variant="Variant.Outlined" Size="Size.Small" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.OpenInNew" OnClick="() => Open.InvokeAsync(context.Item.Id)">Open EWCR @context.Item.Id</MudButton>
+                    </MudItem>
+                </MudGrid>
+            </MudPaper>
+</text>;
+
+    private RenderFragment<GroupDefinition<ReportGridRow>> GroupHeader(string title) => group => @<MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap">
+        <MudText Typo="Typo.subtitle2" Inline="true">@title: @(string.IsNullOrEmpty(Convert.ToString(group.Grouping.Key, CultureInfo.InvariantCulture)) ? "Unassigned" : ReportData.Display(group.Grouping.Key))</MudText>
+        <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="Color.Primary">@(group.Grouping.Count() == 1 ? "1 request" : $"{group.Grouping.Count()} requests")</MudChip>
+        @if (GroupTotals(group.Grouping) is { Length: > 0 } totals)
+        {
+            <MudText Typo="Typo.caption" Color="Color.Secondary" Inline="true">@totals</MudText>
+        }
+    </MudStack>;
+    private string GroupTotals(IEnumerable<ReportGridRow> bucket) => string.Join(" · ", Columns.Where(IsMeasure).Select(col => $"{Source.Fields[col.Field].Label} {bucket.Sum(x => x.Numbers.GetValueOrDefault(col.Field) ?? 0):0.##}"));
+
+    private RenderFragment<ReportGridRow> Cell(string key, bool link) => row => @<MudText Typo="Typo.body2" HtmlTag="div" Class="report-cell">
+        @{
+            var shown = row.Shown.GetValueOrDefault(key, "");
+        }
+        @if (link)
+        {
+            <MudLink Typo="Typo.body2" Href="@null" OnClick="() => Open.InvokeAsync(row.Id)">
+                <MudHighlighter Text="@(shown.Length == 0 ? $"EWCR {row.Id}" : shown)" HighlightedText="@search" />
+            </MudLink>
+        }
+        else if (shown.Length == 0)
+        {
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Inline="true">—</MudText>
+        }
+        else
+        {
+            <MudHighlighter Text="@shown" HighlightedText="@search" />
+        }
+    </MudText>;
+
+    private async Task SaveExport(string extension)
+    {
+        if (CannotExport) return;
+        exporting = true;
+        var name = $"ewcr-report.{extension}";
+        try
+        {
+            await Task.Yield();
+            var url = BuildExport(extension);
+            if (ExportBridge is { } bridge)
+            {
+                var bytes = Convert.FromBase64String(url[(url.IndexOf(',') + 1)..]);
+                if (!await bridge.SaveAsync(name, bytes)) return;
+            }
+            else
+            {
+                await using var download = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/UI/ReportDownload.js");
+                await download.InvokeVoidAsync("save", name, url);
+            }
+            Snackbar.Add($"Exported {Visible().Count} rows to {name}.", Severity.Success);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or JSException or System.Runtime.InteropServices.COMException)
+        {
+            Snackbar.Add("The report could not be exported.", Severity.Error);
+        }
+        finally { exporting = false; }
+    }
+
+    private string BuildExport(string extension)
+    {
+        var grouped = Group.Length > 0 && Source.Fields.ContainsKey(Group);
+        var headers = Columns.Select(x => Source.Fields[x.Field].Label).ToList();
+        var widths = Columns.Select(x => x.Width).ToList();
+        if (grouped) { headers.Insert(0, "Group"); widths.Insert(0, 150); }
+        var visible = Visible();
+        string Bucket(ReportGridRow row) => ReportData.Display(Source.Value(row.Row, Group)) is { Length: > 0 } name ? name : "Unassigned";
+        var ordered = grouped ? visible.GroupBy(Bucket).SelectMany(x => x.Select(row => (Key: x.Key, Row: row))) : visible.Select(row => (Key: "", Row: row));
+        var exportRows = ordered.Select(x =>
+        {
+            var values = Columns.Select(col => Source.Value(x.Row.Row, col.Field));
+            return grouped ? values.Prepend(x.Key).ToArray() : values.ToArray();
+        }).ToList();
+        if (extension == "csv") return ReportExport.Csv(headers, exportRows);
+        return ReportExport.Excel(headers, widths, exportRows,
+            [("Report", Info.Report), ("Definition", Info.Definition), ("Filters", Info.Filters),
+             ("Search", search), ("Group by", grouped ? Source.Fields[Group].Label : "None"), ("Run time", DateTimeOffset.Now.ToString("u")),
+             ("Source", Data.IsFixture ? "Mock ACRS" : "ACRS SQL"), ("Row count", visible.Count.ToString()), ("User", Data.UserName)]);
+    }
+}

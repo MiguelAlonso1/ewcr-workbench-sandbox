@@ -1,0 +1,2 @@
+.report-filters-scope ::deep .report-filters { min-width: 0; }
+.report-filters-scope ::deep .report-active { row-gap: .25rem; }
