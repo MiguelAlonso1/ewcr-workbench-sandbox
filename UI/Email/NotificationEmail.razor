@@ -1,0 +1,95 @@
+@namespace Workbench
+@* Email template. Raw tables and a head style block are deliberate: email clients (Outlook desktop uses Word's engine)
+   do not run Blazor, MudBlazor or app CSS. All styling lives in EmailStyles.Css as classes. *@
+<!DOCTYPE html>
+<html lang="en" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="x-apple-disable-message-reformatting">
+    <meta name="color-scheme" content="light dark">
+    <meta name="supported-color-schemes" content="light dark">
+    <title>@Notification.Subject</title>
+    <!--[if mso]><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]-->
+    <style>@((MarkupString)EmailStyles.Css)</style>
+</head>
+<body class="page">
+<div class="hide">@Notification.Headline</div>
+<table role="presentation" class="page" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4f6fa">
+<tr><td align="center" class="page" bgcolor="#f4f6fa">
+  <table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" border="0">
+    <tr><td class="spacer">&nbsp;</td></tr>
+    <tr><td class="band" bgcolor="#12263a">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td class="brand" width="34">🛠️</td>
+        <td class="brand">EWCR Developer Workbench<br><span class="brand-sub">@NotificationText.KindLabel(Notification.Kind) · EWCR @Notification.ReqId</span></td>
+      </tr></table>
+    </td></tr>
+    <tr><td class="card" bgcolor="#ffffff">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr><td><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+          <td class="pill pill-@Notification.Kind" bgcolor="@PillColour">@NotificationText.KindIcon(Notification.Kind)&nbsp; @NotificationText.KindLabel(Notification.Kind)</td>
+          @foreach (var extra in Notification.AlsoKinds.Take(2))
+          {
+              <td width="6">&nbsp;</td>
+              <td class="pill pill-@extra" bgcolor="@PillColourOf(extra)">@NotificationText.KindIcon(extra)&nbsp; @NotificationText.KindLabel(extra)</td>
+          }
+        </tr></table></td></tr>
+        <tr><td class="ewcr">EWCR @Notification.ReqId</td></tr>
+        <tr><td class="title">@Notification.Title</td></tr>
+        <tr><td class="lead">@Notification.Headline</td></tr>
+        <tr><td class="spacer">&nbsp;</td></tr>
+        <tr><td>
+          <table role="presentation" class="facts" width="100%" cellpadding="0" cellspacing="0" border="0">
+            @for (var i = 0; i < Notification.Facts.Count; i++)
+            {
+                var fact = Notification.Facts[i];
+                var first = i == 0 ? " fact-first" : "";
+                <tr>
+                  <td class="fact-icon@(first)" valign="top">@fact.Icon</td>
+                  <td class="fact-label@(first)" valign="top">@fact.Label</td>
+                  <td class="fact-value@(first)" valign="top">@fact.Value</td>
+                </tr>
+            }
+          </table>
+        </td></tr>
+        <tr><td class="spacer">&nbsp;</td></tr>
+        <tr><td>
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+            <td class="btn-cell" bgcolor="#006f66"><a class="btn" href="@Links.WorkbenchUrl" target="_blank">🔗&nbsp; Open in Workbench</a></td>
+          </tr></table>
+        </td></tr>
+        <tr><td class="link">📋&nbsp; <a href="@Links.AcrsUrl" target="_blank">Open EWCR @Notification.ReqId in ACRS</a></td></tr>
+        @if (Links.RepositoryUrl is not null)
+        {
+            <tr><td class="link">🔀&nbsp; <a href="@Links.RepositoryUrl" target="_blank">Commits and pull requests on GitHub</a></td></tr>
+        }
+      </table>
+    </td></tr>
+    <tr><td class="foot">
+      @NotificationText.Footer(Notification)<br>
+      Sent from the EWCR Developer Workbench.
+    </td></tr>
+    <tr><td class="spacer">&nbsp;</td></tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>
+
+@code {
+    [Parameter, EditorRequired] public Notification Notification { get; set; } = null!;
+    [Parameter, EditorRequired] public EmailLinks Links { get; set; } = null!;
+
+    private string PillColour => PillColourOf(Notification.Kind);
+
+    private static string PillColourOf(NotificationKind kind) => kind switch
+    {
+        NotificationKind.Returned => "#9e5b08",
+        NotificationKind.Unassigned or NotificationKind.Deleted => "#a13a3a",
+        NotificationKind.DueDateChanged => "#2164a2",
+        NotificationKind.StatusChanged => "#6951b6",
+        _ => "#006f66"
+    };
+}

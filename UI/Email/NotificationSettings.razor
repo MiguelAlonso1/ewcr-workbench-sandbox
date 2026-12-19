@@ -1,0 +1,34 @@
+@namespace Workbench
+@using MudBlazor
+@inject NotificationSettingsStore Store
+@inject NotificationService Notifications
+@inject ISnackbar Snackbar
+
+<MudStack Spacing="1">
+    <MudStack Row AlignItems="AlignItems.Center" Spacing="2">
+        <MudIcon Icon="@Icons.Material.Filled.NotificationsActive" Color="Color.Primary" />
+        <MudText Typo="Typo.subtitle1">Email notifications</MudText>
+    </MudStack>
+    <MudSwitch T="bool" Value="Store.Current.Enabled" ValueChanged="SetEnabled" Color="Color.Primary" Label="Email notifications" />
+    <MudSwitch T="bool" Value="Store.Current.PreviewBeforeSending" ValueChanged="SetPreview" Color="Color.Primary"
+               Disabled="@(!Store.Current.Enabled)" Label="Preview before sending" />
+    <MudText Typo="Typo.caption" Color="Color.Secondary">
+        @(Notifications.OutlookAvailable
+            ? "Live data: emails are sent from your Outlook. Sample and sandbox data only write .eml files to the outbox folder."
+            : "Emails are written as .eml files to the outbox folder; nothing is sent.")
+    </MudText>
+</MudStack>
+
+@code {
+    private void SetEnabled(bool value)
+    {
+        Store.Update(s => s.Enabled = value);
+        Snackbar.Add(value ? "Email notifications are on." : "Email notifications are off. Changes are saved to the outbox only.", value ? Severity.Success : Severity.Info);
+    }
+
+    private void SetPreview(bool value)
+    {
+        Store.Update(s => s.PreviewBeforeSending = value);
+        Snackbar.Add(value ? "You will preview emails before they are sent." : "Emails are sent without a preview.", Severity.Info);
+    }
+}
