@@ -18,6 +18,7 @@
                 <MudChip T="string" Color="Color.Warning" Variant="Variant.Outlined" Icon="@Icons.Material.Outlined.CloudOff">Cached</MudChip>
             }
             <MudSpacer />
+            <RequestActions Request="Item" />
             @if (Repo.Length > 0)
             {
                 <MudButton Href="@($"https://github.com/{Repo}")" Target="_blank" rel="noopener noreferrer"

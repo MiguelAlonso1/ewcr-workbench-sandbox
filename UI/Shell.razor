@@ -1,6 +1,8 @@
 @using MudBlazor
 @inject IJSRuntime JS
 @inject ISnackbar Snackbar
+@inject EditMode Edit
+@inject NotificationCoordinator Notifier
 @implements IDisposable
 <MudThemeProvider @ref="provider" Theme="workbenchTheme" IsDarkMode="dark" ObserveSystemDarkModeChange="false" />
 <MudPopoverProvider />
@@ -16,6 +18,7 @@
                       Placeholder="Search EWCR" aria-label="Search all requests" Adornment="Adornment.Start"
                       AdornmentIcon="@Icons.Material.Outlined.Search" Clearable="true" Margin="Margin.Dense" Variant="Variant.Outlined" />
         <MudSpacer />
+        <EditSwitch />
         <MudChip T="string" Class="d-none d-lg-flex" Color="Color.Info" Size="Size.Small" Icon="@Icons.Material.Outlined.Storage">@connections.Label</MudChip>
         <MudIconButton Class="d-none d-sm-inline-flex" Icon="@Icons.Material.Outlined.Refresh" Color="Color.Inherit" title="Refresh" aria-label="Refresh" Disabled="busy" OnClick="ManualRefresh" />
         <MudMenu Class="d-none d-sm-inline-flex" Icon="@ThemeIcon" Color="Color.Inherit" title="Change theme" aria-label="Change theme" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
@@ -134,7 +137,7 @@
             }
             else if(page=="Profile")
             {
-                <Profile Data="data" User="account" Source="@connections.Label" Changed="value=>account=value" />
+                <Profile Data="data" User="account" Source="@connections.Label" Changed="value=>account=value" ResetEdits="ResetSampleEdits" />
             }
             else if(page=="Diagnostics")
             {

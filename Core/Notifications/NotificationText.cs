@@ -2,12 +2,16 @@ using System.Text;
 
 namespace Workbench;
 
-public record EmailLinks(string AcrsUrl, string WorkbenchUrl, string? RepositoryUrl)
+/// <summary>Links shown in an email. ACRS and Workbench links appear only when an https template is configured.</summary>
+public record EmailLinks(string? AcrsUrl, string? WorkbenchUrl, string? RepositoryUrl)
 {
     public static EmailLinks For(int reqId, NotificationOptions settings, string? repositoryUrl) => new(
-        settings.AcrsUrlTemplate.Replace("{id}", reqId.ToString()),
-        settings.WorkbenchUrlTemplate.Replace("{id}", reqId.ToString()),
+        Expand(settings.AcrsUrlTemplate, reqId), Expand(settings.WorkbenchUrlTemplate, reqId),
         string.IsNullOrWhiteSpace(repositoryUrl) ? null : repositoryUrl);
+
+    private static string? Expand(string? template, int reqId) =>
+        !string.IsNullOrWhiteSpace(template) && template.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+            ? template.Replace("{id}", reqId.ToString()) : null;
 }
 
 public static class NotificationText
@@ -45,8 +49,8 @@ public static class NotificationText
         sb.AppendLine(n.Headline).AppendLine();
         foreach (var fact in n.Facts) sb.AppendLine($"{fact.Label}: {fact.Value}");
         sb.AppendLine();
-        sb.AppendLine($"Open in Workbench: {links.WorkbenchUrl}");
-        sb.AppendLine($"Open in ACRS: {links.AcrsUrl}");
+        if (links.WorkbenchUrl is not null) sb.AppendLine($"Open in Workbench: {links.WorkbenchUrl}");
+        if (links.AcrsUrl is not null) sb.AppendLine($"Open in ACRS: {links.AcrsUrl}");
         if (links.RepositoryUrl is not null) sb.AppendLine($"Commits and pull requests: {links.RepositoryUrl}");
         sb.AppendLine().AppendLine("--").AppendLine(Footer(n));
         sb.AppendLine("Sent from the EWCR Developer Workbench.");

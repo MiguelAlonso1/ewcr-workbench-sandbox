@@ -11,6 +11,7 @@ builder.Services.AddMudServices(config =>
     config.SnackbarConfiguration.MaxDisplayedSnackbars = 3;
 });
 builder.Services.AddNotifications();
+builder.Services.AddScoped<EditMode>();
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 var app = builder.Build();
 app.UseStaticFiles();

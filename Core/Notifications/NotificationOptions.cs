@@ -7,8 +7,8 @@ public sealed record NotificationOptions
     public bool Enabled { get; set; } = true;
     public bool PreviewBeforeSending { get; set; } = true;
     /// <summary>Use {id} for the EWCR number. Placeholder host until the real ACRS web address is configured.</summary>
-    public string AcrsUrlTemplate { get; set; } = "https://acrs.example.invalid/ewcr/{id}";
-    public string WorkbenchUrlTemplate { get; set; } = "https://workbench.example.invalid/ewcr/{id}";
+    public string AcrsUrlTemplate { get; set; } = "";
+    public string WorkbenchUrlTemplate { get; set; } = "";
     public string SampleRepositoryUrl { get; set; } = "https://github.com/MiguelAlonso1/ewcr-workbench-sandbox";
 
     public static string DefaultPath => Path.Combine(

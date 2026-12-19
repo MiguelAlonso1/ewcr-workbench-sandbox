@@ -21,6 +21,9 @@ public partial class App : MauiWinUIApplication
             config.SnackbarConfiguration.MaxDisplayedSnackbars = 3;
         });
         builder.Services.AddSingleton<IExportBridge, SaveExport>();
+        builder.Services.AddNotifications();
+        builder.Services.AddSingleton<IOutlookMailSender, OutlookMailSender>();
+        builder.Services.AddScoped<EditMode>();
         return builder.Build();
     }
 }

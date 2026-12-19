@@ -70,6 +70,7 @@ public partial class Shell
     {
         if (DesktopBridge.Fullscreen!=null)
             connections=Connections.Read(Connections.SettingsPath)??new();
+        Edit.Written+=HandleWritten;
         await Reload();
     }
 
@@ -116,6 +117,7 @@ public partial class Shell
             }
             connections=next;
             data=snapshot;
+            UseEditing(next,snapshot);
             if(selected!=null) selected=data.All.Find(r=>r.Id==selected.Id);
             if(offline) Failure("ACRS (simulated)");
             updated=DateTime.Now;
@@ -131,6 +133,29 @@ public partial class Shell
             if(!shutdown.IsCancellationRequested) Failure("Workbench data");
         }
         finally { busy=false; }
+    }
+    private void UseEditing(Connections next,Requests snapshot)
+    {
+        var login=next.Mode=="Sandbox" ? @"AETH\N900001" : $"{Environment.UserDomainName}\\{Environment.UserName}";
+        try { Edit.Use(next,root,login,snapshot.UserName); }
+        catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        { Notify("Editing is unavailable for this connection.",Severity.Warning); }
+    }
+    private void HandleWritten(WriteResult result)=>_=InvokeAsync(async()=>
+    {
+        var before=data;
+        await Reload();
+        if(before is null) return;
+        await Notifier.NotifyAsync(WriteNotifications.ToChange(result,before.UserName),data??before,connections.Mode,
+            WriteNotifications.RepositoryUrl(connections),shutdown.Token);
+    });
+    private async Task ResetSampleEdits()
+    {
+        try { SampleEdits.Reset(); }
+        catch(Exception ex) when(ex is IOException or UnauthorizedAccessException)
+        { Notify("Sample edits could not be reset.",Severity.Error); return; }
+        await Reload();
+        Notify("Sample data restored.",Severity.Success);
     }
     private void RecordFinding((int Id,bool Flag) check)
     {
@@ -270,6 +295,7 @@ public partial class Shell
     }
     public void Dispose()
     {
+        Edit.Written-=HandleWritten;
         shutdown.Cancel();
         shutdown.Dispose();
         reference?.Dispose();

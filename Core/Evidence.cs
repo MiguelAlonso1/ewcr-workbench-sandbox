@@ -17,8 +17,14 @@ public sealed record CommitInfo(string Raw, string Sha, string Subject, string A
 {
     public string Url(string repository) => $"https://github.com/{repository}/commit/{Sha}";
 
-    public static string BranchUrl(string repository, string branch) =>
-        $"https://github.com/{repository}/tree/{string.Join('/', branch.Split('/').Select(Uri.EscapeDataString))}";
+    public static string BranchUrl(string repository, string branch)
+    {
+        // The sandbox repository publishes the mock master history as synthetic-master (its default branch is main).
+        if (string.Equals(repository, Evidence.SampleRepository, StringComparison.OrdinalIgnoreCase) && branch is "master" or "origin/master")
+            branch = "synthetic-master";
+        if (branch.StartsWith("origin/", StringComparison.Ordinal)) branch = branch["origin/".Length..];
+        return $"https://github.com/{repository}/tree/{string.Join('/', branch.Split('/').Select(Uri.EscapeDataString))}";
+    }
 
     public string ShortSha => Sha.Length > 8 ? Sha[..8] : Sha;
 
@@ -107,7 +113,7 @@ public sealed class Evidence(string root)
         var details = commits.Select(Describe).ToList();
         var lines = commits.Select(FormatCommit).ToList();
         var reviews = Items(Field(Field(observations, "github"), "pullRequests")).Select(pr =>
-            $"Mock PR #{Text(pr, "number")} · {Text(pr, "state")} · {ReviewState(pr)}"
+            $"Scenario observation · pull request {Text(pr, "state")} · {ReviewState(pr)}"
             + (Flag(pr, "hasFailedCheck") ? " · check failed" : "")).ToList();
         return new(findings, explanation, trackerSummary, links, lines, reviews, details);
     }

@@ -59,7 +59,8 @@ public sealed class NotificationMailTests : IDisposable
         Assert.Equal("text/plain", parts[0].Type);
         Assert.Equal("text/html", parts[1].Type);
         Assert.Equal(html, parts[1].Body);
-        Assert.Contains("Open in Workbench", parts[0].Body);
+        Assert.Contains("Commits and pull requests: https://github.com/example/repo", parts[0].Body);
+        Assert.DoesNotContain("Open in Workbench", parts[0].Body);
     }
 
     [Fact]
@@ -115,10 +116,23 @@ public sealed class NotificationMailTests : IDisposable
     [Fact]
     public void PlainTextBodyHasFactsAndLinks()
     {
-        var text = NotificationText.Plain(Sample(), EmailLinks.For(90001, new NotificationOptions(), null));
+        var configured = new NotificationOptions { AcrsUrlTemplate = "https://acrs.test/ewcr/{id}" };
+        var text = NotificationText.Plain(Sample(), EmailLinks.For(90001, configured, null));
         Assert.Contains("EWCR 90001", text);
-        Assert.Contains("Open in ACRS: https://acrs.example.invalid/ewcr/90001", text);
+        Assert.Contains("Open in ACRS: https://acrs.test/ewcr/90001", text);
+        Assert.DoesNotContain("Open in Workbench", text);
         Assert.Contains("You receive this because you are Programmer on EWCR 90001.", text);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("http://insecure.test/{id}")]
+    public void UnsetOrUnsafeLinkTemplatesAreHidden(string template)
+    {
+        var links = EmailLinks.For(90001, new NotificationOptions { AcrsUrlTemplate = template, WorkbenchUrlTemplate = template }, null);
+        Assert.Null(links.AcrsUrl);
+        Assert.Null(links.WorkbenchUrl);
     }
 
     private sealed class FakeOutlook(bool fail = false) : IOutlookMailSender

@@ -45,6 +45,27 @@
         </MudCardContent>
     </MudCard>
 
+    <MudCard Outlined="true" Elevation="0">
+        <MudCardContent>
+            <MudStack Spacing="3">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                    <MudIcon Icon="@Icons.Material.Outlined.Tune" Color="Color.Primary" />
+                    <MudText Typo="Typo.h5" HtmlTag="h2">Workbench settings</MudText>
+                </MudStack>
+                <EditSwitch />
+                <NotificationSettings />
+                @if (SampleEdits.HasEdits)
+                {
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.RestartAlt"
+                                   OnClick="ResetEdits">Reset sample edits</MudButton>
+                        <MudText Typo="Typo.caption">Restores the packaged sample data. Live and sandbox data are not affected.</MudText>
+                    </MudStack>
+                }
+            </MudStack>
+        </MudCardContent>
+    </MudCard>
+
     <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center">
         <MudIcon Icon="@Icons.Material.Outlined.Fingerprint" Color="Color.Primary" />
         <MudText Typo="Typo.h5" HtmlTag="h2">Work identity</MudText>
@@ -115,6 +136,7 @@
     [Parameter,EditorRequired] public Account User {get;set;}=null!;
     [Parameter] public string Source {get;set;}="";
     [Parameter] public EventCallback<Account> Changed {get;set;}
+    [Parameter] public EventCallback ResetEdits {get;set;}
     private JsonElement acrs;
     private void Tell(string text, Severity severity) => Snackbar.Add(text, severity);
     private int CurrentWorkCount => Data.ActiveWork.Count;

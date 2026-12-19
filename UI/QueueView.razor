@@ -52,6 +52,8 @@
                                 <MudText Typo="Typo.h6" HtmlTag="h2">@QueueHeading</MudText>
                                 <MudText Typo="Typo.caption" Color="Color.Secondary">@RequestCount</MudText>
                             </MudStack>
+                            <MudSpacer />
+                            <RequestActions Compact="true" />
                         </MudStack>
                     </MudItem>
                     <MudItem xs="12" md="3">
@@ -206,8 +208,11 @@
                             </MudItem>
                         }
                         <MudItem xs="12">
-                            <MudButton Color="Color.Primary" Variant="Variant.Filled" StartIcon="@Icons.Material.Outlined.OpenInNew" EndIcon="@Icons.Material.Outlined.ArrowForward"
-                                       OnClick="@(() => Open.InvokeAsync(context.Item.Id))">Open EWCR @context.Item.Id</MudButton>
+                            <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Spacing="2">
+                                <MudButton Color="Color.Primary" Variant="Variant.Filled" StartIcon="@Icons.Material.Outlined.OpenInNew" EndIcon="@Icons.Material.Outlined.ArrowForward"
+                                           OnClick="@(() => Open.InvokeAsync(context.Item.Id))">Open EWCR @context.Item.Id</MudButton>
+                                <RequestActions Request="context.Item.Source" />
+                            </MudStack>
                         </MudItem>
                     </MudGrid>
                 </MudPaper>

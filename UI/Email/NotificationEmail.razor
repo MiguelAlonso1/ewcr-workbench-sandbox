@@ -55,13 +55,19 @@
           </table>
         </td></tr>
         <tr><td class="spacer">&nbsp;</td></tr>
+        @if ((Links.WorkbenchUrl ?? Links.RepositoryUrl) is { } primary)
+        {
         <tr><td>
           <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-            <td class="btn-cell" bgcolor="#006f66"><a class="btn" href="@Links.WorkbenchUrl" target="_blank">🔗&nbsp; Open in Workbench</a></td>
+            <td class="btn-cell" bgcolor="#006f66"><a class="btn" href="@primary" target="_blank">@(Links.WorkbenchUrl is not null ? "🔗\u00a0 Open in Workbench" : "🔀\u00a0 View commits on GitHub")</a></td>
           </tr></table>
         </td></tr>
-        <tr><td class="link">📋&nbsp; <a href="@Links.AcrsUrl" target="_blank">Open EWCR @Notification.ReqId in ACRS</a></td></tr>
-        @if (Links.RepositoryUrl is not null)
+        }
+        @if (Links.AcrsUrl is not null)
+        {
+            <tr><td class="link">📋&nbsp; <a href="@Links.AcrsUrl" target="_blank">Open EWCR @Notification.ReqId in ACRS</a></td></tr>
+        }
+        @if (Links.WorkbenchUrl is not null && Links.RepositoryUrl is not null)
         {
             <tr><td class="link">🔀&nbsp; <a href="@Links.RepositoryUrl" target="_blank">Commits and pull requests on GitHub</a></td></tr>
         }
