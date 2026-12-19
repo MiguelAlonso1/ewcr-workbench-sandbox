@@ -10,6 +10,7 @@ builder.Services.AddMudServices(config =>
     config.SnackbarConfiguration.VisibleStateDuration = 4000;
     config.SnackbarConfiguration.MaxDisplayedSnackbars = 3;
 });
+builder.Services.AddNotifications();
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 var app = builder.Build();
 app.UseStaticFiles();
