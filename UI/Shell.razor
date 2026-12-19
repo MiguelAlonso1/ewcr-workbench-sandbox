@@ -16,7 +16,7 @@
                       AdornmentIcon="@Icons.Material.Outlined.Search" Clearable="true" Margin="Margin.Dense" Variant="Variant.Outlined" />
         <MudSpacer />
         <MudChip T="string" Class="d-none d-lg-flex" Color="Color.Info" Size="Size.Small" Icon="@Icons.Material.Outlined.Storage">@connections.Label</MudChip>
-        <MudIconButton Class="d-none d-sm-inline-flex" Icon="@Icons.Material.Outlined.Refresh" Color="Color.Inherit" title="Refresh" aria-label="Refresh" Disabled="busy" OnClick="Reload" />
+        <MudIconButton Class="d-none d-sm-inline-flex" Icon="@Icons.Material.Outlined.Refresh" Color="Color.Inherit" title="Refresh" aria-label="Refresh" Disabled="busy" OnClick="ManualRefresh" />
         <MudMenu Class="d-none d-sm-inline-flex" Icon="@ThemeIcon" Color="Color.Inherit" title="Change theme" aria-label="Change theme" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
             @foreach(var mode in modes)
             {
@@ -36,7 +36,7 @@
             <MudIconButton Class="d-none d-sm-inline-flex" Icon="@Icons.Material.Outlined.Fullscreen" title="Fullscreen (F11)" aria-label="Fullscreen" Color="Color.Inherit" OnClick="()=>Toggle()" />
         }
         <MudMenu Class="d-sm-none" Icon="@Icons.Material.Filled.MoreVert" Color="Color.Inherit" title="More" aria-label="More actions" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
-            <MudMenuItem Icon="@Icons.Material.Outlined.Refresh" Disabled="busy" OnClick="Reload">Refresh</MudMenuItem>
+            <MudMenuItem Icon="@Icons.Material.Outlined.Refresh" Disabled="busy" OnClick="ManualRefresh">Refresh</MudMenuItem>
             @foreach(var mode in modes)
             {
                 <MudMenuItem Icon="@mode.Icon" OnClick="()=>SetTheme(mode.Name)">

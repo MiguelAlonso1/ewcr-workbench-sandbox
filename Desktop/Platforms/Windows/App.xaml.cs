@@ -12,7 +12,14 @@ public partial class App : MauiWinUIApplication
     {
         var builder = MauiApp.CreateBuilder().UseMauiApp<DesktopApplication>();
         builder.Services.AddMauiBlazorWebView();
-        builder.Services.AddMudServices();
+        builder.Services.AddMudServices(config =>
+        {
+            config.SnackbarConfiguration.PositionClass = MudBlazor.Defaults.Classes.Position.BottomRight;
+            config.SnackbarConfiguration.PreventDuplicates = true;
+            config.SnackbarConfiguration.ShowCloseIcon = true;
+            config.SnackbarConfiguration.VisibleStateDuration = 4000;
+            config.SnackbarConfiguration.MaxDisplayedSnackbars = 3;
+        });
         builder.Services.AddSingleton<IExportBridge, SaveExport>();
         return builder.Build();
     }

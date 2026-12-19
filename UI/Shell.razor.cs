@@ -74,7 +74,9 @@ public partial class Shell
     }
 
     private void Notify(string text,Severity severity)=>Snackbar.Add(text,severity);
+    private bool announce;
     private Task Reload()=>Load(connections,false);
+    private Task ManualRefresh(){ announce=true; return Reload(); }
     private Task Apply(Connections next)=>Load(next,true);
     private async Task Load(Connections next,bool save)
     {
@@ -117,7 +119,8 @@ public partial class Shell
             if(selected!=null) selected=data.All.Find(r=>r.Id==selected.Id);
             if(offline) Failure("ACRS (simulated)");
             updated=DateTime.Now;
-            if(!save&&error.Length==0) Notify("Data refreshed.",Severity.Success);
+            if(!save&&error.Length==0&&announce) Notify("Data refreshed.",Severity.Success);
+            announce=false;
             findings.Clear();
             evidence=next.Mode=="Live"?null:new Evidence(root);
             if(next.Recorded && evidence!=null)
