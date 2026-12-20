@@ -1,0 +1,176 @@
+# Review guide: `mudblazor-refactor`
+
+Branch `mudblazor-refactor`, based on `workbench-source` (`b8200f8`). 29 commits, 97 files (65 added, 31 modified, 1 deleted), about +14,700 / −1,100 lines. Review with:
+
+```powershell
+git fetch origin
+git diff origin/workbench-source...origin/mudblazor-refactor --stat
+git log --oneline --reverse origin/workbench-source..origin/mudblazor-refactor
+```
+
+This document says what changed, why, how it was verified, and where a reviewer should look hardest.
+
+## 1. What was asked for
+
+The owner's requirements for this change set:
+
+1. Refactor the whole UI to MudBlazor 9.16; keep every existing feature working.
+2. No raw HTML or CSS where avoidable; **all CSS scoped; no inline styling at all**.
+3. GitHub links in the local Git section; clickable commits; real commits on some example EWCRs.
+4. Attachments on any EWCR.
+5. The "All systems" / "All statuses" dropdowns must work.
+6. "My current work" shows only the signed-in user's items.
+7. MudIcons throughout (navigation, GitHub, Excel, actions).
+8. MudDataGrid: search integrated in the grid toolbar (MudBlazor pattern), a filter on every column, `MudHighlighter`, expandable rows instead of extra columns.
+9. Reports: filters (EWCR, status, developer, dates, …), metric tiles, pie and bar charts.
+10. Mobile support; collapsible side menu, also in fullscreen; light menu in light mode.
+11. Skeletons and progress indicators while loading; snackbars for notifications and errors.
+12. A break test feeding the app wrong data, plus `ErrorBoundary` isolation per UI region.
+13. Create / update / delete of requests behind a switch that greys the actions out, **including against live ACRS**.
+14. Outlook email to the developer when work is assigned, returned, etc., with a modern template (icons, links, dark mode).
+
+## 2. Change map
+
+### Shell and navigation (`UI/Shell.razor`, `Shell.razor.cs`, `Shell.razor.css`, `NavEntry.razor`, `SafeRegion.razor`, `FaultButton.razor`, `DiagnosticsPanel.razor`, `DiagnosticsRow.cs`, `DataWarnings.razor`, `wwwroot/host.css`)
+- `MudLayout` with a `MudDrawer`: mini variant on desktop (collapse/expand, works in fullscreen), overlay on phones. The drawer has its own light palette in light mode.
+- Nav entries show count badges.
+- `SafeRegion` wraps `ErrorBoundary` with a fallback card, a Retry (`Recover`) button and a `ResetKey`. It is used around the nav, each page, the detail view, every `DetailCard`, attachments and each report region.
+- `FaultButton` throws inside a region on purpose (diagnostics only) to demonstrate isolation.
+- The Diagnostics page lists data-quality warnings and unavailable tables (`DataWarnings`).
+- The "Data refreshed" snackbar shows only after a manual refresh, not at startup.
+- Shell styles moved out of global `host.css` into `Shell.razor.css`. `host.css` now holds only the standard `#blazor-error-ui` rules.
+
+### Queue / dashboard grids (`UI/QueueView.*`)
+- One `MudDataGrid` per list, with the quick search in `ToolBarContent` (`QuickFilter`), `ColumnFilterMenu` on every column, `MudHighlighter` on matches, and `HierarchyColumn` + `ChildRowContent` for overflow fields.
+- The System/Status selects use a `*` sentinel for "All"; this is what makes "All systems" / "All statuses" work.
+- "My current work" filters to the signed-in user's assignments; a banner names the user.
+- Role chips with icons, five summary tiles (including "Due in 7 days"), and `MudHidden` columns on phones.
+
+### Request detail (`UI/Details.razor`, `DetailCard.*`, `CommitRow.*`, `CommitLinks.cs`, `AttachmentPanel.*`, `Core/Evidence.cs`, `GitHubEvidence.cs`, `LocalGit.cs`)
+- `MudList` / `MudTimeline` layout.
+- Commit rows link to `https://github.com/<repo>/commit/<sha>`, or to a commit search when the SHA can't be confirmed. Branch links map `master`/`origin/master` to `synthetic-master` for the sample repo.
+- Real commits exist in the sandbox repo for EWCR 90020 (`2ae7b7be`) and 90021 (`5da443dd`); `tests/fixtures/git/expected-commits.json` includes them.
+- Attachments use a `MudFileUpload` drop zone.
+- The review label wording changed from "Mock PR #n" to "Scenario observation · pull request {state} · {review state}".
+
+### Reports (`UI/Reports.razor` split into `ReportFilters`, `ReportBuilder`, `ReportMetrics`, `ReportCharts`, `ReportGrid`; `UI/ReportData.cs`)
+- Filter bar: EWCR numbers, system, status, developer, peer reviewer, environment, current role and target date range, plus quick chips (Overdue, Next 7 days, This month). Advanced filters, column picker and local views are collapsible panels.
+- Eight metric tiles, donut charts (by status, by environment) and a bar chart (estimated vs actual hours).
+- The grid uses the same MudDataGrid pattern as the queue.
+- `ReportData` was hardened:
+  - Duplicate keys in users, dates and releases no longer throw.
+  - Wrongly typed numbers, booleans and doubles read as null instead of throwing.
+  - Comparisons between values of different types fall back to a numeric or text comparison.
+  - Hours that are not finite, are negative or exceed 100,000 count as 0, so chart sums cannot become NaN.
+
+### Editing: create / update / delete (`Core/RequestWrites.cs`, `SqlRequestWriter.cs`, `SampleRequestWriter.cs`, `WriteAudit.cs`, `UI/EditMode.cs`, `EditSwitch.razor`, `RequestActions.razor`, `RequestEditorDialog.razor`, `DeleteRequestDialog.razor`, `WriteNotifications.cs`)
+- **Switch.** `EditMode` is scoped per circuit and defaults to OFF. In Live mode it is forced OFF after a restart or a connection change, and turning it on asks for confirmation. While it is off, every create, edit and delete action is disabled.
+- **Validation.** `WriteRules` checks lengths, control characters, dates, duplicate or incomplete assignments, and an allow-list of columns.
+- **Sample mode.** Writes go to an overlay under `%LOCALAPPDATA%/EWCR/sample-edits/`; the shipped fixtures are never modified. `new Requests(root, sampleEdits: true)` reads the overlay, so edits show up in every list. Profile has "Reset sample edits".
+- **SQL modes (Sandbox and Live):**
+  - Uses a separate read-write connection with one transaction per operation, and all SQL is parameterised.
+  - Optimistic concurrency compares `lastUpdGMT`; a mismatch raises `ConcurrencyException`, shown as a snackbar.
+  - Writes rows to `tblRequestMilestones` (on a status change) and to `tblHistory`.
+  - New ids are MAX+1 under `UPDLOCK, HOLDLOCK`.
+  - Delete is a hard delete; the removed rows are first copied to `%LOCALAPPDATA%/EWCR/deleted/`.
+- **Audit.** `WriteAudit` appends each write to `%LOCALAPPDATA%/EWCR/writes.jsonl`. It records field **names only, never values**.
+- **Nothing writes to GitHub.**
+
+### Email notifications (`Core/Notifications/*`, `UI/Email/*`, `Desktop/OutlookMailSender.cs`)
+- `NotificationPlanner` compares the request before and after a write and decides who gets which email.
+  - Events: NewlyAssigned, Unassigned, Returned, ReadyForPeerReview, DueDateChanged, StatusChanged, Deleted.
+  - Recipients come from ACRS `tblUsers.usrEMail`; the person who made the change is not emailed.
+- **Template.** `NotificationEmail.razor` is rendered through `HtmlRenderer` (`EmailRenderer`).
+  - Table-based layout with a `<style>` block, which email clients require.
+  - Dark mode through `prefers-color-scheme` plus `[data-ogsc]` for Outlook.
+  - Emoji icons, since Outlook does not support icon fonts.
+- **Preview.** `EmailPreviewDialog` shows the email in an `<iframe sandbox="" srcdoc=…>`, so no script runs and nothing can navigate. Recipients can be deselected, or the emails skipped.
+- **Delivery.** Live mode on Windows sends through classic Outlook via late-bound COM (`OutlookMailSender`). Every other mode writes `.eml` and `.html` files to `%LOCALAPPDATA%/EWCR/outbox/`.
+- **Links.** `AcrsUrlTemplate` and `WorkbenchUrlTemplate` default to empty, and a link is emitted only for an `https://` template. Until they are set, the main button reads "View commits on GitHub".
+- **Settings.** Profile has switches for enabling notifications and for preview-before-send.
+
+### Break test (`tests/break/*`, `tests/Checks/BreakDataTests.cs`, `Core/Requests.cs`, `Core/SqlSources.cs`)
+- `run-break.mjs` copies the DevHost build, applies one mutation from `mutations.mjs` per case (184 cases), starts the server, and drives every page with Playwright.
+- A case FAILs on a server exception, page error, error UI, console error or executed script; it WARNs when a UI step can't complete.
+- `Requests` gained `RowGuard` sanitising, `Warnings` and `UnavailableTables`, so a bad table degrades into a warning instead of crashing.
+
+### Hosts
+- `DevHost/Program.cs` reads `WORKBENCH_URL` (default `http://127.0.0.1:5287`), sets the snackbar defaults, and registers notifications and `EditMode`.
+- `Desktop/Platforms/Windows/App.xaml.cs` registers the same services plus `OutlookMailSender`.
+
+## 3. Design rules applied (check these)
+
+- **CSS.** Scoped `.razor.css` only. Blazor adds the scope attribute only to raw elements, never to a Mud component's root. So every component with a `.razor.css` has exactly one plain root `<div class="…">`, and its rules are written as `.root ::deep …`.
+- **Allowed raw HTML:**
+  - those single wrapper divs;
+  - the email template, whose tables are required for email clients;
+  - the sandboxed preview `<iframe>`, which has no MudBlazor equivalent;
+  - the standard `#blazor-error-ui` markup in `DevHost/Host.razor`.
+- **No inline styles.** `grep -rnE '\b[sS]tyle="' --include=*.razor UI DevHost Desktop` (excluding `UI/Email/`) returns nothing.
+- **No new global CSS.**
+
+## 4. Decisions confirmed by the owner
+
+Recorded in `tests/fixtures/contracts/assumptions.md` §8:
+
+| # | Decision |
+|---|---|
+| W1 | Delete is **permanent** (hard delete with a local safety copy), not a soft delete. Confirmed 2026-12-19. |
+| W2 | New EWCR numbers are the **current highest plus one** across all systems, which is how ACRS numbers them. Confirmed 2026-12-20. |
+| — | Editing may write to **live ACRS** (the owner chose "Live ACRS too"), behind the switch and the Live-mode confirmation. |
+| — | The email template design was left to the implementer. |
+
+## 5. Pending and known gaps
+
+- **PENDING (W3).** The `tblRequestMilestones` and `tblHistory` columns the writer inserts are guesses, including `seq`/`histId` as MAX+1 and the 50/15 sizes. They must be checked against the real ACRS schema before editing is used on live ACRS.
+- **Live ACRS.** SQL writes were verified only against a SQL Server 2022 container with the mock schema, and on the owner's PC with LocalDB (12 checks passed). They were never run against a real ACRS.
+- **Outlook.** The COM path has not been exercised end to end. Risks: the Outlook security prompt, a programmatic-access policy that blocks sending, and the new Outlook not supporting COM (classic Outlook is required).
+- **Link templates.** The ACRS and Workbench URL templates are unset, so those links are hidden.
+- **Reports on phones.** The grid shows all 6 columns per card, so the list is long. Fields beyond the first 6 columns can only be filtered through the advanced filters.
+- **README.** It still says the app only ever reads from the databases (fixed SELECT queries, read-only intent). That is no longer true once editing is on.
+
+## 6. Bugs found and fixed during verification
+
+- **Stale data after a write.** `Shell.HandleWritten` is a plain .NET event handler, not an `EventCallback`, so the shell never re-rendered after the post-write reload. An open detail page kept the old `Request` and its old `lastUpdGMT`, and a delete right after an edit failed with a false "Someone changed this request" conflict. Fix: an explicit `StateHasChanged()` after `Reload()` (`81b1b82`). Regression test: `ReloadedRequestCarriesTheFreshTokenAfterEachWrite`.
+- **NaN chart paths.** Hours of `1e308` overflowed the chart sums and produced NaN SVG paths; found by break case `dt-types` (`8843e5f`).
+- **App bar on phones.** The "Editing" label wrapped one letter per line. It is now hidden on xs, while the tooltip and `aria-label` still name the switch (`4a6c969`).
+- **Break runner.** Its exact-text nav lookup broke when the nav links gained badges, which turned every case into a false WARN. It now matches `.mud-nav-link`. Late log writes at shutdown no longer throw (`41ec359`).
+
+## 7. How it was verified
+
+| Check | Result |
+|---|---|
+| `dotnet build` (DevHost, Core, UI) | 0 warnings, 0 errors |
+| `dotnet test tests/Checks` | 169 / 169 pass |
+| Break suite, merged build (`tests/break/results-final.json`, `RESULTS.md`) | 184 cases: 171 PASS, 13 WARN, 0 FAIL; no injected script ran. Before hardening: 123 PASS, 54 WARN, 7 FAIL. All 13 WARNs are cases where `tblRequests` itself is unusable, so no row can be opened. |
+| Playwright smoke: 7 pages + a detail page, light and dark, 1520 / 1280 / 390 px | No page errors, no error UI, no error alerts |
+| End-to-end in Sample mode | Turn editing on → create a request → it appears in search → add an assignment for Priya Raman → preview lists her → `.eml` in the outbox → delete → "Deleted" email → request gone from search |
+| SQL writer | Verified against a SQL Server 2022 container with the mock schema; on the owner's PC, 12 LocalDB checks pass |
+| Desktop (MAUI, Windows) | Builds and launches on the owner's PC; it cannot be built on Linux |
+
+Reproduce:
+
+```powershell
+dotnet test tests/Checks
+dotnet run --project DevHost          # http://127.0.0.1:5287
+node tests/break/run-break.mjs --bin DevHost/bin/Debug/net11.0 --port 5305 --label review --json review.json
+```
+
+The break runner needs Node and Playwright with Chromium.
+
+## 8. Where to look hardest
+
+1. **`Core/SqlRequestWriter.cs`**
+   - Transaction scope and lock hints.
+   - That every value is a parameter and every column name comes from a fixed list.
+   - The `lastUpdGMT` check: the locked read compares the caller's token with `SameInstant()`, which tolerates up to 1 second. The `UPDATE … WHERE lastUpdGMT = @expected` then re-checks the exact value it read, and 0 rows affected means a conflict.
+   - That deleting child rows covers every child table.
+2. **`UI/EditMode.cs` and `EditSwitch.razor`.** Can editing ever start ON against Live without the confirmation, for example after a connection change, a restart or a mode switch?
+3. **`Core/Notifications/NotificationPlanner.cs`.** Recipient rules: no email to the person who made the change, duplicate names (two "Chris Lee" users with different emails), and missing email addresses.
+4. **`UI/Email/EmailPreviewDialog.razor` and `NotificationEmail.razor`.**
+   - All user text is HTML-encoded.
+   - The iframe sandbox stays empty.
+   - Only `https://` links are emitted.
+5. **`Core/Requests.cs` `RowGuard` and the sample-edits overlay.** The overlay applies only to `acrs` tables and only when `sampleEdits` is true.
+6. **`WriteAudit`.** It must never log field values.
+7. **Scoped CSS.** Confirm the rule from §3 holds in every new `.razor.css`.
