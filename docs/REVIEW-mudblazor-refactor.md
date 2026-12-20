@@ -207,3 +207,33 @@ Every finding was reproduced before it was fixed. All 7 are fixed.
 | Reports page | The back-to-top button appears after scrolling and returns the page to the top |
 | Detail page | All 4 tabs render. The file input covers the drop zone (928 × 163 px at 1280 px wide). |
 | Break suite, 4 shards | 183 cases plus a clean baseline per shard: 0 FAIL and the same 13 WARN as before (cases where `tblRequests` itself is unusable) |
+
+## 10. After round 1
+
+### Report filters inside the grid (`b704075`)
+The separate "Report filters" card and the advanced-filter and column builder now live inside the results MudDataGrid's toolbar:
+- Quick dates, active filter chips and Reset are always visible there.
+- A **Filters** button with a count badge expands the field criteria, advanced filters and columns.
+- Column filter menus are unchanged.
+
+### Windows 11 installer and sign-in (`2aebd1d`, see `docs/INSTALL.md`)
+- **Package.** `packaging/Build-Installer.ps1` builds a signed MSIX with `dotnet publish`, with no third-party installer or licence. It signs with a company certificate, or with a self-signed certificate for a pilot. With a share folder it also writes an `.appinstaller` for automatic updates, and it can produce the portable zip. `Install-Workbench.ps1` trusts a pilot certificate once, then installs or updates.
+- **Icon.** The app icon is defined by `MauiIcon` SVGs.
+- **Data folders.** The manifest keeps `%LOCALAPPDATA%\EWCR` and `EwcrWorkbench` out of MSIX virtualization, so settings, attachments and saved views survive a reinstall.
+- **Sign-in.** SQL already used Windows authentication. GitHub evidence now reads the developer's own token from Git Credential Manager (Windows Credential Manager) before trying `gh`, and never prompts.
+- **Not verified here.** None of this can be built on Linux. The MSIX build, installation, auto-update from a UNC share, and the MAUI icon pipeline still need a run on Windows.
+
+### Accessibility (`tests/a11y`)
+- **The suite.** axe-core 4.14.1, pinned, checks WCAG 2.2 AA, with custom checks for 1.4.10, 1.4.11, 1.4.12 and 2.4.7. It covers 14 views in light and dark mode, at 1280 and 320 px.
+- **First run.** 54 of 54 view checks failed.
+- **Now.** 0 of 54 fail. Four best-practice warnings remain: MudBlazor's popover container sits outside landmarks.
+- **Fixes:**
+  - Palette contrast. Light: error red. Dark: status colours, and dark contrast text on the light accents.
+  - Field outline colour.
+  - `MudMenu.AriaLabel` instead of `aria-label` on the wrapper.
+  - A `main` landmark, and labelled navigation menus.
+  - Value text that was marked up as headings.
+  - Labels for the autocomplete adornment buttons, and a label for the file-drop input.
+  - Drawer labels that wrap.
+  - The invisible pencil icon on the checked Editing switch.
+

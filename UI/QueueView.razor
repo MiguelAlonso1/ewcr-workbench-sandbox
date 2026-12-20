@@ -20,7 +20,7 @@
                             <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="pa-3 queue-tile-body">
                                 <MudStack Spacing="0">
                                     <MudText Typo="Typo.subtitle2">@(tile.Label == "Findings" && !Recorded ? "Findings · viewed" : tile.Label)</MudText>
-                                    <MudText Typo="Typo.h4">@RequestsFor(tile.Label).Count()</MudText>
+                                    <MudText Typo="Typo.h4" HtmlTag="p">@RequestsFor(tile.Label).Count()</MudText>
                                 </MudStack>
                                 <MudAvatar Color="@tile.Color" Variant="Variant.Outlined" Size="Size.Large">
                                     <MudIcon Icon="@tile.Icon" />
@@ -102,7 +102,7 @@
                 </MudGrid>
             </ToolBarContent>
             <Columns>
-                <HierarchyColumn T="QueueRow" />
+                <HierarchyColumn T="QueueRow"><HeaderTemplate><MudText Typo="Typo.inherit" HtmlTag="span" Class="visually-hidden">Row details</MudText></HeaderTemplate></HierarchyColumn>
                 <PropertyColumn Property="row => row.Id" Title="EWCR">
                     <CellTemplate>
                         <MudTooltip Text="@($"Open EWCR {context.Item.Id}")">

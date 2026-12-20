@@ -20,3 +20,6 @@
 
 /* Filters live in the grid toolbar: a full-width row under the title, search and export controls. */
 .report-grid-scope ::deep .report-toolbar-row { flex: 1 1 100%; min-width: 0; }
+
+/* Screen-reader-only text (names the expand column, which has no visible header). */
+.report-grid-scope ::deep .visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -74,3 +74,6 @@
 /* EWCR numbers are links: underline + trailing open icon so they read as clickable. */
 .queue ::deep .ewcr-link { display: inline-flex; align-items: center; gap: .25rem; cursor: pointer; }
 .queue ::deep .ewcr-link .mud-icon-root { font-size: 1rem; }
+
+/* Screen-reader-only text (names the expand column, which has no visible header). */
+.queue ::deep .visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

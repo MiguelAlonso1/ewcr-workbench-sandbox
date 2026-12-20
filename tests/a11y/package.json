@@ -1,0 +1,12 @@
+{
+  "name": "ewcr-workbench-a11y",
+  "private": true,
+  "description": "Accessibility, readability and colour checks for the Workbench UI (WCAG 2.2 AA via axe-core, plus checks axe cannot automate).",
+  "type": "module",
+  "scripts": {
+    "test": "node run-a11y.mjs"
+  },
+  "dependencies": {
+    "axe-core": "4.14.1"
+  }
+}

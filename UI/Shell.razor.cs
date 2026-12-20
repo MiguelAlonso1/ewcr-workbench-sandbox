@@ -29,13 +29,20 @@ public partial class Shell
             Primary="#006f66", Secondary="#6951b6", Background="#f4f6fa", Surface="#ffffff",
             DrawerBackground="#ffffff", DrawerText="#192c40", DrawerIcon="#52677b",
             AppbarBackground="#ffffff", AppbarText="#1e3549", TextPrimary="#192c40",
-            TextSecondary="#52677b", Info="#2164a2", Success="#167552", Warning="#9e5b08"
+            TextSecondary="#52677b", Info="#2164a2", Success="#167552", Warning="#9e5b08",
+            // WCAG 2.2 AA (tests/a11y): status text 4.5:1 on surface and background, field outlines 3:1.
+            Error="#c62828", LinesInputs="#7d8894"
         },
         PaletteDark=new PaletteDark
         {
             Primary="#65dfc9", Secondary="#c5adff", Background="#0e1924", Surface="#182737",
             DrawerBackground="#102133", DrawerText="#e2edf6", DrawerIcon="#b7ccdd",
-            AppbarBackground="#162535", AppbarText="#e3f0f9", TextPrimary="#edf4fb", TextSecondary="#b4c5d6"
+            AppbarBackground="#162535", AppbarText="#e3f0f9", TextPrimary="#edf4fb", TextSecondary="#b4c5d6",
+            // Light accents need dark text on them (white on #65dfc9 is 1.6:1); status colours are lightened to 4.5:1 on dark surfaces.
+            PrimaryContrastText="#0b1a24", SecondaryContrastText="#0b1a24",
+            Info="#7cc4ff", InfoContrastText="#0b1a24", Success="#6fdc8c", SuccessContrastText="#0b1a24",
+            Warning="#ffc46b", WarningContrastText="#0b1a24", Error="#ff8a80", ErrorContrastText="#0b1a24",
+            LinesInputs="#7a8ea3"
         },
         LayoutProperties=new LayoutProperties { DefaultBorderRadius="10px", DrawerWidthLeft="244px" },
         Typography=new Typography

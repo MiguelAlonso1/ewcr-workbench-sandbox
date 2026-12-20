@@ -10,7 +10,8 @@
     <DetailCard Title="Attachments" Icon="@Icons.Material.Outlined.AttachFile">
         <ChildContent>
             <MudFileUpload @ref="uploader" T="IReadOnlyList<IBrowserFile>" FilesChanged="UploadAsync" @bind-Dragging="dragging"
-                           DragAndDrop="true" MaximumFileCount="10" Disabled="busy" Class="attachment-drop" InputClass="attachment-input" Hidden="false">
+                           DragAndDrop="true" MaximumFileCount="10" Disabled="busy" Class="attachment-drop" InputClass="attachment-input" Hidden="false"
+                           aria-label="Attach files: drop them here or choose Browse files" tabindex="-1">
                 <CustomContent Context="picker">
                     <MudPaper Outlined="true" Class="@DropClass">
                         <MudStack AlignItems="AlignItems.Center" Spacing="1" Class="pa-4">

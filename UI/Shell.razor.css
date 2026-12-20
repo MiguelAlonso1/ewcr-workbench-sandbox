@@ -79,3 +79,10 @@
 .workbench ::deep .scroll-top {
     inset-block-end: 5.5rem;
 }
+/* WCAG 1.4.12: with larger letter/word spacing, drawer labels wrap instead of being cut off by the links' overflow clipping. */
+.workbench ::deep .mud-drawer .mud-nav-link-text,
+.workbench ::deep .account-button .mud-typography {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: start;
+}

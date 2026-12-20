@@ -59,7 +59,7 @@
             <Columns>
                 @if (detail.Count > 0)
                 {
-                    <HierarchyColumn T="ReportGridRow" />
+                    <HierarchyColumn T="ReportGridRow"><HeaderTemplate><MudText Typo="Typo.inherit" HtmlTag="span" Class="visually-hidden">Row details</MudText></HeaderTemplate></HierarchyColumn>
                 }
                 @foreach (var col in gridColumns)
                 {

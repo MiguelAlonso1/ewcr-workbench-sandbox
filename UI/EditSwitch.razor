@@ -26,7 +26,7 @@
     private RenderFragment Switch(bool labelled) =>
         @<MudSwitch T="bool" Value="Edit.IsEnabled" ValueChanged="Toggle" Disabled="!Edit.IsAvailable" Color="Color.Warning"
                     ThumbIcon="@(Edit.IsEnabled ? Icons.Material.Filled.Edit : Icons.Material.Filled.EditOff)"
-                    ThumbIconColor="@(Edit.IsEnabled ? Color.Warning : Color.Default)"
+                    ThumbIconColor="Color.Default"
                     Label="@(labelled ? "Editing" : null)" LabelPlacement="Placement.End" aria-label="Editing"
                     @key="resets" Class="edit-switch" />;
 

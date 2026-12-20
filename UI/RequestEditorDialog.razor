@@ -86,19 +86,19 @@
                                                MinDate="WriteRules.MinDate" MaxDate="WriteRules.MaxDate" />
                             </MudItem>
                             <MudItem xs="12" sm="6">
-                                <MudAutocomplete Margin="Margin.Dense" T="string" @bind-Value="Draft.Programmer" Label="Programmer" SearchFunc="Search" Clearable="true"
+                                <MudAutocomplete Margin="Margin.Dense" T="string" @bind-Value="Draft.Programmer" Label="Programmer" AdornmentAriaLabel="Show programmer suggestions" SearchFunc="Search" Clearable="true"
                                                  CoerceValue="true" MaxLength="50" Variant="Variant.Outlined" ResetValueOnEmptyText="true" />
                             </MudItem>
                             <MudItem xs="12" sm="6">
-                                <MudAutocomplete Margin="Margin.Dense" T="string" @bind-Value="Draft.PgmrPeerReviewer" Label="Peer reviewer" SearchFunc="Search" Clearable="true"
+                                <MudAutocomplete Margin="Margin.Dense" T="string" @bind-Value="Draft.PgmrPeerReviewer" Label="Peer reviewer" AdornmentAriaLabel="Show peer reviewer suggestions" SearchFunc="Search" Clearable="true"
                                                  CoerceValue="true" MaxLength="50" Variant="Variant.Outlined" ResetValueOnEmptyText="true" />
                             </MudItem>
                             <MudItem xs="12" sm="6">
-                                <MudAutocomplete Margin="Margin.Dense" T="string" @bind-Value="Draft.Lead" Label="Lead" SearchFunc="Search" Clearable="true"
+                                <MudAutocomplete Margin="Margin.Dense" T="string" @bind-Value="Draft.Lead" Label="Lead" AdornmentAriaLabel="Show lead suggestions" SearchFunc="Search" Clearable="true"
                                                  CoerceValue="true" MaxLength="50" Variant="Variant.Outlined" ResetValueOnEmptyText="true" />
                             </MudItem>
                             <MudItem xs="12" sm="6">
-                                <MudAutocomplete Margin="Margin.Dense" T="string" @bind-Value="Draft.AssignedTo" Label="Assigned to" SearchFunc="Search" Clearable="true"
+                                <MudAutocomplete Margin="Margin.Dense" T="string" @bind-Value="Draft.AssignedTo" Label="Assigned to" AdornmentAriaLabel="Show assigned to suggestions" SearchFunc="Search" Clearable="true"
                                                  CoerceValue="true" MaxLength="150" Variant="Variant.Outlined" ResetValueOnEmptyText="true" />
                             </MudItem>
                         </MudGrid>
@@ -115,11 +115,11 @@
                         <MudPaper Outlined="true" Class="pa-2" @key="row">
                             <MudGrid Spacing="1" Justify="Justify.FlexStart">
                                 <MudItem xs="12" sm="4">
-                                    <MudAutocomplete T="string" @bind-Value="row.UserName" Label="User" SearchFunc="Search" CoerceValue="true"
+                                    <MudAutocomplete T="string" @bind-Value="row.UserName" Label="User" AdornmentAriaLabel="Show user suggestions" SearchFunc="Search" CoerceValue="true"
                                                      MaxLength="50" Variant="Variant.Outlined" Margin="Margin.Dense" ResetValueOnEmptyText="true" />
                                 </MudItem>
                                 <MudItem xs="12" sm="3">
-                                    <MudAutocomplete T="string" @bind-Value="row.Role" Label="Role" SearchFunc="SearchRoles" CoerceValue="true"
+                                    <MudAutocomplete T="string" @bind-Value="row.Role" Label="Role" AdornmentAriaLabel="Show role suggestions" SearchFunc="SearchRoles" CoerceValue="true"
                                                      MaxLength="50" Variant="Variant.Outlined" Margin="Margin.Dense" ResetValueOnEmptyText="true" />
                                 </MudItem>
                                 <MudItem xs="6" sm="3">

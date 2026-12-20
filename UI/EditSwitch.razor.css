@@ -5,3 +5,6 @@
 .edit-switch-scope ::deep .edit-switch {
     white-space: nowrap;
 }
+
+/* When editing is on, the thumb is filled with the warning colour; draw its pencil icon in the warning contrast colour so it stays visible (WCAG 1.4.11). */
+.edit-switch-scope ::deep .mud-switch-base.mud-checked .mud-icon-root { color: var(--mud-palette-warning-text); }
