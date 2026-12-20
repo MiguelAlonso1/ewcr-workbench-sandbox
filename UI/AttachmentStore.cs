@@ -20,10 +20,25 @@ internal sealed record Attachment(string Path)
     };
 }
 
-internal sealed class AttachmentStore(int id, Connections source, bool example)
+internal sealed class AttachmentStore(int id, Connections source, bool example, string? root = null)
 {
     public const long MaxSize = 20 * 1024 * 1024;
-    private readonly string folder = Path.Combine(Account.Folder, "attachments", SourceKey(source, example), id.ToString());
+    private readonly string sourceFolder = Path.Combine(root ?? Path.Combine(Account.Folder, "attachments"), SourceKey(source, example));
+    private string folder => Path.Combine(sourceFolder, id.ToString());
+
+    /// <summary>
+    /// Call after the request is deleted. New EWCR numbers are MAX+1, so deleting the highest number lets the next new request
+    /// reuse it; moving the files to _deleted/&lt;id&gt;-&lt;utc&gt; keeps them recoverable without showing them on that unrelated request.
+    /// Returns the archive folder, or null when there was nothing to move.
+    /// </summary>
+    public string? ArchiveDeleted()
+    {
+        if (!Directory.Exists(folder)) return null;
+        var archive = Path.Combine(sourceFolder, "_deleted", $"{id}-{DateTime.UtcNow:yyyyMMddHHmmssfff}");
+        Directory.CreateDirectory(Path.GetDirectoryName(archive)!);
+        Directory.Move(folder, archive);
+        return archive;
+    }
 
     private static string SourceKey(Connections source, bool example)
     {

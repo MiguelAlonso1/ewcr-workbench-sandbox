@@ -144,6 +144,12 @@ public partial class Shell
     private void HandleWritten(WriteResult result)=>_=InvokeAsync(async()=>
     {
         var before=data;
+        if(result.Operation==WriteOperation.Delete)
+        {
+            try { new AttachmentStore(result.ReqId,connections,false).ArchiveDeleted(); }
+            catch(Exception ex) when(ex is IOException or UnauthorizedAccessException)
+            { Notify($"EWCR {result.ReqId} was deleted, but its local attachments could not be archived.",Severity.Warning); }
+        }
         await Reload();
         // Raised from a plain event, not an EventCallback: render explicitly so open views pick up the fresh request and its concurrency token.
         StateHasChanged();
