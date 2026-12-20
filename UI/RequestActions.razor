@@ -80,7 +80,7 @@
         var parameters = new DialogParameters<DeleteRequestDialog>
             { { x => x.ReqId, Request.Id }, { x => x.Title, Request.Title }, { x => x.Target, Edit.Target } };
         var dialog = await Dialogs.ShowAsync<DeleteRequestDialog>("Delete request", parameters,
-            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+            new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true });
         if ((await dialog.Result) is not { Canceled: false }) return;
         try
         {

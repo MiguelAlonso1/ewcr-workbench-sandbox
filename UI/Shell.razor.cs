@@ -244,9 +244,31 @@ public partial class Shell
     }
     private void Search(string? value)
     {
-        query=value??"";
+        value??="";
+        if(value==query) return;
+        query=value;
         selected=null;
         page=query.Length>0?"Search":"Dashboard";
+    }
+    // Suggestions as you type; Enter or "Search" keeps the full results page, picking a suggestion opens that request.
+    private Task<IEnumerable<Request>> Suggest(string? text, CancellationToken token)
+    {
+        var term=(text??"").Trim().Replace("EWCR ","",StringComparison.OrdinalIgnoreCase).TrimStart('#');
+        if(term.Length==0||data is null) return Task.FromResult(Enumerable.Empty<Request>());
+        return Task.FromResult<IEnumerable<Request>>(data.All
+            .Where(r=>r.Id.ToString(System.Globalization.CultureInfo.InvariantCulture).Contains(term,StringComparison.Ordinal)||
+                      r.Title.Contains(term,StringComparison.OrdinalIgnoreCase)||r.Developer.Contains(term,StringComparison.OrdinalIgnoreCase)||
+                      r.SystemName.Contains(term,StringComparison.OrdinalIgnoreCase))
+            .OrderBy(r=>r.Id.ToString(System.Globalization.CultureInfo.InvariantCulture).StartsWith(term,StringComparison.Ordinal)?0:1)
+            .ThenByDescending(r=>r.Id)
+            .Take(8).ToArray());
+    }
+    private async Task Pick(Request? request)
+    {
+        if(request is null) return;
+        query="";
+        page="Dashboard";
+        await Open(request.Id);
     }
     private async Task Open(int id)
     {

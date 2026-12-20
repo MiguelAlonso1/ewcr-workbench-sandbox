@@ -1,24 +1,24 @@
 @using MudBlazor
-<MudDialog>
+<MudDialog TitleClass="py-2 ps-4 pe-12" ContentClass="pt-1 pb-2 px-4" ActionsClass="px-4 pt-1 pb-3">
     <TitleContent>
         <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-            <MudIcon Icon="@Icons.Material.Filled.DeleteForever" Color="Color.Error" />
-            <MudText Typo="Typo.h6">Delete EWCR @ReqId?</MudText>
+            <MudIcon Icon="@Icons.Material.Filled.DeleteForever" Color="Color.Error" Size="Size.Small" />
+            <MudText Typo="Typo.subtitle1" HtmlTag="h2" Class="font-weight-bold">Delete EWCR @ReqId?</MudText>
         </MudStack>
     </TitleContent>
     <DialogContent>
-        <MudStack Spacing="3">
-            <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Icon="@Icons.Material.Filled.WarningAmber">
+        <MudStack Spacing="2">
+            <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Icon="@Icons.Material.Filled.WarningAmber">
                 This removes the request, its assignments, dates, milestones, history and obstacles from @Target.@if (Target != "Sample data") {<text> A safety copy is saved on this computer.</text>}
             </MudAlert>
-            <MudText>@Title</MudText>
+            <MudText Typo="Typo.body2">@Title</MudText>
             <MudTextField Margin="Margin.Dense" T="string" @bind-Value="typed" Label="@($"Type {ReqId} to confirm")" Variant="Variant.Outlined"
                           Immediate="true" AutoFocus="true" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Tag" />
         </MudStack>
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="Cancel" StartIcon="@Icons.Material.Filled.Close">Cancel</MudButton>
-        <MudButton OnClick="Confirm" Color="Color.Error" Variant="Variant.Filled" Disabled="@(typed?.Trim() != ReqId.ToString())"
+        <MudButton OnClick="Cancel" Size="Size.Small" StartIcon="@Icons.Material.Filled.Close">Cancel</MudButton>
+        <MudButton OnClick="Confirm" Color="Color.Error" Variant="Variant.Filled" Size="Size.Small" Disabled="@(typed?.Trim() != ReqId.ToString())"
                    StartIcon="@Icons.Material.Filled.DeleteOutline">Delete</MudButton>
     </DialogActions>
 </MudDialog>

@@ -15,14 +15,19 @@
         <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="2">
             @foreach (var tile in Tiles)
             {
-                <MudCard Outlined="true" Elevation="0" Class="@(scope == tile.Label ? "queue-tile queue-tile-selected" : "queue-tile")">
-                        <MudButton FullWidth="true" Class="queue-tile-button" OnClick="@(() => ChooseScope(tile.Label))" aria-pressed="@(scope == tile.Label ? "true" : "false")">
+                var count = RequestsFor(tile.Label).Count();
+                var selected = scope == tile.Label;
+                var empty = count == 0 && !selected;
+                <MudCard Outlined="true" Elevation="0" Class="@TileClass(selected, empty)">
+                        <MudButton FullWidth="true" Class="queue-tile-button" Disabled="@empty" OnClick="@(() => ChooseScope(tile.Label))"
+                                   aria-pressed="@(selected ? "true" : "false")"
+                                   title="@(empty ? $"No {tile.Label.ToLowerInvariant()} requests" : null)">
                             <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="pa-3 queue-tile-body">
                                 <MudStack Spacing="0">
                                     <MudText Typo="Typo.subtitle2">@(tile.Label == "Findings" && !Recorded ? "Findings · viewed" : tile.Label)</MudText>
-                                    <MudText Typo="Typo.h4" HtmlTag="p">@RequestsFor(tile.Label).Count()</MudText>
+                                    <MudText Typo="Typo.h4" HtmlTag="p">@count</MudText>
                                 </MudStack>
-                                <MudAvatar Color="@tile.Color" Variant="Variant.Outlined" Size="Size.Large">
+                                <MudAvatar Color="@(empty ? Color.Default : tile.Color)" Variant="Variant.Outlined" Size="Size.Large">
                                     <MudIcon Icon="@tile.Icon" />
                                 </MudAvatar>
                             </MudStack>
@@ -48,35 +53,51 @@
                      Elevation="0" Class="queue-grid" LoadingProgressColor="Color.Primary">
             <ToolBarContent>
                 <MudGrid Spacing="2" Class="queue-tools">
-                    <MudItem xs="12" md="3">
+                    <MudItem xs="12" md="4">
                         <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
                             <MudIcon Icon="@Icons.Material.Outlined.ListAlt" Color="Color.Primary" />
                             <MudStack Spacing="0">
                                 <MudText Typo="Typo.h6" HtmlTag="h2">@QueueHeading</MudText>
                                 <MudText Typo="Typo.caption" Color="Color.Secondary">@RequestCount</MudText>
                             </MudStack>
-
                         </MudStack>
                     </MudItem>
-                    <MudItem xs="12" md="3">
+                    <MudItem xs="12" md="8">
                         <MudTextField T="string" Value="@search" ValueChanged="SearchChanged" Immediate="true" DebounceInterval="250"
                                       Placeholder="Search this list" aria-label="Search this list" Adornment="Adornment.Start"
                                       AdornmentIcon="@Icons.Material.Outlined.Search" Clearable="true" Margin="Margin.Dense"
                                       Variant="Variant.Outlined" Class="queue-search" />
                     </MudItem>
-                    @if (IsCurrentWork)
-                    {
-                        <MudItem xs="12" sm="4" md="2">
-                            <MudSelect T="bool" Label="My role" Variant="Variant.Outlined" Margin="Margin.Dense"
+                    <MudItem xs="12" sm="6" md="3">
+                        @if (ShowsRole)
+                        {
+                            <MudSelect T="string" Label="My role" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true"
                                        AdornmentIcon="@Icons.Material.Outlined.Badge" Adornment="Adornment.Start"
-                                       Value="@programmerOnly" ValueChanged="SelectRole">
-                                <MudSelectItem T="bool" Value="@false">All current roles</MudSelectItem>
-                                <MudSelectItem T="bool" Value="@true">Programmer only</MudSelectItem>
+                                       ToStringFunc="@(value => value == AllValues ? "All my roles" : value)"
+                                       Value="@role" ValueChanged="SelectRole">
+                                <MudSelectItem T="string" Value="@AllValues">All my roles</MudSelectItem>
+                                @foreach (var name in Roles)
+                                {
+                                    <MudSelectItem T="string" Value="@name">@name</MudSelectItem>
+                                }
                             </MudSelect>
-                        </MudItem>
-                    }
-                    <MudItem xs="12" sm="@(IsCurrentWork ? 4 : 6)" md="@(IsCurrentWork ? 2 : 3)">
-                        <MudSelect T="string" Label="System" Variant="Variant.Outlined" Margin="Margin.Dense"
+                        }
+                        else
+                        {
+                            <MudSelect T="string" Label="Developer" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true"
+                                       AdornmentIcon="@Icons.Material.Outlined.Person" Adornment="Adornment.Start"
+                                       ToStringFunc="@(value => value == AllValues ? "All developers" : value)"
+                                       Value="@developer" ValueChanged="SelectDeveloper">
+                                <MudSelectItem T="string" Value="@AllValues">All developers</MudSelectItem>
+                                @foreach (var name in Developers)
+                                {
+                                    <MudSelectItem T="string" Value="@name">@name</MudSelectItem>
+                                }
+                            </MudSelect>
+                        }
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="3">
+                        <MudSelect T="string" Label="System" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true"
                                    Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Dns"
                                    ToStringFunc="@(value => value == AllValues ? "All systems" : value)"
                                    Value="@system" ValueChanged="SelectSystem">
@@ -87,13 +108,25 @@
                             }
                         </MudSelect>
                     </MudItem>
-                    <MudItem xs="12" sm="@(IsCurrentWork ? 4 : 6)" md="@(IsCurrentWork ? 2 : 3)">
-                        <MudSelect T="string" Label="Status" Variant="Variant.Outlined" Margin="Margin.Dense"
+                    <MudItem xs="12" sm="6" md="3">
+                        <MudSelect T="string" Label="Status" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true"
                                    Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Flag"
                                    ToStringFunc="@(value => value == AllValues ? "All statuses" : value)"
                                    Value="@status" ValueChanged="SelectStatus">
                             <MudSelectItem T="string" Value="@AllValues">All statuses</MudSelectItem>
                             @foreach (var name in Statuses)
+                            {
+                                <MudSelectItem T="string" Value="@name">@name</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="3">
+                        <MudSelect T="string" Label="Target" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true"
+                                   Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Event"
+                                   ToStringFunc="@(value => value == AllValues ? "Any target date" : value)"
+                                   Value="@due" ValueChanged="SelectDue">
+                            <MudSelectItem T="string" Value="@AllValues">Any target date</MudSelectItem>
+                            @foreach (var name in DueChoices)
                             {
                                 <MudSelectItem T="string" Value="@name">@name</MudSelectItem>
                             }

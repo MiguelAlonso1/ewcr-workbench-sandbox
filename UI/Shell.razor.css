@@ -42,15 +42,27 @@
 .workbench ::deep .mud-drawer .current .mud-nav-link .mud-nav-link-icon {
     color: var(--mud-palette-primary);
 }
+/* Desktop: the navigation toggle sits at the top of the drawer it collapses, level with the app bar. */
+.workbench ::deep .drawer-toggle {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--mud-appbar-height);
+    padding-inline: 10px;
+    color: var(--mud-palette-drawer-icon);
+}
+.workbench ::deep .collapsed .drawer-toggle {
+    justify-content: center;
+    padding-inline: 0;
+}
 .workbench ::deep .brand {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 24px 18px;
+    padding: 8px 18px 20px;
 }
 .workbench ::deep .collapsed .brand {
     justify-content: center;
-    padding: 24px 0;
+    padding: 8px 0 20px;
 }
 .workbench ::deep .account-button .mud-button-label {
     justify-content: flex-start;
@@ -86,3 +98,7 @@
     overflow-wrap: anywhere;
     text-align: start;
 }
+
+/* Global search suggestions: long titles wrap instead of widening the list. */
+.workbench ::deep .search-hit { min-inline-size: 0; }
+.workbench ::deep .search-hit-text { min-inline-size: 0; overflow-wrap: anywhere; }

@@ -3,11 +3,11 @@
 
 @* Scope anchor for RequestEditorDialog.razor.css (display: contents, no layout effect). *@
 <div class="editor-scope">
-    <MudDialog>
+    <MudDialog TitleClass="py-2 ps-4 pe-12" ContentClass="pt-1 pb-2 px-4" ActionsClass="px-4 pt-1 pb-3">
         <TitleContent>
             <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-                <MudIcon Icon="@(IntSysId is null ? Icons.Material.Filled.AddCircleOutline : Icons.Material.Filled.Edit)" Color="Color.Primary" />
-                <MudText Typo="Typo.h6">@(IntSysId is null ? "New request" : "Edit request")</MudText>
+                <MudIcon Icon="@(IntSysId is null ? Icons.Material.Filled.AddCircleOutline : Icons.Material.Filled.Edit)" Color="Color.Primary" Size="Size.Small" />
+                <MudText Typo="Typo.subtitle1" HtmlTag="h2" Class="font-weight-bold">@(IntSysId is null ? "New request" : "Edit request")</MudText>
             </MudStack>
         </TitleContent>
         <DialogContent>
@@ -23,7 +23,7 @@
             }
             else
             {
-                <MudStack Spacing="3">
+                <MudStack Spacing="2">
                     @if (IsLive)
                     {
                         <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true">Saving writes directly to live ACRS (@Target).</MudAlert>
@@ -37,17 +37,17 @@
                             }
                         </MudAlert>
                     }
-                    <MudForm @ref="form" Spacing="2">
-                        <MudGrid Spacing="2">
+                    <MudForm @ref="form" Spacing="0">
+                        <MudGrid Spacing="1">
                             <MudItem xs="12">
                                 <MudTextField Margin="Margin.Dense" T="string" @bind-Value="Draft.SimpleDesc" Label="Description" Required="true"
                                               RequiredError="Description is required" MaxLength="175" Counter="175" Immediate="true"
-                                              Variant="Variant.Outlined" Lines="2" Sizing="InputSizing.Auto"
+                                              Variant="Variant.Outlined" Lines="1" MaxLines="4" Sizing="InputSizing.Auto"
                                               Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Notes" />
                             </MudItem>
                             <MudItem xs="12" sm="6">
                                 <MudSelect Margin="Margin.Dense" T="string" Value="Draft.System" ValueChanged="SystemChanged" Label="System" Required="true"
-                                           RequiredError="System is required" Disabled="@(IntSysId is not null)" Variant="Variant.Outlined"
+                                           RequiredError="System is required" Disabled="@(IntSysId is not null)" Variant="Variant.Outlined" Dense="true"
                                            AdornmentIcon="@Icons.Material.Filled.Dns" Adornment="Adornment.Start">
                                     @foreach (var system in Merge(systems, Draft.System))
                                     {
@@ -57,7 +57,7 @@
                             </MudItem>
                             <MudItem xs="12" sm="6">
                                 <MudSelect Margin="Margin.Dense" T="string" @bind-Value="Draft.Status" Label="Status" Required="true" RequiredError="Status is required"
-                                           Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Flag">
+                                           Variant="Variant.Outlined" Dense="true" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Flag">
                                     @foreach (var status in Merge(statuses, Draft.Status))
                                     {
                                         <MudSelectItem T="string" Value="@status">@status</MudSelectItem>
@@ -65,7 +65,7 @@
                                 </MudSelect>
                             </MudItem>
                             <MudItem xs="12" sm="4">
-                                <MudSelect Margin="Margin.Dense" T="string" @bind-Value="Draft.Environment" Label="Environment" Clearable="true" Variant="Variant.Outlined">
+                                <MudSelect Margin="Margin.Dense" T="string" @bind-Value="Draft.Environment" Label="Environment" Clearable="true" Variant="Variant.Outlined" Dense="true">
                                     @foreach (var value in Merge(environments, Draft.Environment))
                                     {
                                         <MudSelectItem T="string" Value="@value">@value</MudSelectItem>
@@ -73,7 +73,7 @@
                                 </MudSelect>
                             </MudItem>
                             <MudItem xs="12" sm="4">
-                                <MudSelect Margin="Margin.Dense" T="string" @bind-Value="Draft.ReqState" Label="State" Variant="Variant.Outlined">
+                                <MudSelect Margin="Margin.Dense" T="string" @bind-Value="Draft.ReqState" Label="State" Variant="Variant.Outlined" Dense="true">
                                     @foreach (var value in Merge(states, Draft.ReqState))
                                     {
                                         <MudSelectItem T="string" Value="@value">@value</MudSelectItem>
@@ -105,14 +105,14 @@
                     </MudForm>
 
                     <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-                        <MudIcon Icon="@Icons.Material.Filled.Groups" Color="Color.Secondary" />
-                        <MudText Typo="Typo.subtitle1">Assignments</MudText>
+                        <MudIcon Icon="@Icons.Material.Filled.Groups" Color="Color.Secondary" Size="Size.Small" />
+                        <MudText Typo="Typo.subtitle2" HtmlTag="h3">Assignments</MudText>
                         <MudSpacer />
                         <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.PersonAdd" OnClick="AddAssignment">Add</MudButton>
                     </MudStack>
                     @foreach (var row in Draft.Assignments!)
                     {
-                        <MudPaper Outlined="true" Class="pa-2" @key="row">
+                        <MudPaper Outlined="true" Class="px-2 py-1" @key="row">
                             <MudGrid Spacing="1" Justify="Justify.FlexStart">
                                 <MudItem xs="12" sm="4">
                                     <MudAutocomplete T="string" @bind-Value="row.UserName" Label="User" AdornmentAriaLabel="Show user suggestions" SearchFunc="Search" CoerceValue="true"
@@ -146,8 +146,8 @@
             }
         </DialogContent>
         <DialogActions>
-            <MudButton OnClick="Cancel" Disabled="saving" StartIcon="@Icons.Material.Filled.Close">Cancel</MudButton>
-            <MudButton OnClick="Save" Color="Color.Primary" Variant="Variant.Filled" Disabled="@(loading || saving)"
+            <MudButton OnClick="Cancel" Disabled="saving" Size="Size.Small" StartIcon="@Icons.Material.Filled.Close">Cancel</MudButton>
+            <MudButton OnClick="Save" Color="Color.Primary" Variant="Variant.Filled" Size="Size.Small" Disabled="@(loading || saving)"
                        StartIcon="@Icons.Material.Filled.Save">@(IntSysId is null ? "Create" : "Save")</MudButton>
         </DialogActions>
     </MudDialog>

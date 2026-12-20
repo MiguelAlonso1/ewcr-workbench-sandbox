@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using System.Globalization;
 using MudBlazor;
 
 namespace Workbench;
@@ -32,7 +33,9 @@ public partial class QueueView
     private string system = AllValues;
     private string status = AllValues;
     private string search = "";
-    private bool programmerOnly;
+    private string role = AllValues;
+    private string due = AllValues;
+    private string developer = AllValues;
     private bool compact;
     private int total;
     private (string Page, string Query, Requests Data) previous;
@@ -46,7 +49,7 @@ public partial class QueueView
         ? $" (ACRS user {Data.UserName})"
         : "";
     private string SearchTerm => search.Trim().Replace("EWCR ", "", StringComparison.OrdinalIgnoreCase).TrimStart('#');
-    private bool HasFilters => system != AllValues || status != AllValues || programmerOnly || search.Length > 0 ||
+    private bool HasFilters => system != AllValues || status != AllValues || role != AllValues || due != AllValues || developer != AllValues || search.Length > 0 ||
         (grid?.FilterDefinitions.Count ?? 0) > 0;
     private IEnumerable<string> Systems => Data.All.Select(request => request.SystemName).Where(value => value.Length > 0).Distinct().Order();
     private IEnumerable<string> Statuses => Data.All.Select(request => request.Status).Where(value => value.Length > 0).Distinct().Order();
@@ -54,9 +57,31 @@ public partial class QueueView
     private IEnumerable<QueueRow> FilteredRows => RequestsFor(ActiveQueue).Select(ToRow).Where(row =>
         (system == AllValues || row.System == system) &&
         (status == AllValues || row.Status == status) &&
-        (!IsCurrentWork || !programmerOnly || row.Roles.Contains("Programmer", StringComparer.OrdinalIgnoreCase)) &&
-        $"{row.Id} {row.Title} {row.Developer} {row.Status} {row.System} {row.MyRole} {row.Description}"
+        (!ShowsRole || role == AllValues || row.Roles.Contains(role, StringComparer.OrdinalIgnoreCase)) &&
+        (ShowsRole || developer == AllValues || row.Developer == developer) &&
+        MatchesDue(row) &&
+        $"{row.Id} {row.Title} {row.Developer} {row.Status} {row.System} {row.MyRole} {row.Description} {TargetText(row.Target)}"
             .Contains(SearchTerm, StringComparison.OrdinalIgnoreCase));
+
+    public static readonly string[] DueChoices = ["Overdue", "Due in 7 days", "Due in 30 days", "No target date"];
+
+    // Quick-filter choices come from the queue's own rows, so every choice matches at least one request.
+    private IEnumerable<string> Roles => RequestsFor(ActiveQueue).Select(ToRow).SelectMany(row => row.Roles).Distinct().Order();
+    private IEnumerable<string> Developers => RequestsFor(ActiveQueue).Select(request => request.Developer).Where(value => value.Length > 0).Distinct().Order();
+
+    private static string TileClass(bool selected, bool empty) =>
+        selected ? "queue-tile queue-tile-selected" : empty ? "queue-tile queue-tile-empty" : "queue-tile";
+
+    private static string TargetText(DateTime? target) => target?.ToString("MMM d, yyyy", CultureInfo.InvariantCulture) ?? "";
+
+    private bool MatchesDue(QueueRow row) => due switch
+    {
+        "Overdue" => row.Late,
+        "Due in 7 days" => row.Target is { } target && target.Date >= Data.Today.Date && target.Date <= Data.Today.Date.AddDays(7),
+        "Due in 30 days" => row.Target is { } target && target.Date >= Data.Today.Date && target.Date <= Data.Today.Date.AddDays(30),
+        "No target date" => row.Target is null,
+        _ => true
+    };
 
     protected override void OnParametersSet()
     {
@@ -67,7 +92,7 @@ public partial class QueueView
         previous = (Page, Query, Data);
         scope = Current;
         system = status = AllValues;
-        programmerOnly = false;
+        role = due = developer = AllValues;
         if (queryChanged || previous.Page != Page)
             search = Query;
     }
@@ -181,7 +206,7 @@ public partial class QueueView
         scope = value;
         system = status = AllValues;
         search = "";
-        programmerOnly = false;
+        role = due = developer = AllValues;
         if (grid is not null)
             await grid.ClearFiltersAsync();
         await ReloadFromStart();
@@ -205,9 +230,21 @@ public partial class QueueView
         return ReloadFromStart();
     }
 
-    private Task SelectRole(bool value)
+    private Task SelectRole(string? value)
     {
-        programmerOnly = value;
+        role = string.IsNullOrEmpty(value) ? AllValues : value;
+        return ReloadFromStart();
+    }
+
+    private Task SelectDeveloper(string? value)
+    {
+        developer = string.IsNullOrEmpty(value) ? AllValues : value;
+        return ReloadFromStart();
+    }
+
+    private Task SelectDue(string? value)
+    {
+        due = string.IsNullOrEmpty(value) ? AllValues : value;
         return ReloadFromStart();
     }
 
@@ -215,7 +252,7 @@ public partial class QueueView
     {
         system = status = AllValues;
         search = "";
-        programmerOnly = false;
+        role = due = developer = AllValues;
         if (grid is not null)
             await grid.ClearFiltersAsync();
         await ReloadFromStart();

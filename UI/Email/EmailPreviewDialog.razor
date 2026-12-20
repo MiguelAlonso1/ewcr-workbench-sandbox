@@ -4,11 +4,11 @@
 
 @* Scope anchor for EmailPreviewDialog.razor.css: Blazor CSS isolation only marks raw elements, so rules hang off this wrapper (display: contents, no layout effect). *@
 <div class="preview-scope">
-    <MudDialog>
+    <MudDialog TitleClass="py-2 ps-4 pe-12" ContentClass="pt-1 pb-2 px-4" ActionsClass="px-4 pt-1 pb-3">
         <TitleContent>
             <MudStack Row AlignItems="AlignItems.Center" Spacing="2">
-                <MudIcon Icon="@Icons.Material.Filled.Outbox" Color="Color.Primary" />
-                <MudText Typo="Typo.h6">Send notification emails</MudText>
+                <MudIcon Icon="@Icons.Material.Filled.Outbox" Color="Color.Primary" Size="Size.Small" />
+                <MudText Typo="Typo.subtitle1" HtmlTag="h2" Class="font-weight-bold">Send notification emails</MudText>
             </MudStack>
         </TitleContent>
         <DialogContent>
@@ -83,8 +83,8 @@
             </MudStack>
         </DialogContent>
         <DialogActions>
-            <MudButton OnClick="Skip" StartIcon="@Icons.Material.Filled.Block">Skip emails</MudButton>
-            <MudButton OnClick="Send" Color="Color.Primary" Variant="Variant.Filled" Disabled="@(selected.Count == 0)"
+            <MudButton OnClick="Skip" Size="Size.Small" StartIcon="@Icons.Material.Filled.Block">Skip emails</MudButton>
+            <MudButton OnClick="Send" Color="Color.Primary" Variant="Variant.Filled" Size="Size.Small" Disabled="@(selected.Count == 0)"
                        StartIcon="@Icons.Material.Filled.Send">Send @selected.Count</MudButton>
         </DialogActions>
     </MudDialog>

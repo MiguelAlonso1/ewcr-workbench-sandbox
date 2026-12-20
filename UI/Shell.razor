@@ -13,10 +13,24 @@
 <MudBreakpointProvider OnBreakpointChanged="BreakpointChanged">
 <MudLayout>
     <MudAppBar Elevation="0" Class="toolbar" Dense="@isMobile">
-        <MudIconButton Icon="@Icons.Material.Filled.Menu" Edge="Edge.Start" Color="Color.Inherit" title="@MenuLabel" aria-label="@MenuLabel" OnClick="ToggleDrawer" />
-        <MudTextField T="string" Class="search" Value="@query" ValueChanged="Search" Immediate="true" DebounceInterval="180"
-                      Placeholder="Search EWCR" aria-label="Search all requests" Adornment="Adornment.Start"
-                      AdornmentIcon="@Icons.Material.Outlined.Search" Clearable="true" Margin="Margin.Dense" Variant="Variant.Outlined" />
+        @if(isMobile){<MudIconButton Icon="@Icons.Material.Filled.Menu" Edge="Edge.Start" Color="Color.Inherit" title="@MenuLabel" aria-label="@MenuLabel" OnClick="ToggleDrawer" />}
+        <MudAutocomplete T="Request" Class="search" Text="@query" TextChanged="Search" Value="@null" ValueChanged="Pick"
+                         SearchFunc="Suggest" ToStringFunc="@(_ => "")"
+                         DebounceInterval="180" MaxItems="8" Dense="true" CoerceText="false" CoerceValue="false" ResetValueOnEmptyText="true"
+                         SelectValueOnTab="false" ShowProgressIndicator="false" Placeholder="Search EWCR" aria-label="Search all requests"
+                         Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentAriaLabel="Search"
+                         Clearable="true" OnClearButtonClick="@(() => Search(""))" Margin="Margin.Dense" Variant="Variant.Outlined">
+            <ItemTemplate Context="item">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="search-hit">
+                    <MudText Typo="Typo.body2" Class="font-weight-bold">@item.Id</MudText>
+                    <MudStack Spacing="0" Class="search-hit-text">
+                        <MudText Typo="Typo.body2">@item.Title</MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">@item.Status · @(item.SystemName.Length > 0 ? item.SystemName : "No system") · @item.Developer</MudText>
+                    </MudStack>
+                </MudStack>
+            </ItemTemplate>
+            <NoItemsTemplate><MudText Typo="Typo.body2" Class="px-4 py-2">No matching requests</MudText></NoItemsTemplate>
+        </MudAutocomplete>
         <MudSpacer />
         <EditSwitch Compact="true" />
         <MudChip T="string" Class="d-none d-lg-flex" Color="Color.Info" Size="Size.Small" Icon="@Icons.Material.Outlined.Storage">@connections.Label</MudChip>
@@ -54,6 +68,13 @@
     </MudAppBar>
     <MudDrawer Open="@DrawerOpen" OpenChanged="SetDrawer" Variant="@(isMobile?DrawerVariant.Temporary:DrawerVariant.Mini)" OpenMiniOnHover="false"
                ClipMode="DrawerClipMode.Never" Elevation="0" Class="@(drawerFull?"":"collapsed")">
+        @if(!isMobile)
+        {
+            <div class="drawer-toggle">
+                <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" title="@MenuLabel" aria-label="@MenuLabel"
+                               aria-expanded="@(drawerFull ? "true" : "false")" OnClick="ToggleDrawer" />
+            </div>
+        }
         <MudDrawerHeader Class="brand">
             <MudAvatar Color="Color.Primary" Variant="Variant.Filled" Rounded="true"><MudIcon Icon="@Icons.Material.Filled.Layers" /></MudAvatar>
             @if(drawerFull)
@@ -159,7 +180,7 @@
         </MudContainer>
     </MudMainContent>
     @* Long pages (queues, reports, request detail): a floating button appears after scrolling down and returns to the top. *@
-    <MudScrollToTop TopOffset="400" Class="scroll-top">
+    <MudScrollToTop TopOffset="150" Class="scroll-top">
         <MudTooltip Text="Back to top" Placement="Placement.Left">
             <MudFab Color="Color.Primary" Size="Size.Medium" StartIcon="@Icons.Material.Filled.KeyboardArrowUp" aria-label="Back to top" />
         </MudTooltip>

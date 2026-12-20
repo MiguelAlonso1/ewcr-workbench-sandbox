@@ -11,6 +11,18 @@
     background: var(--mud-palette-primary-hover);
 }
 
+.queue ::deep .queue-tile-empty {
+    border-style: dashed;
+    background: var(--mud-palette-action-disabled-background);
+}
+
+.queue ::deep .queue-tile-empty .queue-tile-button,
+.queue ::deep .queue-tile-empty .mud-avatar {
+    color: var(--mud-palette-text-disabled);
+    border-color: var(--mud-palette-text-disabled);
+    cursor: not-allowed;
+}
+
 .queue ::deep .queue-tile-button {
     padding: 0;
     text-transform: none;

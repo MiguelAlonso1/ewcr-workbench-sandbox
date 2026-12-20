@@ -44,6 +44,10 @@
                         <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Custom.FileFormats.FileDocument" Disabled="@CannotExport" OnClick='() => SaveExport("csv")'>CSV</MudButton>
                         <MudButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Success" StartIcon="@Icons.Custom.FileFormats.FileExcel" Disabled="@CannotExport" OnClick='() => SaveExport("xlsx")'>Excel</MudButton>
                     </MudStack>
+                    @if (ViewBar is not null)
+                    {
+                        <div class="report-toolbar-row">@ViewBar</div>
+                    }
                     @if (FilterBar is not null)
                     {
                         <div class="report-toolbar-row">@FilterBar</div>
@@ -128,6 +132,8 @@
     [Parameter] public ReportExportInfo Info { get; set; } = new("", "", "");
     [Parameter] public EventCallback<int> Open { get; set; }
     [Parameter] public EventCallback<IReadOnlyList<ReportRow>> VisibleChanged { get; set; }
+    /// <summary>Report definition row in the grid toolbar: view preset, saved ACRS report, group by, definition summary.</summary>
+    [Parameter] public RenderFragment? ViewBar { get; set; }
     /// <summary>Always-visible filter row in the grid toolbar (quick dates, active filter chips).</summary>
     [Parameter] public RenderFragment? FilterBar { get; set; }
     /// <summary>Field criteria, advanced filters and columns, expanded from the toolbar's Filters button.</summary>

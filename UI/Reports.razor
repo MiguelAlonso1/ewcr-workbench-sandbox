@@ -34,94 +34,100 @@
         {
             <MudProgressLinear Indeterminate="true" Color="Color.Primary" aria-label="Updating report" />
         }
-        <MudPaper Outlined="true" Elevation="0" Class="pa-4">
-            <MudGrid Spacing="2">
-                <MudItem xs="12" sm="6" md="4">
-                    <MudSelect T="string" Label="View" Value="@preset" ValueChanged="ChangePreset" Variant="Variant.Outlined" Margin="Margin.Dense"
-                               Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Visibility">
-                        @foreach (var option in Presets)
-                        {
-                            <MudSelectItem T="string" Value="@option">@option</MudSelectItem>
-                        }
-                    </MudSelect>
-                </MudItem>
-                <MudItem xs="12" sm="6" md="4">
-                    <MudSelect T="int" Label="Saved ACRS report" Value="@(saved?.Id ?? 0)" ValueChanged="SelectSaved" Variant="Variant.Outlined" Margin="Margin.Dense"
-                               Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Summarize">
-                        <MudSelectItem T="int" Value="0">Select a report</MudSelectItem>
-                        @foreach (var set in source.Saved.GroupBy(x => x.Type == "O" ? x.Org : x.Owner))
-                        {
-                            @foreach (var report in set)
+        @* Two tabs instead of one long page: the grid (with every control that defines and filters it in its toolbar) and the summary built from the same filtered rows.
+           KeepPanelsAlive keeps the grid mounted so the summary always reflects its current filters. *@
+        <MudTabs Outlined="true" Rounded="true" Border="true" ApplyEffectsToContainer="true" KeepPanelsAlive="true" TabPanelsClass="pa-0" @bind-ActivePanelIndex="tab">
+            <MudTabPanel Text="Results" Icon="@Icons.Material.Outlined.TableView">
+                <SafeRegion Name="The results grid" ResetKey="@rows">
+                    <ReportGrid Source="source" Data="Data" Rows="rows" Columns="columns" Sorts="sorts" Group="@group" Runnable="runnable" Loading="busy" Search="@search" SearchChanged="SearchChanged"
+                                Info="@ExportInfo()" Open="Open" VisibleChanged="GridVisibleChanged" ActiveFilters="@(criteria.Chips().Count() + filters.Count)">
+                        <ViewBar>
+                            <MudGrid Spacing="2">
+                                <MudItem xs="12" sm="6" md="4">
+                                    <MudSelect T="string" Label="View" Value="@preset" ValueChanged="ChangePreset" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                               Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Visibility">
+                                        @foreach (var option in Presets)
+                                        {
+                                            <MudSelectItem T="string" Value="@option">@option</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                </MudItem>
+                                <MudItem xs="12" sm="6" md="4">
+                                    <MudSelect T="int" Label="Saved ACRS report" Value="@(saved?.Id ?? 0)" ValueChanged="SelectSaved" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                               Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Summarize">
+                                        <MudSelectItem T="int" Value="0">Select a report</MudSelectItem>
+                                        @foreach (var set in source.Saved.GroupBy(x => x.Type == "O" ? x.Org : x.Owner))
+                                        {
+                                            @foreach (var report in set)
+                                            {
+                                                <MudSelectItem T="int" Value="@report.Id">@(string.IsNullOrWhiteSpace(set.Key) ? report.Name : $"{set.Key} · {report.Name}")</MudSelectItem>
+                                            }
+                                        }
+                                    </MudSelect>
+                                </MudItem>
+                                <MudItem xs="12" sm="12" md="4">
+                                    <MudSelect T="string" Label="Group by" Value="@group" ValueChanged="ChangeGroup" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
+                                               Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.AccountTree">
+                                        <MudSelectItem T="string" Value="@string.Empty">None</MudSelectItem>
+                                        @foreach (var field in source.Fields.Values.OrderBy(x => x.Label))
+                                        {
+                                            <MudSelectItem T="string" Value="@field.Key">@field.Label</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                </MudItem>
+                            </MudGrid>
+                            @if (saved is not null)
                             {
-                                <MudSelectItem T="int" Value="@report.Id">@(string.IsNullOrWhiteSpace(set.Key) ? report.Name : $"{set.Key} · {report.Name}")</MudSelectItem>
+                                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Wrap="Wrap.Wrap" Class="mt-2">
+                                    <MudIcon Icon="@Icons.Material.Outlined.Summarize" Size="Size.Small" Color="Color.Primary" aria-hidden="true" />
+                                    <MudText Typo="Typo.subtitle2">@saved.Name</MudText>
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">@saved.Owner @saved.Org · Last run @saved.Last.Split('T')[0] · @saved.Views views · @Definition()</MudText>
+                                </MudStack>
                             }
-                        }
-                    </MudSelect>
-                </MudItem>
-                <MudItem xs="12" sm="12" md="4">
-                    <MudSelect T="string" Label="Group by" Value="@group" ValueChanged="ChangeGroup" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
-                               Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.AccountTree">
-                        <MudSelectItem T="string" Value="@string.Empty">None</MudSelectItem>
-                        @foreach (var field in source.Fields.Values.OrderBy(x => x.Label))
-                        {
-                            <MudSelectItem T="string" Value="@field.Key">@field.Label</MudSelectItem>
-                        }
-                    </MudSelect>
-                </MudItem>
-            </MudGrid>
-        </MudPaper>
-        @if (saved is not null)
-        {
-            <MudPaper Outlined="true" Elevation="0" Class="pa-4">
-                <MudStack Spacing="1">
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
-                        <MudIcon Icon="@Icons.Material.Outlined.Summarize" Size="Size.Small" Color="Color.Primary" />
-                        <MudText Typo="Typo.subtitle1">@saved.Name</MudText>
-                    </MudStack>
-                    <MudText Typo="Typo.body2">@saved.Owner @saved.Org · Last run @saved.Last.Split('T')[0] · @saved.Views views</MudText>
-                    <MudText Typo="Typo.body2">@Definition()</MudText>
-                </MudStack>
-            </MudPaper>
-        }
-        @if (warnings.Count > 0)
-        {
-            <MudExpansionPanels Outlined="true" Elevation="0">
-                <MudExpansionPanel Icon="@Icons.Material.Outlined.WarningAmber" Text="@($"{warnings.Count} unsupported definition parts{(!runnable ? " · Cannot run this report" : "")}")">
-                    @foreach (var warning in warnings)
-                    {
-                        <MudText Typo="Typo.body2">@warning</MudText>
-                    }
-                </MudExpansionPanel>
-            </MudExpansionPanels>
-        }
-        @if (busy)
-        {
-            <MudGrid Spacing="2">
-                @for (var i = 0; i < 8; i++)
+                            @if (warnings.Count > 0)
+                            {
+                                <MudExpansionPanels Outlined="true" Elevation="0" Dense="true" Class="mt-2">
+                                    <MudExpansionPanel Icon="@Icons.Material.Outlined.WarningAmber" Text="@($"{warnings.Count} unsupported definition parts{(!runnable ? " · Cannot run this report" : "")}")">
+                                        @foreach (var warning in warnings)
+                                        {
+                                            <MudText Typo="Typo.body2">@warning</MudText>
+                                        }
+                                    </MudExpansionPanel>
+                                </MudExpansionPanels>
+                            }
+                        </ViewBar>
+                        <FilterBar><ReportFilters Source="source" Criteria="criteria" Changed="Recompute" /></FilterBar>
+                        <FilterPanel>
+                            <ReportFilters Source="source" Criteria="criteria" Changed="Recompute" Fields="true" />
+                            <ReportBuilder Source="source" Filters="filters" Columns="columns" Views="views" ViewName="@viewName" Changed="Recompute" SaveView="SaveView" LoadView="LoadView" />
+                        </FilterPanel>
+                    </ReportGrid>
+                </SafeRegion>
+            </MudTabPanel>
+            <MudTabPanel Text="Summary" Icon="@Icons.Material.Outlined.Insights">
+                <MudStack Spacing="3" Class="pa-3">
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">Metrics and charts for the @visible.Count rows that match the Results tab's view and filters.</MudText>
+                @if (busy)
                 {
-                    <MudItem xs="6" sm="4" md="3"><MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="74px" /></MudItem>
+                    <MudGrid Spacing="2">
+                        @for (var i = 0; i < 8; i++)
+                        {
+                            <MudItem xs="6" sm="4" md="3"><MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="74px" /></MudItem>
+                        }
+                    </MudGrid>
                 }
-            </MudGrid>
-        }
-        else
-        {
-            <SafeRegion Name="Metrics and charts" ResetKey="@visible">
-                <MudStack Spacing="3">
-                    <ReportMetrics Source="source" Rows="visible" />
-                    <ReportCharts Source="source" Rows="visible" />
+                else
+                {
+                    <SafeRegion Name="Metrics and charts" ResetKey="@visible">
+                        <MudStack Spacing="3">
+                            <ReportMetrics Source="source" Rows="visible" />
+                            <ReportCharts Source="source" Rows="visible" />
+                        </MudStack>
+                    </SafeRegion>
+                }
                 </MudStack>
-            </SafeRegion>
-        }
-        <SafeRegion Name="The results grid" ResetKey="@rows">
-            <ReportGrid Source="source" Data="Data" Rows="rows" Columns="columns" Sorts="sorts" Group="@group" Runnable="runnable" Loading="busy" Search="@search" SearchChanged="SearchChanged"
-                        Info="@ExportInfo()" Open="Open" VisibleChanged="GridVisibleChanged" ActiveFilters="@(criteria.Chips().Count() + filters.Count)">
-                <FilterBar><ReportFilters Source="source" Criteria="criteria" Changed="Recompute" /></FilterBar>
-                <FilterPanel>
-                    <ReportFilters Source="source" Criteria="criteria" Changed="Recompute" Fields="true" />
-                    <ReportBuilder Source="source" Filters="filters" Columns="columns" Views="views" ViewName="@viewName" Changed="Recompute" SaveView="SaveView" LoadView="LoadView" />
-                </FilterPanel>
-            </ReportGrid>
-        </SafeRegion>
+            </MudTabPanel>
+        </MudTabs>
     }
     else if (notice.Length > 0)
     {
@@ -148,6 +154,7 @@
     private List<ReportView> views = [];
     private string search = "", group = "", viewName = "", preset = "All requests", notice = "", viewPath = "";
     private bool loading = true, busy, runnable = true;
+    private int tab;
 
     protected override async Task OnInitializedAsync()
     {
