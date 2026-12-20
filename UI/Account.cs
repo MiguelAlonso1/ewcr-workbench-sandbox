@@ -19,9 +19,9 @@ public sealed record Account(string Name, string Photo)
 
     public void Save() => SaveFile(FileName, this);
 
-    internal static void SaveFile<T>(string path, T value)
+    internal static void SaveFile<T>(string path, T value, string? folder = null)
     {
-        Directory.CreateDirectory(Folder);
+        Directory.CreateDirectory(folder ?? Folder);
         var temp = path + "." + Guid.NewGuid().ToString("N");
         try
         {

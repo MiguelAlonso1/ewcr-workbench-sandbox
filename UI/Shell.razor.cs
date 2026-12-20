@@ -68,6 +68,7 @@ public partial class Shell
 
     private HashSet<int> findings = [];
     private Account account=Account.Load();
+    private readonly ViewHistory views=new();
     private Connections connections=new();
     private bool busy;
     private string message="";
@@ -273,6 +274,7 @@ public partial class Shell
     private async Task Open(int id)
     {
         selected=data?.All.Find(r=>r.Id==id);
+        if(selected is not null && data is not null) views.Record(data.UserName,selected.Id);
         await CloseMobileDrawer();
         await ScrollTop();
     }

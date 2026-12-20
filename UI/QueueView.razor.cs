@@ -10,6 +10,8 @@ public partial class QueueView
 
     [Parameter, EditorRequired] public Requests Data { get; set; } = default!;
     [Parameter, EditorRequired] public string Page { get; set; } = "";
+    /// <summary>Requests this user opened in the Workbench (see <see cref="ViewHistory"/>), merged into Recently viewed.</summary>
+    [Parameter] public IReadOnlyList<ViewHistory.Entry> Viewed { get; set; } = [];
     [Parameter] public string Query { get; set; } = "";
     [Parameter] public DateTime Updated { get; set; }
     [Parameter] public HashSet<int> Findings { get; set; } = [];
@@ -41,7 +43,8 @@ public partial class QueueView
     private (string Page, string Query, Requests Data) previous;
 
     private string ActiveQueue => Page == "Dashboard" ? scope : Page;
-    private string RequestCount => total is 1 ? "1 request" : $"{total} requests";
+    private string RequestCount => (total is 1 ? "1 request" : $"{total} requests") +
+        (ActiveQueue == "Recently viewed" ? " · opened in ACRS or this Workbench, newest first" : "");
     private string QueueHeading => Page == "Dashboard" ? scope : "Requests";
     private bool IsCurrentWork => ActiveQueue is Current or "Overdue" or "Due in 7 days";
     private bool ShowsRole => IsCurrentWork || ActiveQueue == "Associated with me";
@@ -112,7 +115,7 @@ public partial class QueueView
         "Associated with me" => Data.AssociatedWork,
         "Peer review" => Data.PeerReviewQueue,
         "Findings" => Data.Fixture.Where(request => Findings.Contains(request.Id)),
-        "Recently viewed" => Data.RecentlyViewed.Select(viewed => viewed.Request),
+        "Recently viewed" => ViewHistory.Merge(Data.RecentlyViewed, Viewed, Data.All).Select(viewed => viewed.Request),
         "Search" => Data.All,
         _ => Data.Fixture
     };

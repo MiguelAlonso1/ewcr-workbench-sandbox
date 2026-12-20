@@ -173,7 +173,7 @@
             }
             else
             {
-                <QueueView Data="data" Page="@(page)" Query="@query" Updated="updated" Findings="findings" Recorded="connections.Recorded" Open="Open" DisplayName="@(connections.Mode=="Live"?data.UserName:account.Name)" />
+                <QueueView Data="data" Viewed="views.For(data.UserName)" Page="@(page)" Query="@query" Updated="updated" Findings="findings" Recorded="connections.Recorded" Open="Open" DisplayName="@(connections.Mode=="Live"?data.UserName:account.Name)" />
             }
             </SafeRegion>
             </MudStack>
