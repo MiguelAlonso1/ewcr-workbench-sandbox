@@ -201,6 +201,43 @@ public sealed class SampleWriterTests : IDisposable
     }
 
     [Fact]
+    public async Task InterruptedSampleWriteIsAllOrNothing()
+    {
+        var created = await writer.CreateAsync(Draft());
+        var requestsBefore = File.ReadAllText(SampleEdits.OverlayPath("tblRequests"));
+        var assignmentsBefore = File.ReadAllText(SampleEdits.OverlayPath("tblRequestAssignments"));
+
+        // Stopped before the commit point: staged files exist, no journal. Recovery discards them.
+        File.WriteAllText(SampleEdits.OverlayPath("tblRequests") + ".staged", "[]");
+        File.WriteAllText(SampleEdits.OverlayPath("tblRequestAssignments") + ".staged", "[]");
+        SampleEdits.Recover();
+        Assert.Equal(requestsBefore, File.ReadAllText(SampleEdits.OverlayPath("tblRequests")));
+        Assert.Equal(assignmentsBefore, File.ReadAllText(SampleEdits.OverlayPath("tblRequestAssignments")));
+        Assert.Empty(Directory.EnumerateFiles(Path.GetDirectoryName(SampleEdits.OverlayPath("x"))!, "*.staged"));
+
+        // Stopped after the commit point: journal written, only one table moved. Recovery finishes the other.
+        File.WriteAllText(SampleEdits.OverlayPath("tblRequestAssignments") + ".staged", "[]");
+        File.WriteAllText(SampleEdits.OverlayPath("tblRequests"), "[]");
+        File.WriteAllText(Path.Combine(Path.GetDirectoryName(SampleEdits.OverlayPath("x"))!, "commit.journal"),
+            """["tblRequests","tblRequestAssignments"]""");
+        var loaded = new Requests(Fixtures.Root, sampleEdits: true);
+        Assert.Equal("[]", File.ReadAllText(SampleEdits.OverlayPath("tblRequestAssignments")));
+        Assert.DoesNotContain(loaded.All, r => r.Id == created.ReqId);
+        Assert.False(File.Exists(Path.Combine(Path.GetDirectoryName(SampleEdits.OverlayPath("x"))!, "commit.journal")));
+    }
+
+    [Fact]
+    public async Task FailedSampleWriteLeavesNoPartialChanges()
+    {
+        var created = await writer.CreateAsync(Draft());
+        var snapshot = Directory.EnumerateFiles(Path.GetDirectoryName(SampleEdits.OverlayPath("x"))!)
+            .ToDictionary(f => f, File.ReadAllText);
+        var bad = Draft("Changed"); bad.Status = "No Such Status";
+        await Assert.ThrowsAnyAsync<Exception>(() => writer.UpdateAsync(created.IntSysId, bad, created.LastUpdatedUtc));
+        foreach (var (file, text) in snapshot) Assert.Equal(text, File.ReadAllText(file));
+    }
+
+    [Fact]
     public async Task ReloadedRequestCarriesTheFreshTokenAfterEachWrite()
     {
         var created = await writer.CreateAsync(Draft());

@@ -15,11 +15,62 @@ public static class SampleEdits
     public static string Override { get; set; } = "";
     private static string Dir => Override.Length > 0 ? Override : Folder;
 
+    /// <summary>Serialises every sample write and recovery in this process.</summary>
+    internal static readonly object Gate = new();
+    private const string Journal = "commit.journal";
+    private const string Staged = ".staged";
+
     /// <summary>Overlay path of an ACRS table (e.g. "tblRequests") when it has been edited; otherwise the given fixture path.</summary>
     public static string Resolve(string table, string fixturePath)
     {
+        Recover();
         var overlay = Path.Combine(Dir, table + ".json");
         return File.Exists(overlay) ? overlay : fixturePath;
+    }
+
+    /// <summary>
+    /// Writes every table one operation changed as a single unit. Each table is first written next to its overlay as
+    /// "&lt;table&gt;.json.staged"; then a journal naming them is written atomically (temp file + rename). That rename is the
+    /// commit point. The staged files are then moved over the overlays and the journal removed. If the process stops
+    /// before the journal exists, nothing changed; if it stops after, <see cref="Recover"/> finishes the moves.
+    /// </summary>
+    internal static void Commit(IReadOnlyDictionary<string, JsonArray> tables)
+    {
+        if (tables.Count == 0) return;
+        Directory.CreateDirectory(Dir);
+        foreach (var (table, rows) in tables)
+            File.WriteAllText(OverlayPath(table) + Staged, rows.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+        var journal = Path.Combine(Dir, Journal);
+        var temp = journal + "." + Guid.NewGuid().ToString("N");
+        File.WriteAllText(temp, JsonSerializer.Serialize(tables.Keys.ToArray()));
+        File.Move(temp, journal, true);
+        Finish(journal);
+    }
+
+    /// <summary>Completes a committed operation that was interrupted, or discards staged files of one that never committed.</summary>
+    public static void Recover()
+    {
+        if (!Directory.Exists(Dir)) return;
+        lock (Gate)
+        {
+            var journal = Path.Combine(Dir, Journal);
+            if (File.Exists(journal)) { Finish(journal); return; }
+            foreach (var stray in Directory.EnumerateFiles(Dir, "*" + Staged)) File.Delete(stray);
+        }
+    }
+
+    private static void Finish(string journal)
+    {
+        string[] tables;
+        try { tables = JsonSerializer.Deserialize<string[]>(File.ReadAllText(journal)) ?? []; }
+        catch (JsonException) { tables = []; }
+        foreach (var table in tables)
+        {
+            if (table.Length == 0 || table.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || table.Contains("..")) continue;
+            var staged = OverlayPath(table) + Staged;
+            if (File.Exists(staged)) File.Move(staged, OverlayPath(table), true);
+        }
+        File.Delete(journal);
     }
 
     public static string OverlayPath(string table) => Path.Combine(Dir, table + ".json");
@@ -28,32 +79,44 @@ public static class SampleEdits
     /// <summary>Removes every sample edit; the next load reads the shipped fixtures again.</summary>
     public static void Reset()
     {
-        if (Directory.Exists(Dir)) Directory.Delete(Dir, true);
+        lock (Gate) { if (Directory.Exists(Dir)) Directory.Delete(Dir, true); }
     }
 }
 
 public sealed class SampleRequestWriter(string fixtureRoot, WriteContext context) : IRequestWriter
 {
-    private static readonly object Gate = new();
+    private static object Gate => SampleEdits.Gate;
     private static readonly string[] ChildTables =
         ["tblRequestAssignments", "tblRequestDateTime", "tblRequestMilestones", "tblHistory", "tblObstacles", "tblUserMRV"];
 
     public string Target => "Sample data (local copy, shipped files stay untouched)";
 
+    /// <summary>Tables changed by the operation in progress; written together by <see cref="SampleEdits.Commit"/>.</summary>
+    private Dictionary<string, JsonArray>? pending;
+
+    /// <summary>Starts an all-or-nothing operation. Call inside lock (Gate); commit before returning a result.</summary>
+    private Unit Begin()
+    {
+        SampleEdits.Recover();
+        pending = [];
+        return new Unit(this);
+    }
+
+    private sealed class Unit(SampleRequestWriter owner) : IDisposable
+    {
+        public void Commit() => SampleEdits.Commit(owner.pending ?? []);
+        public void Dispose() => owner.pending = null;
+    }
+
     private JsonArray Load(string table)
     {
+        if (pending?.TryGetValue(table, out var staged) == true) return staged;
         var path = SampleEdits.Resolve(table, Path.Combine(fixtureRoot, "json", "acrs", table + ".json"));
         return File.Exists(path) ? JsonNode.Parse(File.ReadAllText(path))!.AsArray() : [];
     }
 
-    private static void Save(string table, JsonArray rows)
-    {
-        var path = SampleEdits.OverlayPath(table);
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        var temp = path + "." + Guid.NewGuid().ToString("N");
-        File.WriteAllText(temp, rows.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
-        File.Move(temp, path, true);
-    }
+    private void Save(string table, JsonArray rows) =>
+        (pending ?? throw new InvalidOperationException("Sample writes must run inside Begin()."))[table] = rows;
 
     private static string Utc(DateTime d) => d.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
     private static string Day(DateTime d) => d.ToString("yyyy-MM-dd'T'00:00:00", CultureInfo.InvariantCulture);
@@ -113,6 +176,7 @@ public sealed class SampleRequestWriter(string fixtureRoot, WriteContext context
         var system = WriteRules.Clean(draft.System)!;
         lock (Gate)
         {
+            using var unit = Begin();
             EnsureStatus(system, columns["status"] as string);
             var requests = Load("tblRequests");
             int id = requests.Select(r => Int(r?["intSysId"])).DefaultIfEmpty(700000).Max() + 1;
@@ -130,6 +194,7 @@ public sealed class SampleRequestWriter(string fixtureRoot, WriteContext context
             Save("tblRequestAssignments", assignments);
             MilestoneAndHistory(id, columns["status"] as string, columns["environment"] as string, true,
                 $"Workbench created the request ({system}, status '{columns["status"]}').", now);
+            unit.Commit();
             return Task.FromResult(Audited(new WriteResult(id, reqId, WriteOperation.Create,
                 WriteRules.FieldNames(columns.Keys, draft.Assignments is { Count: > 0 }), now)
                 { After = draft.Clone() }));
@@ -142,6 +207,7 @@ public sealed class SampleRequestWriter(string fixtureRoot, WriteContext context
         var after = draft.Columns();
         lock (Gate)
         {
+            using var unit = Begin();
             var requests = Load("tblRequests");
             var row = Find(requests, intSysId);
             var last = Stamp(row["lastUpdGMT"]);
@@ -169,6 +235,7 @@ public sealed class SampleRequestWriter(string fixtureRoot, WriteContext context
             }
             MilestoneAndHistory(intSysId, after["status"] as string, after["environment"] as string,
                 WriteRules.NeedsMilestone(changed), WriteRules.Note("updated the request", before, after, changed, assignmentsChanged), now);
+            unit.Commit();
             return Task.FromResult(Audited(new WriteResult(intSysId, reqId, WriteOperation.Update,
                 WriteRules.FieldNames(changed, assignmentsChanged), now)
             {
@@ -182,6 +249,7 @@ public sealed class SampleRequestWriter(string fixtureRoot, WriteContext context
     {
         lock (Gate)
         {
+            using var unit = Begin();
             var requests = Load("tblRequests");
             var row = Find(requests, intSysId);
             if (!Same(Stamp(row["lastUpdGMT"]), expectedLastUpd)) throw new ConcurrencyException();
@@ -197,6 +265,7 @@ public sealed class SampleRequestWriter(string fixtureRoot, WriteContext context
                     if (Int(rows[i]?["intSysId"]) == intSysId) rows.RemoveAt(i);
                 Save(table, rows);
             }
+            unit.Commit();
             return Task.FromResult(Audited(new WriteResult(intSysId, reqId, WriteOperation.Delete,
                 ["request", "assignments", "dates", "milestones", "history", "obstacles", "views"], null) { Before = beforeDraft }));
         }
