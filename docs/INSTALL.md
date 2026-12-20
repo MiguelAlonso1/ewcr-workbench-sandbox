@@ -55,7 +55,7 @@ For every release, raise `-Version`, because Windows only upgrades to a higher v
 
 ## Verifying an upgrade
 
-The [Windows pilot](WINDOWS-HANDOFF.md) installed 1.1.1.1 from a machine-name UNC share and upgraded to 1.1.2.1. For that installation choose a higher three-part version, such as `1.1.3`. Use the same publisher and feed. Keep the share available. The pilot failed with 0x80070003 using the localhost alias, then succeeded with the computer name. Use a normal team share with read access for testers.
+The [Windows pilot](WINDOWS-HANDOFF.md) installed 1.1.1.1 from a machine-name UNC share and upgraded to 1.1.2.1. The file-drop fix subsequently upgraded the pilot to 1.1.3.1. For another upgrade choose a higher three-part version, such as `1.1.4`. Use the same publisher and feed. Keep the share available. The pilot failed with 0x80070003 using the localhost alias, then succeeded with the computer name. Use a normal team share with read access for testers.
 
 1. Install the baseline through the share's `.appinstaller` to register the feed. Close the app.
 2. Publish the next version with the same `-ShareFolder`. The build refreshes the MAUI manifest and rejects a package whose first three version components differ from the requested version.

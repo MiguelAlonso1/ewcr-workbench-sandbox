@@ -1,6 +1,12 @@
 # Windows handoff for Claude Code
 
-Continue on `mudblazor-refactor`. This follow-up covers [3c47575](https://github.com/MiguelAlonso1/ewcr-workbench-sandbox/commit/3c47575) plus the installer and test-runner fixes in this branch. Read [review sections 5, 8 and 11](REVIEW-mudblazor-refactor.md) and [decisions W1–W3](../tests/fixtures/contracts/assumptions.md#8-live-acrs-writes-workbench-editing) before editing. The original product specification is outside the repository.
+Continue on `mudblazor-refactor`. This follow-up covers [3c47575](https://github.com/MiguelAlonso1/ewcr-workbench-sandbox/commit/3c47575) plus the installer, test-runner and Windows file-drop fixes in this branch. Read [review sections 5, 8 and 11](REVIEW-mudblazor-refactor.md) and [decisions W1–W3](../tests/fixtures/contracts/assumptions.md#8-live-acrs-writes-workbench-editing) before editing. The original product specification is outside the repository.
+
+## Windows file-drop fix in 1.1.3.1
+
+The initial WebView2 test injected events inside Chromium, bypassing Windows hit testing. At 175% scaling, native drags missed the upload input. The WinUI host now explicitly enables WebView2 file drops. The executable manifest declares per-monitor DPI awareness so Windows and the web view agree on pointer coordinates.
+
+An isolated Windows build accepted a native OLE file drag from a separate WinForms process at the center of the card and two files near its edge. Reopening EWCR 90012 preserved the first file. Test files were removed. The signed MSIX upgraded the pilot from 1.1.2.1 to 1.1.3.1 and the running window reported 168 DPI at 175%. Still check the installed app directly from Explorer and across monitors.
 
 ## Start here
 

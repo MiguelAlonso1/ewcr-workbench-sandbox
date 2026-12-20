@@ -3,6 +3,7 @@
     <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
     <OutputType>WinExe</OutputType>
     <AssemblyName>Ewcr.Workbench</AssemblyName>
+    <ApplicationManifest>Platforms\Windows\app.manifest</ApplicationManifest>
     <UseMaui>true</UseMaui>
     <SingleProject>true</SingleProject>
     <EnableDefaultCssItems>false</EnableDefaultCssItems>

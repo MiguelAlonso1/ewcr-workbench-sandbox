@@ -130,7 +130,7 @@ Recorded in `tests/fixtures/contracts/assumptions.md` §8:
 - **Link templates.** The ACRS and Workbench URL templates are unset, so those links are hidden.
 - **Reports on phones.** The grid shows all 6 columns per card, so the list is long. Fields beyond the first 6 columns can only be filtered through the advanced filters.
 - **Windows deployment.** A signed install and a prompted upgrade from a same-PC UNC share passed. Check a clean second PC with standard-user share access, unattended updates, app icon, uninstall and data retention.
-- **Desktop attachments.** Automated WebView2 drop, reopen, browse and removal passed in the portable app. Verify a physical Explorer drop in the installed MSIX.
+- **Desktop attachments.** Native Windows single and multiple file drops passed at 175% scaling after the [1.1.3.1 fix](WINDOWS-HANDOFF.md). Verify a physical Explorer drop in the installed MSIX.
 - **Git Credential Manager.** Authenticated Windows reads passed without the GitHub CLI. Check signed-out behavior in a disposable Windows profile and organization SSO separately.
 - **Windows regression tests.** See [Windows handoff](WINDOWS-HANDOFF.md) for the LocalDB fixture mismatch, six mobile landmark warnings and break-runner cleanup retest.
 

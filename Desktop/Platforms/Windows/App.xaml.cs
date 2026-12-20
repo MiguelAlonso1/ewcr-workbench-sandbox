@@ -33,6 +33,8 @@ public sealed class DesktopApplication : Microsoft.Maui.Controls.Application
     protected override Window CreateWindow(IActivationState? state)
     {
         var view = new BlazorWebView { HostPage = "wwwroot/index.html" };
+        // WinUI must forward native file drops to the WebView2 file input.
+        view.BlazorWebViewInitialized += (_, args) => args.WebView.AllowDrop = true;
         view.RootComponents.Add(new RootComponent { Selector = "#app", ComponentType = typeof(Shell) });
         var window = new Window(new ContentPage { Content = view })
         {
