@@ -12,7 +12,6 @@ public sealed class EditMode
 
     private readonly string path;
     private bool enabled;
-    private readonly bool restorable;
 
     public EditMode() : this(Path.Combine(WriteContext.DefaultFolder, "editing.json")) { }
 
@@ -23,8 +22,7 @@ public sealed class EditMode
         {
             if (File.Exists(path) && JsonSerializer.Deserialize<Saved>(File.ReadAllText(path)) is { } saved)
             {
-                restorable = saved is { Enabled: true } && saved.Mode != "Live";
-                enabled = restorable;
+                enabled = saved is { Enabled: true } && saved.Mode != "Live";
                 Mode = saved.Mode;
             }
         }
@@ -70,15 +68,22 @@ public sealed class EditMode
                 Writer = null; Target = "";
                 break;
         }
-        if (IsLive && (modeChanged || !restorable)) enabled = false;
+        // Live editing is confirmed per target: switching to another Live server/database, to Live from another mode, or
+        // starting the app always turns it off, so the confirmation is shown again for the new target. A reload of the
+        // same confirmed target keeps it on.
+        if (IsLive && (modeChanged || Target != confirmedLiveTarget)) { enabled = false; confirmedLiveTarget = null; }
         Save();
         Changed?.Invoke();
     }
+
+    /// <summary>The Live target the user confirmed in this session (null until they turn editing on in Live).</summary>
+    private string? confirmedLiveTarget;
 
     public void Set(bool value)
     {
         if (enabled == value) return;
         enabled = value;
+        confirmedLiveTarget = value && IsLive ? Target : null;
         Save();
         Changed?.Invoke();
     }
