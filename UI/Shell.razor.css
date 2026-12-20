@@ -74,3 +74,8 @@
     .workbench ::deep .toolbar .mud-icon-button { padding: 9px; }
     .workbench ::deep .search .mud-input-adornment-start {display:none;}
 }
+
+/* Keep the back-to-top button clear of the bottom-right snackbars. */
+.workbench ::deep .scroll-top {
+    inset-block-end: 5.5rem;
+}

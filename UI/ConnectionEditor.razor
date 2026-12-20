@@ -19,10 +19,10 @@
         {
             <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Icon="@Icons.Material.Outlined.Lock">Windows authentication · @Environment.UserDomainName\@Environment.UserName</MudChip>
             <MudGrid Spacing="3">
-                <MudItem xs="12" md="6"><MudTextField @bind-Value="draft.AcrsServer" Label="ACRS server" Variant="Variant.Outlined" /></MudItem>
-                <MudItem xs="12" md="6"><MudTextField @bind-Value="draft.AcrsDatabase" Label="ACRS database" Variant="Variant.Outlined" /></MudItem>
-                <MudItem xs="12" md="6"><MudTextField @bind-Value="draft.ErnieServer" Label="ERNIE server" Variant="Variant.Outlined" /></MudItem>
-                <MudItem xs="12" md="6"><MudTextField @bind-Value="draft.ErnieDatabase" Label="ERNIE database" Variant="Variant.Outlined" /></MudItem>
+                <MudItem xs="12" md="6"><MudTextField Margin="Margin.Dense" @bind-Value="draft.AcrsServer" Label="ACRS server" Variant="Variant.Outlined" /></MudItem>
+                <MudItem xs="12" md="6"><MudTextField Margin="Margin.Dense" @bind-Value="draft.AcrsDatabase" Label="ACRS database" Variant="Variant.Outlined" /></MudItem>
+                <MudItem xs="12" md="6"><MudTextField Margin="Margin.Dense" @bind-Value="draft.ErnieServer" Label="ERNIE server" Variant="Variant.Outlined" /></MudItem>
+                <MudItem xs="12" md="6"><MudTextField Margin="Margin.Dense" @bind-Value="draft.ErnieDatabase" Label="ERNIE database" Variant="Variant.Outlined" /></MudItem>
             </MudGrid>
         }
         else if(draft.Mode=="Sandbox")
@@ -33,8 +33,8 @@
         else { <MudText>Use the packaged ACRS and ERNIE snapshot.</MudText> }
         <MudDivider />
         <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2"><MudIcon Icon="@Icons.Material.Outlined.Code" Size="Size.Small" /><MudText Typo="Typo.h6">Code evidence</MudText></MudStack>
-        <MudTextField Label="Local Git checkout" Placeholder="Full path to a working tree" @bind-Value="draft.GitFolder" Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.FolderOpen" />
-        <MudTextField Label="GitHub repository" Placeholder="owner/repository" @bind-Value="draft.Repository" Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentIcon="@Icons.Custom.Brands.GitHub" />
+        <MudTextField Margin="Margin.Dense" Label="Local Git checkout" Placeholder="Full path to a working tree" @bind-Value="draft.GitFolder" Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.FolderOpen" />
+        <MudTextField Margin="Margin.Dense" Label="GitHub repository" Placeholder="owner/repository" @bind-Value="draft.Repository" Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentIcon="@Icons.Custom.Brands.GitHub" />
         <MudText Typo="Typo.body2">Opening a request checks the local clone and queries GitHub with your signed-in CLI account. Leave either field blank to skip that check.</MudText>
         <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center">
             <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@(Busy?null:Icons.Material.Outlined.Save)" Disabled="Busy" OnClick="Apply">

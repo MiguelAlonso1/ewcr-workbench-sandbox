@@ -17,7 +17,7 @@
                 }
                 <MudGrid Spacing="2">
                     <MudItem xs="12" sm="4">
-                        <MudSelect T="string" Label="Field" @bind-Value="filterField" @bind-Value:after="ResetOperator" Variant="Variant.Outlined" Dense="true">
+                        <MudSelect Margin="Margin.Dense" T="string" Label="Field" @bind-Value="filterField" @bind-Value:after="ResetOperator" Variant="Variant.Outlined" Dense="true">
                             @foreach (var field in Source.Fields.Values.OrderBy(x => x.Label))
                             {
                                 <MudSelectItem T="string" Value="@field.Key">@field.Label</MudSelectItem>
@@ -25,7 +25,7 @@
                         </MudSelect>
                     </MudItem>
                     <MudItem xs="12" sm="4">
-                        <MudSelect T="string" Label="Operator" @bind-Value="operation" Variant="Variant.Outlined" Dense="true">
+                        <MudSelect Margin="Margin.Dense" T="string" Label="Operator" @bind-Value="operation" Variant="Variant.Outlined" Dense="true">
                             @foreach (var op in Operators())
                             {
                                 <MudSelectItem T="string" Value="@op">@op</MudSelectItem>
@@ -37,22 +37,22 @@
                         <MudItem xs="12" sm="4">
                             @if (Source.Fields[filterField].Type == "B")
                             {
-                                <MudSelect T="string" Label="Value" @bind-Value="filterValue" Variant="Variant.Outlined" Dense="true">
+                                <MudSelect Margin="Margin.Dense" T="string" Label="Value" @bind-Value="filterValue" Variant="Variant.Outlined" Dense="true">
                                     <MudSelectItem T="string" Value="@Yes">Yes</MudSelectItem>
                                     <MudSelectItem T="string" Value="@No">No</MudSelectItem>
                                 </MudSelect>
                             }
                             else if (Source.Fields[filterField].Type == "D")
                             {
-                                <MudDatePicker Label="Value" Date="@ParseDate(filterValue)" DateChanged="date => filterValue = FormatDate(date)" Variant="Variant.Outlined" />
+                                <MudDatePicker Margin="Margin.Dense" Label="Value" Date="@ParseDate(filterValue)" DateChanged="date => filterValue = FormatDate(date)" Variant="Variant.Outlined" />
                             }
                             else if (Source.Fields[filterField].Type is "I" or "R")
                             {
-                                <MudNumericField T="double?" Label="Value" Value="@ParseNumber(filterValue)" ValueChanged="value => filterValue = value?.ToString(CultureInfo.InvariantCulture) ?? string.Empty" Variant="Variant.Outlined" />
+                                <MudNumericField Margin="Margin.Dense" T="double?" Label="Value" Value="@ParseNumber(filterValue)" ValueChanged="value => filterValue = value?.ToString(CultureInfo.InvariantCulture) ?? string.Empty" Variant="Variant.Outlined" />
                             }
                             else
                             {
-                                <MudTextField T="string" Label="Value" @bind-Value="filterValue" Variant="Variant.Outlined" />
+                                <MudTextField Margin="Margin.Dense" T="string" Label="Value" @bind-Value="filterValue" Variant="Variant.Outlined" />
                             }
                         </MudItem>
                     }
@@ -65,14 +65,14 @@
         <MudExpansionPanel Icon="@Icons.Material.Outlined.ViewColumn" Text="@($"Columns ({Columns.Count})")">
             <MudStack Class="report-editor">
                 <MudText Typo="Typo.caption" Color="Color.Secondary">The first six columns show in the grid; the rest appear in each row's detail view. Excel width only affects exports.</MudText>
-                <MudTextField T="string" Label="Search field catalog" @bind-Value="fieldSearch" Immediate="true" Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search" />
+                <MudTextField Margin="Margin.Dense" T="string" Label="Search field catalog" @bind-Value="fieldSearch" Immediate="true" Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search" />
                 @foreach (var col in Columns.ToList())
                 {
                     <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center">
                         <MudText Typo="Typo.body2" Class="report-column-name">@Source.Fields[col.Field].Label</MudText>
                         <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" OnClick="() => Move(col, -1)" aria-label="Move column left" />
                         <MudIconButton Icon="@Icons.Material.Filled.ArrowForward" OnClick="() => Move(col, 1)" aria-label="Move column right" />
-                        <MudNumericField T="int" Label="Excel width" Min="60" Max="900" Value="@col.Width" ValueChanged="width => Resize(col, width)" Class="report-column-width" />
+                        <MudNumericField Margin="Margin.Dense" T="int" Label="Excel width" Min="60" Max="900" Value="@col.Width" ValueChanged="width => Resize(col, width)" Class="report-column-width" />
                         <MudIconButton Icon="@Icons.Material.Filled.Close" Disabled="@(Columns.Count <= 1)" OnClick="() => ToggleColumn(col.Field)" aria-label="Remove column" />
                     </MudStack>
                 }
@@ -92,7 +92,7 @@
         </MudExpansionPanel>
         <MudExpansionPanel Icon="@Icons.Material.Outlined.Bookmarks" Text="Local views">
             <MudStack>
-                <MudTextField T="string" Label="View name" @bind-Value="viewName" Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Bookmark" />
+                <MudTextField Margin="Margin.Dense" T="string" Label="View name" @bind-Value="viewName" Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Bookmark" />
                 <MudStack Row="true" Wrap="Wrap.Wrap">
                     <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="() => SaveView.InvokeAsync(viewName)">Save view</MudButton>
                     @foreach (var view in Views)

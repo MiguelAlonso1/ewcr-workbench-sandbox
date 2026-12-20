@@ -12,7 +12,7 @@
                 This removes the request, its assignments, dates, milestones, history and obstacles from @Target.@if (Target != "Sample data") {<text> A safety copy is saved on this computer.</text>}
             </MudAlert>
             <MudText>@Title</MudText>
-            <MudTextField T="string" @bind-Value="typed" Label="@($"Type {ReqId} to confirm")" Variant="Variant.Outlined"
+            <MudTextField Margin="Margin.Dense" T="string" @bind-Value="typed" Label="@($"Type {ReqId} to confirm")" Variant="Variant.Outlined"
                           Immediate="true" AutoFocus="true" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Tag" />
         </MudStack>
     </DialogContent>

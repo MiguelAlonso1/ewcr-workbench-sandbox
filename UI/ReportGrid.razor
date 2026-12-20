@@ -243,8 +243,10 @@
         }
         @if (link)
         {
-            <MudLink Typo="Typo.body2" Href="@null" OnClick="() => Open.InvokeAsync(row.Id)">
+            <MudLink Typo="Typo.body2" Href="@null" Underline="Underline.Always" Class="font-weight-bold ewcr-link"
+                     OnClick="() => Open.InvokeAsync(row.Id)" aria-label="@($"Open EWCR {row.Id}")">
                 <MudHighlighter Text="@(shown.Length == 0 ? $"EWCR {row.Id}" : shown)" HighlightedText="@search" />
+                <MudIcon Icon="@Icons.Material.Outlined.OpenInNew" Size="Size.Small" aria-hidden="true" />
             </MudLink>
         }
         else if (shown.Length == 0)

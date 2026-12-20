@@ -1,3 +1,7 @@
-.detail-milestone {
+.details-scope {
+    display: contents;
+}
+
+.details-scope ::deep .detail-milestone {
     overflow-wrap: anywhere;
 }

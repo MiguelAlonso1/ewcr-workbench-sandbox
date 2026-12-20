@@ -1,3 +1,7 @@
-::deep .mud-dialog-content {
+.editor-scope {
+    display: contents;
+}
+
+.editor-scope ::deep .mud-dialog-content {
     overflow-x: hidden;
 }

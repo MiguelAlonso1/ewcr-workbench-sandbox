@@ -5,60 +5,63 @@
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
 
-<DetailCard Title="Attachments" Icon="@Icons.Material.Outlined.AttachFile">
-    <ChildContent>
-        <MudFileUpload @ref="uploader" T="IReadOnlyList<IBrowserFile>" FilesChanged="UploadAsync" @bind-Dragging="dragging"
-                       DragAndDrop="true" MaximumFileCount="10" Disabled="busy" Class="attachment-drop">
-            <CustomContent Context="picker">
-                <MudPaper Outlined="true" Class="@DropClass">
-                    <MudStack AlignItems="AlignItems.Center" Spacing="1" Class="pa-4">
-                        <MudIcon Icon="@Icons.Material.Outlined.CloudUpload" Size="Size.Large" Color="Color.Primary" aria-hidden="true" />
-                        <MudText Typo="Typo.body1">Drag and drop files here</MudText>
-                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Disabled="busy" Size="Size.Small"
-                                   StartIcon="@Icons.Material.Outlined.UploadFile" OnClick="picker.OpenFilePickerAsync">Browse files</MudButton>
-                        <MudText Typo="Typo.caption" Class="mud-text-secondary">Stored on this computer · Up to 10 files per selection, 20 MB each</MudText>
-                    </MudStack>
-                </MudPaper>
-            </CustomContent>
-        </MudFileUpload>
-        @if (busy)
-        {
-            <MudProgressLinear Indeterminate="true" Color="Color.Primary" aria-label="Working with attachments" />
-        }
-        @if (files.Count == 0)
-        {
-            <MudAlert Severity="Severity.Normal" Dense="true" Icon="@Icons.Material.Outlined.FolderOff">No attachments</MudAlert>
-        }
-        <MudList T="string" Dense="true" ReadOnly="true" Padding="false">
-            @foreach (var file in files)
-            {
-                <MudListItem T="string" Icon="@IconFor(file)" @key="file.Path" Class="attachment-row">
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
-                        <MudStack Spacing="0" Class="attachment-name">
-                            <MudText Typo="Typo.body2" Class="attachment-title">@file.Name</MudText>
-                            <MudText Typo="Typo.caption" Class="mud-text-secondary">@Describe(file)</MudText>
+@* Scope anchor for AttachmentPanel.razor.css: Blazor CSS isolation only marks raw elements, so rules hang off this wrapper (display: contents, no layout effect). *@
+<div class="attachment-scope">
+    <DetailCard Title="Attachments" Icon="@Icons.Material.Outlined.AttachFile">
+        <ChildContent>
+            <MudFileUpload @ref="uploader" T="IReadOnlyList<IBrowserFile>" FilesChanged="UploadAsync" @bind-Dragging="dragging"
+                           DragAndDrop="true" MaximumFileCount="10" Disabled="busy" Class="attachment-drop" InputClass="attachment-input" Hidden="false">
+                <CustomContent Context="picker">
+                    <MudPaper Outlined="true" Class="@DropClass">
+                        <MudStack AlignItems="AlignItems.Center" Spacing="1" Class="pa-4">
+                            <MudIcon Icon="@Icons.Material.Outlined.CloudUpload" Size="Size.Large" Color="Color.Primary" aria-hidden="true" />
+                            <MudText Typo="Typo.body1">Drag and drop files here</MudText>
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" Disabled="busy" Size="Size.Small"
+                                       StartIcon="@Icons.Material.Outlined.UploadFile" OnClick="picker.OpenFilePickerAsync">Browse files</MudButton>
+                            <MudText Typo="Typo.caption" Class="mud-text-secondary">Stored on this computer · Up to 10 files per selection, 20 MB each</MudText>
                         </MudStack>
-                        @if (file.MediaType is not null)
-                        {
-                            <MudTooltip Text="Open">
-                                <MudIconButton Disabled="busy" Icon="@Icons.Material.Outlined.OpenInNew" Size="Size.Small"
-                                               aria-label="@($"Open {file.Name}")" OnClick="() => TransferAsync(file, true)" />
-                            </MudTooltip>
-                        }
-                        <MudTooltip Text="Save a copy">
-                            <MudIconButton Disabled="busy" Icon="@Icons.Material.Outlined.Download" Size="Size.Small"
-                                           aria-label="@($"Save {file.Name}")" OnClick="() => TransferAsync(file, false)" />
-                        </MudTooltip>
-                        <MudTooltip Text="Remove">
-                            <MudIconButton Disabled="busy" Icon="@Icons.Material.Outlined.DeleteOutline" Size="Size.Small" Color="Color.Error"
-                                           aria-label="@($"Remove {file.Name}")" OnClick="() => RemoveAsync(file)" />
-                        </MudTooltip>
-                    </MudStack>
-                </MudListItem>
+                    </MudPaper>
+                </CustomContent>
+            </MudFileUpload>
+            @if (busy)
+            {
+                <MudProgressLinear Indeterminate="true" Color="Color.Primary" aria-label="Working with attachments" />
             }
-        </MudList>
-    </ChildContent>
-</DetailCard>
+            @if (files.Count == 0)
+            {
+                <MudAlert Severity="Severity.Normal" Dense="true" Icon="@Icons.Material.Outlined.FolderOff">No attachments</MudAlert>
+            }
+            <MudList T="string" Dense="true" ReadOnly="true" Padding="false">
+                @foreach (var file in files)
+                {
+                    <MudListItem T="string" Icon="@IconFor(file)" @key="file.Path" Class="attachment-row">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                            <MudStack Spacing="0" Class="attachment-name">
+                                <MudText Typo="Typo.body2" Class="attachment-title">@file.Name</MudText>
+                                <MudText Typo="Typo.caption" Class="mud-text-secondary">@Describe(file)</MudText>
+                            </MudStack>
+                            @if (file.MediaType is not null)
+                            {
+                                <MudTooltip Text="Open">
+                                    <MudIconButton Disabled="busy" Icon="@Icons.Material.Outlined.OpenInNew" Size="Size.Small"
+                                                   aria-label="@($"Open {file.Name}")" OnClick="() => TransferAsync(file, true)" />
+                                </MudTooltip>
+                            }
+                            <MudTooltip Text="Save a copy">
+                                <MudIconButton Disabled="busy" Icon="@Icons.Material.Outlined.Download" Size="Size.Small"
+                                               aria-label="@($"Save {file.Name}")" OnClick="() => TransferAsync(file, false)" />
+                            </MudTooltip>
+                            <MudTooltip Text="Remove">
+                                <MudIconButton Disabled="busy" Icon="@Icons.Material.Outlined.DeleteOutline" Size="Size.Small" Color="Color.Error"
+                                               aria-label="@($"Remove {file.Name}")" OnClick="() => RemoveAsync(file)" />
+                            </MudTooltip>
+                        </MudStack>
+                    </MudListItem>
+                }
+            </MudList>
+        </ChildContent>
+    </DetailCard>
+</div>
 
 @code {
     [Parameter, EditorRequired] public Request Item { get; set; } = null!;

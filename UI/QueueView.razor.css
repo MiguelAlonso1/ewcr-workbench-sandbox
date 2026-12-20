@@ -1,4 +1,4 @@
-.queue-panel {
+.queue ::deep .queue-panel {
     overflow: hidden;
 }
 
@@ -70,3 +70,7 @@
 .queue ::deep .queue-tile-body .mud-typography {
     text-align: left;
 }
+
+/* EWCR numbers are links: underline + trailing open icon so they read as clickable. */
+.queue ::deep .ewcr-link { display: inline-flex; align-items: center; gap: .25rem; cursor: pointer; }
+.queue ::deep .ewcr-link .mud-icon-root { font-size: 1rem; }

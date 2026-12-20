@@ -105,10 +105,13 @@
                 <HierarchyColumn T="QueueRow" />
                 <PropertyColumn Property="row => row.Id" Title="EWCR">
                     <CellTemplate>
-                        <MudLink Color="Color.Primary" Typo="Typo.body2" Class="font-weight-bold" OnClick="@(() => Open.InvokeAsync(context.Item.Id))"
-                                 aria-label="@($"Open EWCR {context.Item.Id}")">
-                            <MudHighlighter Text="@context.Item.Id.ToString()" HighlightedText="@SearchTerm" />
-                        </MudLink>
+                        <MudTooltip Text="@($"Open EWCR {context.Item.Id}")">
+                            <MudLink Color="Color.Primary" Typo="Typo.body2" Underline="Underline.Always" Class="font-weight-bold ewcr-link"
+                                     OnClick="@(() => Open.InvokeAsync(context.Item.Id))" aria-label="@($"Open EWCR {context.Item.Id}")">
+                                <MudHighlighter Text="@context.Item.Id.ToString()" HighlightedText="@SearchTerm" />
+                                <MudIcon Icon="@Icons.Material.Outlined.OpenInNew" Size="Size.Small" aria-hidden="true" />
+                            </MudLink>
+                        </MudTooltip>
                     </CellTemplate>
                 </PropertyColumn>
                 <PropertyColumn Property="row => row.Title" Title="Request">

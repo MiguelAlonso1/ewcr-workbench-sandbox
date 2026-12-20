@@ -158,6 +158,12 @@
             </MudStack>
         </MudContainer>
     </MudMainContent>
+    @* Long pages (queues, reports, request detail): a floating button appears after scrolling down and returns to the top. *@
+    <MudScrollToTop TopOffset="400" Class="scroll-top">
+        <MudTooltip Text="Back to top" Placement="Placement.Left">
+            <MudFab Color="Color.Primary" Size="Size.Medium" StartIcon="@Icons.Material.Filled.KeyboardArrowUp" aria-label="Back to top" />
+        </MudTooltip>
+    </MudScrollToTop>
 </MudLayout>
 </MudBreakpointProvider>
 </MudStack>

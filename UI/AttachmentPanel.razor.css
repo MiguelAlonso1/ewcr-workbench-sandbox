@@ -1,30 +1,46 @@
-::deep .attachment-drop {
+.attachment-scope {
+    display: contents;
+}
+
+.attachment-scope ::deep .attachment-drop {
     position: relative;
     inline-size: 100%;
 }
 
-::deep .attachment-zone {
+.attachment-scope ::deep .attachment-zone {
     border-style: dashed;
     border-width: 2px;
     border-color: var(--mud-palette-lines-inputs);
     text-align: center;
 }
 
-::deep .attachment-zone-active {
+.attachment-scope ::deep .attachment-zone-active {
     border-color: var(--mud-palette-primary);
     background-color: var(--mud-palette-action-default-hover);
 }
 
-::deep .attachment-row {
+.attachment-scope ::deep .attachment-row {
     border-block-start: 1px solid var(--mud-palette-divider);
     min-inline-size: 0;
 }
 
-::deep .attachment-name {
+.attachment-scope ::deep .attachment-name {
     flex: 1;
     min-inline-size: 0;
 }
 
-::deep .attachment-title {
+.attachment-scope ::deep .attachment-title {
     overflow-wrap: anywhere;
+}
+
+/* While a drag is in progress MudFileUpload un-hides its file input; stretch it invisibly over the whole drop zone so the
+   drop lands on the input (MudBlazor's drag-and-drop pattern) instead of on the icon or text underneath. */
+.attachment-scope ::deep .attachment-input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    opacity: 0;
+    z-index: 10;
+    cursor: copy;
 }
