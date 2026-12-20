@@ -1,5 +1,7 @@
 # Review guide: `mudblazor-refactor`
 
+**Latest Windows review** — See the [handoff](WINDOWS-HANDOFF.md) for the follow-up to `3c47575`. Earlier verification sections describe their original environments.
+
 Branch `mudblazor-refactor`, based on `workbench-source` (`b8200f8`). As of `8678ff9`: 43 commits, 118 files (81 added, 36 modified, 1 deleted), about +16,600 / −1,240 lines. Sections 9 and 10 cover the work after the first review; section 11 is the test plan for a reviewing agent. Review with:
 
 ```powershell
@@ -127,13 +129,10 @@ Recorded in `tests/fixtures/contracts/assumptions.md` §8:
 - **Outlook.** The COM path has not been exercised end to end. Risks: the Outlook security prompt, a programmatic-access policy that blocks sending, and the new Outlook not supporting COM (classic Outlook is required).
 - **Link templates.** The ACRS and Workbench URL templates are unset, so those links are hidden.
 - **Reports on phones.** The grid shows all 6 columns per card, so the list is long. Fields beyond the first 6 columns can only be filtered through the advanced filters.
-- **Windows installer, untested.** `packaging/Build-Installer.ps1`, the MSIX manifest (directory exclusions, the `unvirtualizedResources` capability), the MauiIcon pipeline and `Install-Workbench.ps1` were written on Linux. The scripts only passed a PowerShell parse check. Still unverified:
-  - a real Windows build;
-  - installation on a second PC;
-  - auto-update from a UNC `.appinstaller`.
-- **Desktop drag-and-drop.** The file-drop overlay works in Chromium but has not been retested in WebView2.
-- **Git Credential Manager lookup.** Exercised only on Linux without a stored credential, where it fails fast with no prompt. On Windows with GCM signed in it should return the token; this is unverified.
-- ~~README still says read-only~~: fixed. The README now describes editing, notifications, sign-in and the test suites.
+- **Windows deployment.** A signed install and a prompted upgrade from a same-PC UNC share passed. Check a clean second PC with standard-user share access, unattended updates, app icon, uninstall and data retention.
+- **Desktop attachments.** Automated WebView2 drop, reopen, browse and removal passed in the portable app. Verify a physical Explorer drop in the installed MSIX.
+- **Git Credential Manager.** Authenticated Windows reads passed without the GitHub CLI. Check signed-out behavior in a disposable Windows profile and organization SSO separately.
+- **Windows regression tests.** See [Windows handoff](WINDOWS-HANDOFF.md) for the LocalDB fixture mismatch, six mobile landmark warnings and break-runner cleanup retest.
 
 ## 6. Bugs found and fixed during verification
 
@@ -229,7 +228,7 @@ The separate "Report filters" card and the advanced-filter and column builder no
 - **Icon.** The app icon is defined by `MauiIcon` SVGs.
 - **Data folders.** The manifest keeps `%LOCALAPPDATA%\EWCR` and `EwcrWorkbench` out of MSIX virtualization, so settings, attachments and saved views survive a reinstall.
 - **Sign-in.** SQL already used Windows authentication. GitHub evidence now reads the developer's own token from Git Credential Manager (Windows Credential Manager) before trying `gh`, and never prompts.
-- **Not verified here.** None of this can be built on Linux. The MSIX build, installation, auto-update from a UNC share, and the MAUI icon pipeline still need a run on Windows.
+- **Windows follow-up.** The pilot installed and upgraded successfully after the [packaging fixes](WINDOWS-HANDOFF.md). Remaining checks are in §5.
 
 ### Accessibility (`tests/a11y`)
 - **The suite.** axe-core 4.14.1, pinned, checks WCAG 2.2 AA, with custom checks for 1.4.10, 1.4.11, 1.4.12 and 2.4.7. It covers 14 views in light and dark mode, at 1280 and 320 px.
@@ -270,9 +269,9 @@ Playwright with Chromium must be available to Node, either as `require('playwrig
 | Step | Command | Expected |
 |---|---|---|
 | 1 | `dotnet test tests/Checks` | 178 passed, 3 skipped, 0 failed. The skipped tests need `WORKBENCH_SQL_TEST=1` with SQL settings, or `WORKBENCH_GITHUB_LIVE_SMOKE=1`. |
-| 2 | `node tests/a11y/run-a11y.mjs` | `0 of 54 view checks failing`. Exit code 0. Four `region` warnings on `.mud-popover-provider`. About 10 minutes. |
-| 3 | `node tests/break/run-break.mjs --bin DevHost/bin/Debug/net11.0 --port 5305 --label review --json review.json` | 0 FAIL and 13 WARN. All WARNs are cases where `tblRequests` itself is unusable. About an hour serially; shard with `--only <regex>` and merge with `--merge a.json b.json --json all.json`. |
-| 4 (Windows) | `dotnet run --project tests/SqlChecks` on a PC with LocalDB | 12 SQL checks pass. |
+| 2 | `node tests/a11y/run-a11y.mjs` | `0 of 54 view checks failing`. Exit code 0. The original run reported four `region` warnings on `.mud-popover-provider`. Windows Edge reported six. About 10 minutes. |
+| 3 | `node tests/break/run-break.mjs --bin DevHost/bin/Debug/net11.0 --port 5305 --label review --json review.json` | 0 FAIL and 13 WARN. The 13 warnings involve missing or unusable request data. About an hour serially; shard with `--only <regex>` and merge with `--merge a.json b.json --json all.json`. |
+| 4 (Windows) | `dotnet run --project tests/SqlChecks` on a PC with LocalDB | 12 SQL checks pass against freshly seeded fixtures. Existing edited data can fail the ID comparison. |
 | 5 (Windows) | `.\packaging\Build-Installer.ps1 -SelfSigned` then `.\artifacts\installer\Install-Workbench.ps1` | A signed `.msix`, then the app in Start with the new icon. Uninstall from Settings > Apps leaves `%LOCALAPPDATA%\EWCR` in place. |
 
 Both browser runners start a private copy of the DevHost build. The accessibility runner also refuses a port that is already in use and runs with its own empty data folder, so it never touches real settings. The break runner has neither guard, so give it a free port.
@@ -287,7 +286,7 @@ Run `dotnet run --project DevHost`, which opens http://127.0.0.1:5287 with sampl
 6. **Keyboard only.** Tab from the top of the page; every control should show focus, which the suite checks for the first 30 stops on each page. Also check by hand, since it is untested: menus open with Enter, focus stays inside open dialogs, and dialogs can be closed from the keyboard.
 
 ### Where bugs are most likely
-- The installer scripts and manifest: never run on Windows (§5).
+- The installer and manifest on a second PC, especially directory exclusions and upgrades (§5).
 - `SampleEdits.Commit`/`Recover`: try crashes between staging and journal.
 - `NotificationCoordinator`'s send-time recipient lookup when ACRS fails mid-send.
 - Duplicate display names in recipients.

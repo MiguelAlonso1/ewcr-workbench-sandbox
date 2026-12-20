@@ -78,6 +78,9 @@ if ($current -ne $publisher) {
     Write-Warning "Package.appxmanifest Publisher changed from '$current' to '$publisher'. Commit that change so every build uses it."
 }
 
+# MAUI caches the generated manifest without tracking ApplicationDisplayVersion.
+(Get-Item -LiteralPath $manifestPath).LastWriteTimeUtc = [DateTime]::UtcNow
+
 # ---- build the MSIX ----
 $packages = Join-Path $Output 'build'
 Remove-Item $packages -Recurse -Force -ErrorAction SilentlyContinue
@@ -93,10 +96,13 @@ if (-not $built) { throw "No .msix was produced under $packages." }
 
 # Read the real identity back from the package so the App Installer file always matches it.
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$zip = [System.IO.Compression.ZipFile]::OpenRead($built.FullName)
-try { $reader = New-Object System.IO.StreamReader(($zip.Entries | Where-Object FullName -eq 'AppxManifest.xml').Open()); $appx = [xml]$reader.ReadToEnd(); $reader.Dispose() }
-finally { $zip.Dispose() }
+$archive = [System.IO.Compression.ZipFile]::OpenRead($built.FullName)
+try { $reader = New-Object System.IO.StreamReader(($archive.Entries | Where-Object FullName -eq 'AppxManifest.xml').Open()); $appx = [xml]$reader.ReadToEnd(); $reader.Dispose() }
+finally { $archive.Dispose() }
 $identity = $appx.Package.Identity
+if (([version]$identity.Version).ToString(3) -ne $Version) {
+    throw "Requested $Version but the MSIX contains $($identity.Version). Refusing to publish."
+}
 $fileName = "Ewcr.Workbench_$($identity.Version)_x64.msix"
 Copy-Item $built.FullName (Join-Path $Output $fileName) -Force
 $signature = Get-AuthenticodeSignature (Join-Path $Output $fileName)

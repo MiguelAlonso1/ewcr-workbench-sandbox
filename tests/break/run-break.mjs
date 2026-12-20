@@ -190,9 +190,14 @@ restore();
 const baseline = await runCase({ id: 'baseline-clean', group: 'baseline', title: 'unmodified fixtures', apply() { } });
 if (!done.has('baseline-clean')) results.unshift(baseline);
 console.log(`${baseline.verdict} baseline-clean`);
-await browser.close(); stop();
+await browser.close();
+if (server && server.exitCode === null && server.signalCode === null) {
+  const closed = new Promise(resolve => server.once('close', resolve));
+  stop();
+  await closed;
+}
 save();
-fs.rmSync(work, { recursive: true, force: true });
+fs.rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 console.log(`done: ${results.filter(r => r.verdict === 'FAIL').length} failing, ${results.filter(r => r.verdict === 'WARN').length} warn, ${results.length} total`);
 
 function writeReport([beforeFile, afterFile]) {
