@@ -1,3 +1,7 @@
-.edit-switch {
+.edit-switch-scope {
+    display: contents;
+}
+
+.edit-switch-scope ::deep .edit-switch {
     white-space: nowrap;
 }

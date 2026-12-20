@@ -1,20 +1,23 @@
 @using MudBlazor
 
-@if (url is not null)
-{
-    <MudLink Href="@url" Target="_blank" rel="noopener noreferrer" Typo="Typo.body2" Class="detail-link">
-        <MudIcon Icon="@LinkIcon" Size="Size.Small" aria-hidden="true" />
-        @label
-        @if (!Local)
-        {
-            <MudIcon Icon="@Icons.Material.Outlined.OpenInNew" Size="Size.Small" aria-hidden="true" />
-        }
-    </MudLink>
-}
-else
-{
-    <MudText Typo="Typo.body2">@Text</MudText>
-}
+@* Scope anchor for DetailLink.razor.css: Blazor CSS isolation only marks raw elements, so rules hang off this wrapper (display: contents, no layout effect). *@
+<span class="detail-link-scope">
+    @if (url is not null)
+    {
+        <MudLink Href="@url" Target="_blank" rel="noopener noreferrer" Typo="Typo.body2" Class="detail-link">
+            <MudIcon Icon="@LinkIcon" Size="Size.Small" aria-hidden="true" />
+            @label
+            @if (!Local)
+            {
+                <MudIcon Icon="@Icons.Material.Outlined.OpenInNew" Size="Size.Small" aria-hidden="true" />
+            }
+        </MudLink>
+    }
+    else
+    {
+        <MudText Typo="Typo.body2">@Text</MudText>
+    }
+</span>
 
 @code {
     [Parameter, EditorRequired] public string Text { get; set; } = "";

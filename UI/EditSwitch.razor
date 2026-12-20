@@ -3,18 +3,21 @@
 @inject EditMode Edit
 @inject IDialogService Dialogs
 
-<MudTooltip Text="@Tip" Placement="Placement.Bottom">
-    @if (Compact)
-    {
-        @* App bar: phones get the switch without its label so the bar does not wrap; the tooltip and aria-label still name it. *@
-        <MudHidden Breakpoint="Breakpoint.Xs">@Switch(true)</MudHidden>
-        <MudHidden Breakpoint="Breakpoint.Xs" Invert="true">@Switch(false)</MudHidden>
-    }
-    else
-    {
-        @Switch(true)
-    }
-</MudTooltip>
+@* Scope anchor for EditSwitch.razor.css: Blazor CSS isolation only marks raw elements, so rules hang off this wrapper (display: contents, no layout effect). *@
+<span class="edit-switch-scope">
+    <MudTooltip Text="@Tip" Placement="Placement.Bottom">
+        @if (Compact)
+        {
+            @* App bar: phones get the switch without its label so the bar does not wrap; the tooltip and aria-label still name it. *@
+            <MudHidden Breakpoint="Breakpoint.Xs">@Switch(true)</MudHidden>
+            <MudHidden Breakpoint="Breakpoint.Xs" Invert="true">@Switch(false)</MudHidden>
+        }
+        else
+        {
+            @Switch(true)
+        }
+    </MudTooltip>
+</span>
 
 @code {
     /// <summary>App-bar use: drop the label on phones.</summary>

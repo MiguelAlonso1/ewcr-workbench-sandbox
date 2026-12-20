@@ -1,26 +1,30 @@
-.commit-row {
+.commit-row-scope {
+    display: contents;
+}
+
+.commit-row-scope ::deep .commit-row {
     min-inline-size: 0;
 }
 
-.commit-sha {
+.commit-row-scope ::deep .commit-sha {
     display: inline-flex;
     align-items: center;
     gap: .25rem;
 }
 
-.commit-sha-text {
+.commit-row-scope ::deep .commit-sha-text {
     font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
 }
 
-.commit-subject {
+.commit-row-scope ::deep .commit-subject {
     overflow-wrap: anywhere;
 }
 
-.commit-branch {
+.commit-row-scope ::deep .commit-branch {
     overflow-wrap: anywhere;
 }
 
-.commit-branch ::deep .mud-icon-root {
+.commit-row-scope ::deep .commit-branch .mud-icon-root {
     vertical-align: text-bottom;
     margin-inline-end: .2rem;
 }

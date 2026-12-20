@@ -1,3 +1,7 @@
-.detail {
+.diagnostics-scope {
+    display: contents;
+}
+
+.diagnostics-scope ::deep .detail {
     overflow-wrap: anywhere;
 }

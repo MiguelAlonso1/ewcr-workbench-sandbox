@@ -1,8 +1,12 @@
-.detail-link {
+.detail-link-scope {
+    display: contents;
+}
+
+.detail-link-scope ::deep .detail-link {
     overflow-wrap: anywhere;
 }
 
-.detail-link ::deep .mud-icon-root {
+.detail-link-scope ::deep .detail-link .mud-icon-root {
     vertical-align: text-bottom;
     margin-inline: .2rem;
 }

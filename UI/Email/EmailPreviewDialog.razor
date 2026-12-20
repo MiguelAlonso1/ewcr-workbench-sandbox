@@ -2,90 +2,93 @@
 @using MudBlazor
 @inject NotificationService Notifications
 
-<MudDialog>
-    <TitleContent>
-        <MudStack Row AlignItems="AlignItems.Center" Spacing="2">
-            <MudIcon Icon="@Icons.Material.Filled.Outbox" Color="Color.Primary" />
-            <MudText Typo="Typo.h6">Send notification emails</MudText>
-        </MudStack>
-    </TitleContent>
-    <DialogContent>
-        <MudStack Spacing="2">
-            <MudAlert Severity="@(Channel == "Outlook" ? Severity.Info : Severity.Normal)" Dense Icon="@(Channel == "Outlook" ? Icons.Material.Filled.Mail : Icons.Material.Filled.Folder)">
-                @(Channel == "Outlook"
-                    ? "These emails will be sent from your own Outlook account."
-                    : "Nothing is emailed in this mode. The messages are saved as .eml files in the outbox folder.")
-            </MudAlert>
-            @if (Items.Count == 0)
-            {
-                <MudAlert Severity="Severity.Success" Dense>Nobody needs to be notified about this change.</MudAlert>
-            }
-            <MudGrid Spacing="2">
-                <MudItem xs="12" md="5">
-                    <MudStack Spacing="1">
-                        @foreach (var item in Items)
-                        {
-                            var entry = item;
-                            <MudPaper Outlined Class="@RowClass(entry)">
-                                <MudStack Row AlignItems="AlignItems.Center" Spacing="1" Class="pa-2">
-                                    <MudCheckBox T="bool" Value="@selected.Contains(entry)" ValueChanged="@(on => Toggle(entry, on))"
-                                                 Disabled="@(!entry.CanSend)" Size="Size.Small" Class="ma-0" aria-label="@("Include " + entry.Notification.RecipientUserName)" />
-                                    <MudStack Spacing="0" Class="flex-grow-1 recipient-text">
-                                        <MudText Typo="Typo.subtitle2">@entry.Notification.RecipientUserName</MudText>
-                                        @if (entry.CanSend)
-                                        {
-                                            @* The address is PII (shown only to its owner), so the preview confirms one is on file without showing it. *@
-                                            <MudText Typo="Typo.caption" Color="Color.Secondary">Email address on file in ACRS</MudText>
-                                        }
-                                        else
-                                        {
-                                            <MudText Typo="Typo.caption" Color="Color.Warning">@entry.Recipient.SkipReason</MudText>
-                                        }
-                                        <MudStack Row Spacing="1" Class="mt-1" Wrap="Wrap.Wrap">
-                                            <MudChip T="string" Size="Size.Small" Color="@ChipColor(entry.Notification.Kind)" Icon="@KindIcon(entry.Notification.Kind)">@NotificationText.KindLabel(entry.Notification.Kind)</MudChip>
-                                            @foreach (var extra in entry.Notification.AlsoKinds)
+@* Scope anchor for EmailPreviewDialog.razor.css: Blazor CSS isolation only marks raw elements, so rules hang off this wrapper (display: contents, no layout effect). *@
+<div class="preview-scope">
+    <MudDialog>
+        <TitleContent>
+            <MudStack Row AlignItems="AlignItems.Center" Spacing="2">
+                <MudIcon Icon="@Icons.Material.Filled.Outbox" Color="Color.Primary" />
+                <MudText Typo="Typo.h6">Send notification emails</MudText>
+            </MudStack>
+        </TitleContent>
+        <DialogContent>
+            <MudStack Spacing="2">
+                <MudAlert Severity="@(Channel == "Outlook" ? Severity.Info : Severity.Normal)" Dense Icon="@(Channel == "Outlook" ? Icons.Material.Filled.Mail : Icons.Material.Filled.Folder)">
+                    @(Channel == "Outlook"
+                        ? "These emails will be sent from your own Outlook account."
+                        : "Nothing is emailed in this mode. The messages are saved as .eml files in the outbox folder.")
+                </MudAlert>
+                @if (Items.Count == 0)
+                {
+                    <MudAlert Severity="Severity.Success" Dense>Nobody needs to be notified about this change.</MudAlert>
+                }
+                <MudGrid Spacing="2">
+                    <MudItem xs="12" md="5">
+                        <MudStack Spacing="1">
+                            @foreach (var item in Items)
+                            {
+                                var entry = item;
+                                <MudPaper Outlined Class="@RowClass(entry)">
+                                    <MudStack Row AlignItems="AlignItems.Center" Spacing="1" Class="pa-2">
+                                        <MudCheckBox T="bool" Value="@selected.Contains(entry)" ValueChanged="@(on => Toggle(entry, on))"
+                                                     Disabled="@(!entry.CanSend)" Size="Size.Small" Class="ma-0" aria-label="@("Include " + entry.Notification.RecipientUserName)" />
+                                        <MudStack Spacing="0" Class="flex-grow-1 recipient-text">
+                                            <MudText Typo="Typo.subtitle2">@entry.Notification.RecipientUserName</MudText>
+                                            @if (entry.CanSend)
                                             {
-                                                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Icon="@KindIcon(extra)">@NotificationText.KindLabel(extra)</MudChip>
+                                                @* The address is PII (shown only to its owner), so the preview confirms one is on file without showing it. *@
+                                                <MudText Typo="Typo.caption" Color="Color.Secondary">Email address on file in ACRS</MudText>
                                             }
+                                            else
+                                            {
+                                                <MudText Typo="Typo.caption" Color="Color.Warning">@entry.Recipient.SkipReason</MudText>
+                                            }
+                                            <MudStack Row Spacing="1" Class="mt-1" Wrap="Wrap.Wrap">
+                                                <MudChip T="string" Size="Size.Small" Color="@ChipColor(entry.Notification.Kind)" Icon="@KindIcon(entry.Notification.Kind)">@NotificationText.KindLabel(entry.Notification.Kind)</MudChip>
+                                                @foreach (var extra in entry.Notification.AlsoKinds)
+                                                {
+                                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Icon="@KindIcon(extra)">@NotificationText.KindLabel(extra)</MudChip>
+                                                }
+                                            </MudStack>
                                         </MudStack>
+                                        <MudIconButton Icon="@Icons.Material.Filled.Visibility" Size="Size.Small" Disabled="@(!entry.CanSend)"
+                                                       OnClick="@(() => Show(entry))" aria-label="Preview email" />
                                     </MudStack>
-                                    <MudIconButton Icon="@Icons.Material.Filled.Visibility" Size="Size.Small" Disabled="@(!entry.CanSend)"
-                                                   OnClick="@(() => Show(entry))" aria-label="Preview email" />
+                                </MudPaper>
+                            }
+                        </MudStack>
+                    </MudItem>
+                    <MudItem xs="12" md="7">
+                        <MudPaper Outlined Class="preview-frame-box">
+                            @if (rendering)
+                            {
+                                <MudProgressLinear Indeterminate Color="Color.Primary" />
+                                <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="320px" />
+                            }
+                            else if (previewHtml is null)
+                            {
+                                <MudStack AlignItems="AlignItems.Center" Justify="Justify.Center" Class="pa-8" Spacing="1">
+                                    <MudIcon Icon="@Icons.Material.Filled.MarkEmailRead" Size="Size.Large" Color="Color.Secondary" />
+                                    <MudText Typo="Typo.body2" Color="Color.Secondary">Pick a recipient to preview the email.</MudText>
                                 </MudStack>
-                            </MudPaper>
-                        }
-                    </MudStack>
-                </MudItem>
-                <MudItem xs="12" md="7">
-                    <MudPaper Outlined Class="preview-frame-box">
-                        @if (rendering)
-                        {
-                            <MudProgressLinear Indeterminate Color="Color.Primary" />
-                            <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="320px" />
-                        }
-                        else if (previewHtml is null)
-                        {
-                            <MudStack AlignItems="AlignItems.Center" Justify="Justify.Center" Class="pa-8" Spacing="1">
-                                <MudIcon Icon="@Icons.Material.Filled.MarkEmailRead" Size="Size.Large" Color="Color.Secondary" />
-                                <MudText Typo="Typo.body2" Color="Color.Secondary">Pick a recipient to preview the email.</MudText>
-                            </MudStack>
-                        }
-                        else
-                        {
-                            @* MudBlazor has no iframe component. The sandbox attribute is empty, so the preview runs no script and cannot navigate or submit. *@
-                            <iframe class="preview-frame" sandbox="" title="Email preview" srcdoc="@previewHtml"></iframe>
-                        }
-                    </MudPaper>
-                </MudItem>
-            </MudGrid>
-        </MudStack>
-    </DialogContent>
-    <DialogActions>
-        <MudButton OnClick="Skip" StartIcon="@Icons.Material.Filled.Block">Skip emails</MudButton>
-        <MudButton OnClick="Send" Color="Color.Primary" Variant="Variant.Filled" Disabled="@(selected.Count == 0)"
-                   StartIcon="@Icons.Material.Filled.Send">Send @selected.Count</MudButton>
-    </DialogActions>
-</MudDialog>
+                            }
+                            else
+                            {
+                                @* MudBlazor has no iframe component. The sandbox attribute is empty, so the preview runs no script and cannot navigate or submit. *@
+                                <iframe class="preview-frame" sandbox="" title="Email preview" srcdoc="@previewHtml"></iframe>
+                            }
+                        </MudPaper>
+                    </MudItem>
+                </MudGrid>
+            </MudStack>
+        </DialogContent>
+        <DialogActions>
+            <MudButton OnClick="Skip" StartIcon="@Icons.Material.Filled.Block">Skip emails</MudButton>
+            <MudButton OnClick="Send" Color="Color.Primary" Variant="Variant.Filled" Disabled="@(selected.Count == 0)"
+                       StartIcon="@Icons.Material.Filled.Send">Send @selected.Count</MudButton>
+        </DialogActions>
+    </MudDialog>
+</div>
 
 @code {
     [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = null!;

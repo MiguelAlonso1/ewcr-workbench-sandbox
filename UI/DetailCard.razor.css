@@ -1,4 +1,8 @@
-.detail-card {
+.detail-card-scope {
+    display: contents;
+}
+
+.detail-card-scope ::deep .detail-card {
     block-size: 100%;
     min-inline-size: 0;
 }

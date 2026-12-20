@@ -1,9 +1,13 @@
-.preview-frame-box {
+.preview-scope {
+    display: contents;
+}
+
+.preview-scope ::deep .preview-frame-box {
     overflow: hidden;
     min-block-size: 20rem;
 }
 
-.preview-frame {
+.preview-scope ::deep .preview-frame {
     display: block;
     inline-size: 100%;
     block-size: 32rem;
@@ -12,16 +16,16 @@
     color-scheme: normal;
 }
 
-::deep .recipient-row {
+.preview-scope ::deep .recipient-row {
     border-inline-start: 3px solid transparent;
 }
 
-::deep .recipient-row-active {
+.preview-scope ::deep .recipient-row-active {
     border-inline-start-color: var(--mud-palette-primary);
     background-color: var(--mud-palette-action-default-hover);
 }
 
-::deep .recipient-text {
+.preview-scope ::deep .recipient-text {
     min-inline-size: 0;
     overflow-wrap: anywhere;
 }

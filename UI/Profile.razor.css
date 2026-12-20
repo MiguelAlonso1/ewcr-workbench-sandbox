@@ -1,20 +1,24 @@
-.profile-page {
+.profile-scope {
+    display: contents;
+}
+
+.profile-scope ::deep .profile-page {
     display: grid;
 }
 
-::deep .profile-portrait {
+.profile-scope ::deep .profile-portrait {
     width: 96px;
     height: 96px;
     flex-shrink: 0;
     font-size: 2rem;
 }
 
-::deep .profile-portrait img {
+.profile-scope ::deep .profile-portrait img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-::deep .profile-field {
+.profile-scope ::deep .profile-field {
     overflow-wrap: anywhere;
 }

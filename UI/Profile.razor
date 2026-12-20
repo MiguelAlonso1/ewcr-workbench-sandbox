@@ -4,132 +4,135 @@
 @inject IJSRuntime JS
 @inject ISnackbar Snackbar
 
-<MudStack Spacing="4">
-    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-        <MudIcon Icon="@Icons.Material.Outlined.Badge" Color="Color.Primary" />
-        <MudText Typo="Typo.h4" HtmlTag="h1">Developer profile</MudText>
-    </MudStack>
-    <MudCard Outlined="true" Elevation="0">
-        <MudCardContent>
-            <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="4">
-                <MudAvatar Color="Color.Primary" Class="profile-portrait">
-                    @if (User.Photo.Length > 0)
-                    {
-                        <MudImage Alt="@User.Name" Src="@User.Photo" />
-                    }
-                    else
-                    {
-                        @User.Initials
-                    }
-                </MudAvatar>
-                <MudStack Spacing="1">
-                    <MudText Typo="Typo.h5" HtmlTag="h2">@User.Name</MudText>
-                    <MudText Typo="Typo.body2">Windows account · @Environment.UserDomainName\@Environment.UserName</MudText>
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
-                        <MudStack Row="true" Class="photo-upload">
-                            <MudFileUpload T="IBrowserFile" Accept="image/png,image/jpeg,image/webp" OnFilesChanged="Upload">
-                                <CustomContent Context="picker">
-                                    <MudButton Color="Color.Primary" Variant="Variant.Filled" StartIcon="@Icons.Material.Outlined.PhotoCamera"
-                                               OnClick="@(() => picker.OpenFilePickerAsync())">Upload picture</MudButton>
-                                </CustomContent>
-                            </MudFileUpload>
-                        </MudStack>
+@* Scope anchor for Profile.razor.css: Blazor CSS isolation only marks raw elements, so rules hang off this wrapper (display: contents, no layout effect). *@
+<div class="profile-scope">
+    <MudStack Spacing="4">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+            <MudIcon Icon="@Icons.Material.Outlined.Badge" Color="Color.Primary" />
+            <MudText Typo="Typo.h4" HtmlTag="h1">Developer profile</MudText>
+        </MudStack>
+        <MudCard Outlined="true" Elevation="0">
+            <MudCardContent>
+                <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="4">
+                    <MudAvatar Color="Color.Primary" Class="profile-portrait">
                         @if (User.Photo.Length > 0)
                         {
-                            <MudButton Color="Color.Primary" StartIcon="@Icons.Material.Outlined.DeleteOutline" OnClick='() => Save(User with { Photo = "" })'>Remove picture</MudButton>
+                            <MudImage Alt="@User.Name" Src="@User.Photo" />
                         }
+                        else
+                        {
+                            @User.Initials
+                        }
+                    </MudAvatar>
+                    <MudStack Spacing="1">
+                        <MudText Typo="Typo.h5" HtmlTag="h2">@User.Name</MudText>
+                        <MudText Typo="Typo.body2">Windows account · @Environment.UserDomainName\@Environment.UserName</MudText>
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
+                            <MudStack Row="true" Class="photo-upload">
+                                <MudFileUpload T="IBrowserFile" Accept="image/png,image/jpeg,image/webp" OnFilesChanged="Upload">
+                                    <CustomContent Context="picker">
+                                        <MudButton Color="Color.Primary" Variant="Variant.Filled" StartIcon="@Icons.Material.Outlined.PhotoCamera"
+                                                   OnClick="@(() => picker.OpenFilePickerAsync())">Upload picture</MudButton>
+                                    </CustomContent>
+                                </MudFileUpload>
+                            </MudStack>
+                            @if (User.Photo.Length > 0)
+                            {
+                                <MudButton Color="Color.Primary" StartIcon="@Icons.Material.Outlined.DeleteOutline" OnClick='() => Save(User with { Photo = "" })'>Remove picture</MudButton>
+                            }
+                        </MudStack>
+                        <MudText Typo="Typo.caption">JPG, PNG or WebP · up to 5 MB · saved on this PC</MudText>
                     </MudStack>
-                    <MudText Typo="Typo.caption">JPG, PNG or WebP · up to 5 MB · saved on this PC</MudText>
                 </MudStack>
-            </MudStack>
-        </MudCardContent>
-    </MudCard>
+            </MudCardContent>
+        </MudCard>
 
-    <MudCard Outlined="true" Elevation="0">
-        <MudCardContent>
-            <MudStack Spacing="3">
-                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-                    <MudIcon Icon="@Icons.Material.Outlined.Tune" Color="Color.Primary" />
-                    <MudText Typo="Typo.h5" HtmlTag="h2">Workbench settings</MudText>
-                </MudStack>
-                <EditSwitch />
-                <NotificationSettings />
-                @if (SampleEdits.HasEdits)
-                {
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
-                        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.RestartAlt"
-                                   OnClick="ResetEdits">Reset sample edits</MudButton>
-                        <MudText Typo="Typo.caption">Restores the packaged sample data. Live and sandbox data are not affected.</MudText>
+        <MudCard Outlined="true" Elevation="0">
+            <MudCardContent>
+                <MudStack Spacing="3">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                        <MudIcon Icon="@Icons.Material.Outlined.Tune" Color="Color.Primary" />
+                        <MudText Typo="Typo.h5" HtmlTag="h2">Workbench settings</MudText>
                     </MudStack>
-                }
-            </MudStack>
-        </MudCardContent>
-    </MudCard>
+                    <EditSwitch />
+                    <NotificationSettings />
+                    @if (SampleEdits.HasEdits)
+                    {
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
+                            <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.RestartAlt"
+                                       OnClick="ResetEdits">Reset sample edits</MudButton>
+                            <MudText Typo="Typo.caption">Restores the packaged sample data. Live and sandbox data are not affected.</MudText>
+                        </MudStack>
+                    }
+                </MudStack>
+            </MudCardContent>
+        </MudCard>
 
-    <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center">
-        <MudIcon Icon="@Icons.Material.Outlined.Fingerprint" Color="Color.Primary" />
-        <MudText Typo="Typo.h5" HtmlTag="h2">Work identity</MudText>
-        <MudChip T="string" Variant="Variant.Outlined" Size="Size.Small">@Source</MudChip>
+        <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center">
+            <MudIcon Icon="@Icons.Material.Outlined.Fingerprint" Color="Color.Primary" />
+            <MudText Typo="Typo.h5" HtmlTag="h2">Work identity</MudText>
+            <MudChip T="string" Variant="Variant.Outlined" Size="Size.Small">@Source</MudChip>
+        </MudStack>
+        <MudGrid Spacing="3">
+            <MudItem xs="12" md="6">
+                <MudCard Outlined="true" Elevation="0">
+                    <MudCardContent>
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                            <MudIcon Icon="@Icons.Material.Outlined.Storage" Size="Size.Small" />
+                            <MudText Typo="Typo.subtitle2" HtmlTag="h3">ACRS · tblUsers</MudText>
+                        </MudStack>
+                        @if (acrs.ValueKind != JsonValueKind.Object)
+                        {
+                            <MudText Typo="Typo.body2">No matching work account.</MudText>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.h6">@Data.UserName</MudText>
+                            <MudStack Spacing="1" Class="mt-3">
+                                @foreach (var field in workFields)
+                                {
+                                    @Field(field.Label, Value(acrs, field.Key))
+                                }
+                                @Field("My current work", $"{CurrentWorkCount} requests")
+                            </MudStack>
+                        }
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudCard Outlined="true" Elevation="0">
+                    <MudCardContent>
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                            <MudIcon Icon="@Icons.Material.Outlined.Dns" Size="Size.Small" />
+                            <MudText Typo="Typo.subtitle2" HtmlTag="h3">ERNIE · tblUserNew</MudText>
+                        </MudStack>
+                        @if (Data.OwnErnie.ValueKind != JsonValueKind.Object)
+                        {
+                            <MudText Typo="Typo.body2">No matching ERNIE profile available.</MudText>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.h6">@Data.Profile.UserType</MudText>
+                            <MudStack Spacing="1" Class="mt-3">
+                                @foreach (var field in ernieFields)
+                                {
+                                    @Field(field.Label, Value(Data.OwnErnie, field.Key))
+                                }
+                            </MudStack>
+                        }
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
+        </MudGrid>
     </MudStack>
-    <MudGrid Spacing="3">
-        <MudItem xs="12" md="6">
-            <MudCard Outlined="true" Elevation="0">
-                <MudCardContent>
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-                        <MudIcon Icon="@Icons.Material.Outlined.Storage" Size="Size.Small" />
-                        <MudText Typo="Typo.subtitle2" HtmlTag="h3">ACRS · tblUsers</MudText>
-                    </MudStack>
-                    @if (acrs.ValueKind != JsonValueKind.Object)
-                    {
-                        <MudText Typo="Typo.body2">No matching work account.</MudText>
-                    }
-                    else
-                    {
-                        <MudText Typo="Typo.h6">@Data.UserName</MudText>
-                        <MudStack Spacing="1" Class="mt-3">
-                            @foreach (var field in workFields)
-                            {
-                                @Field(field.Label, Value(acrs, field.Key))
-                            }
-                            @Field("My current work", $"{CurrentWorkCount} requests")
-                        </MudStack>
-                    }
-                </MudCardContent>
-            </MudCard>
-        </MudItem>
-        <MudItem xs="12" md="6">
-            <MudCard Outlined="true" Elevation="0">
-                <MudCardContent>
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-                        <MudIcon Icon="@Icons.Material.Outlined.Dns" Size="Size.Small" />
-                        <MudText Typo="Typo.subtitle2" HtmlTag="h3">ERNIE · tblUserNew</MudText>
-                    </MudStack>
-                    @if (Data.OwnErnie.ValueKind != JsonValueKind.Object)
-                    {
-                        <MudText Typo="Typo.body2">No matching ERNIE profile available.</MudText>
-                    }
-                    else
-                    {
-                        <MudText Typo="Typo.h6">@Data.Profile.UserType</MudText>
-                        <MudStack Spacing="1" Class="mt-3">
-                            @foreach (var field in ernieFields)
-                            {
-                                @Field(field.Label, Value(Data.OwnErnie, field.Key))
-                            }
-                        </MudStack>
-                    }
-                </MudCardContent>
-            </MudCard>
-        </MudItem>
-    </MudGrid>
-</MudStack>
 
-@code {
-    private RenderFragment Field(string label, string value) => @<MudGrid Spacing="1" Class="profile-field">
-        <MudItem xs="6"><MudText Typo="Typo.body2" Class="mud-text-secondary">@label</MudText></MudItem>
-        <MudItem xs="6"><MudText Typo="Typo.body2">@value</MudText></MudItem>
-    </MudGrid>;
-}
+    @code {
+        private RenderFragment Field(string label, string value) => @<MudGrid Spacing="1" Class="profile-field">
+            <MudItem xs="6"><MudText Typo="Typo.body2" Class="mud-text-secondary">@label</MudText></MudItem>
+            <MudItem xs="6"><MudText Typo="Typo.body2">@value</MudText></MudItem>
+        </MudGrid>;
+    }
+</div>
 
 @code {
     [Parameter,EditorRequired] public Requests Data {get;set;}=null!;

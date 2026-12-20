@@ -1,35 +1,39 @@
 @using MudBlazor
-<MudStack Spacing="3">
-    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-        <MudIcon Icon="@Icons.Material.Outlined.MonitorHeart" Color="Color.Primary" />
-        <MudText Typo="Typo.h4" HtmlTag="h1">Diagnostics</MudText>
-    </MudStack>
-    <MudPaper Outlined="true" Class="pa-4">
-        <MudStack Spacing="2">
-            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-                <MudIcon Icon="@Icons.Material.Outlined.Storage" Size="Size.Small" />
-                <MudText Typo="Typo.h6">@Title</MudText>
-            </MudStack>
-            @foreach (var row in Rows)
-            {
-                <MudDivider />
-                <MudGrid Spacing="1" Class="align-center">
-                    <MudItem xs="12" sm="4" md="3">
-                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-                            <MudIcon Icon="@row.Icon" Color="Color.Primary" />
-                            <MudText Typo="Typo.subtitle2">@row.Source</MudText>
-                        </MudStack>
-                    </MudItem>
-                    <MudItem xs="12" sm="3" md="2">
-                        <MudChip T="string" Size="Size.Small" Color="@StatusColor(row.Status)" Icon="@StatusIcon(row.Status)" Variant="Variant.Outlined">@row.Status</MudChip>
-                    </MudItem>
-                    <MudItem xs="12" sm="5" md="7"><MudText Typo="Typo.body2" Class="detail">@row.Detail</MudText></MudItem>
-                </MudGrid>
-            }
-            @ChildContent
+@* Scope anchor for DiagnosticsPanel.razor.css: Blazor CSS isolation only marks raw elements, so rules hang off this wrapper (display: contents, no layout effect). *@
+<div class="diagnostics-scope">
+    <MudStack Spacing="3">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+            <MudIcon Icon="@Icons.Material.Outlined.MonitorHeart" Color="Color.Primary" />
+            <MudText Typo="Typo.h4" HtmlTag="h1">Diagnostics</MudText>
         </MudStack>
-    </MudPaper>
-</MudStack>
+        <MudPaper Outlined="true" Class="pa-4">
+            <MudStack Spacing="2">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                    <MudIcon Icon="@Icons.Material.Outlined.Storage" Size="Size.Small" />
+                    <MudText Typo="Typo.h6">@Title</MudText>
+                </MudStack>
+                @foreach (var row in Rows)
+                {
+                    <MudDivider />
+                    <MudGrid Spacing="1" Class="align-center">
+                        <MudItem xs="12" sm="4" md="3">
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                                <MudIcon Icon="@row.Icon" Color="Color.Primary" />
+                                <MudText Typo="Typo.subtitle2">@row.Source</MudText>
+                            </MudStack>
+                        </MudItem>
+                        <MudItem xs="12" sm="3" md="2">
+                            <MudChip T="string" Size="Size.Small" Color="@StatusColor(row.Status)" Icon="@StatusIcon(row.Status)" Variant="Variant.Outlined">@row.Status</MudChip>
+                        </MudItem>
+                        <MudItem xs="12" sm="5" md="7"><MudText Typo="Typo.body2" Class="detail">@row.Detail</MudText></MudItem>
+                    </MudGrid>
+                }
+                @ChildContent
+            </MudStack>
+        </MudPaper>
+    </MudStack>
+</div>
+
 @code {
     [Parameter] public string Title { get; set; } = "";
     [Parameter] public IReadOnlyList<DiagnosticsRow> Rows { get; set; } = [];

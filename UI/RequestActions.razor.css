@@ -1,3 +1,7 @@
-.request-actions {
+.request-actions-scope {
+    display: contents;
+}
+
+.request-actions-scope ::deep .request-actions {
     flex-wrap: nowrap;
 }

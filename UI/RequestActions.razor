@@ -4,39 +4,42 @@
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
 
-@if (Request is null)
-{
-    <MudTooltip Text="@Tip("Create a new request")">
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
-                   Disabled="!Edit.IsEnabled" OnClick="Create">New request</MudButton>
-    </MudTooltip>
-}
-else if (Request is not null && RequestKeys.CanWrite(Request))
-{
-    <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center" Class="request-actions">
-        @if (Compact)
-        {
-            <MudTooltip Text="@Tip($"Edit EWCR {Request.Id}")">
-                <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" Disabled="!Edit.IsEnabled" OnClick="EditRequest"
-                               aria-label="@($"Edit EWCR {Request.Id}")" />
-            </MudTooltip>
-            <MudTooltip Text="@Tip($"Delete EWCR {Request.Id}")">
-                <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline" Size="Size.Small" Color="Color.Error" Disabled="!Edit.IsEnabled"
-                               OnClick="DeleteRequest" aria-label="@($"Delete EWCR {Request.Id}")" />
-            </MudTooltip>
-        }
-        else
-        {
-            <MudTooltip Text="@Tip($"Edit EWCR {Request.Id}")">
-                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Edit" Disabled="!Edit.IsEnabled" OnClick="EditRequest">Edit</MudButton>
-            </MudTooltip>
-            <MudTooltip Text="@Tip($"Delete EWCR {Request.Id}")">
-                <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.DeleteOutline"
-                           Disabled="!Edit.IsEnabled" OnClick="DeleteRequest">Delete</MudButton>
-            </MudTooltip>
-        }
-    </MudStack>
-}
+@* Scope anchor for RequestActions.razor.css: Blazor CSS isolation only marks raw elements, so rules hang off this wrapper (display: contents, no layout effect). *@
+<div class="request-actions-scope">
+    @if (Request is null)
+    {
+        <MudTooltip Text="@Tip("Create a new request")">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
+                       Disabled="!Edit.IsEnabled" OnClick="Create">New request</MudButton>
+        </MudTooltip>
+    }
+    else if (Request is not null && RequestKeys.CanWrite(Request))
+    {
+        <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center" Class="request-actions">
+            @if (Compact)
+            {
+                <MudTooltip Text="@Tip($"Edit EWCR {Request.Id}")">
+                    <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" Disabled="!Edit.IsEnabled" OnClick="EditRequest"
+                                   aria-label="@($"Edit EWCR {Request.Id}")" />
+                </MudTooltip>
+                <MudTooltip Text="@Tip($"Delete EWCR {Request.Id}")">
+                    <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline" Size="Size.Small" Color="Color.Error" Disabled="!Edit.IsEnabled"
+                                   OnClick="DeleteRequest" aria-label="@($"Delete EWCR {Request.Id}")" />
+                </MudTooltip>
+            }
+            else
+            {
+                <MudTooltip Text="@Tip($"Edit EWCR {Request.Id}")">
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Edit" Disabled="!Edit.IsEnabled" OnClick="EditRequest">Edit</MudButton>
+                </MudTooltip>
+                <MudTooltip Text="@Tip($"Delete EWCR {Request.Id}")">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.DeleteOutline"
+                               Disabled="!Edit.IsEnabled" OnClick="DeleteRequest">Delete</MudButton>
+                </MudTooltip>
+            }
+        </MudStack>
+    }
+</div>
 
 @code {
     /// <summary>The request to edit/delete. Leave null to show the "New request" button.</summary>
