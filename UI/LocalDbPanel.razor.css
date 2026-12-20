@@ -1,0 +1,36 @@
+.localdb-scope {
+    display: contents;
+}
+
+.localdb-scope ::deep .facts {
+    display: grid;
+    grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr);
+    gap: .5rem 1.5rem;
+    margin: 0;
+}
+
+.localdb-scope ::deep .facts dt {
+    font-weight: 600;
+}
+
+.localdb-scope ::deep .facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.localdb-scope ::deep .mono {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+}
+
+@media (max-width: 600px) {
+    .localdb-scope ::deep .facts {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .localdb-scope ::deep .facts dd {
+        margin-bottom: .5rem;
+    }
+}

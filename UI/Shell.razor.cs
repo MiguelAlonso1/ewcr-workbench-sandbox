@@ -97,6 +97,9 @@ public partial class Shell
         }
         busy=true;
         error=message="";
+        failed=[];
+        problems=null;
+        tried=next;
         StateHasChanged();
         await Task.Yield();
         try
@@ -108,10 +111,11 @@ public partial class Shell
                 using var timeout=CancellationTokenSource.CreateLinkedTokenSource(shutdown.Token);
                 timeout.CancelAfter(TimeSpan.FromSeconds(60));
                 var result=await next.Load(timeout.Token);
-                foreach(var source in result.UnavailableSources) Failure(source);
+                Failure(result.UnavailableSources,ProblemsOf(result));
                 if(result.UnavailableSources.Contains("ACRS") && result.UnavailableSources.Contains("ERNIE"))
                 {
-                    Notify("Connection failed. Check the server names and access.",Severity.Error);
+                    // One snackbar (above) and the unavailable panel; never switch to sample data on our own.
+                    unavailable=data is null;
                     return;
                 }
                 snapshot=result.Requests;
@@ -125,9 +129,11 @@ public partial class Shell
             }
             connections=next;
             data=snapshot;
+            unavailable=false;
+            if(failed.Count==0) throttle.Reset();
             UseEditing(next,snapshot);
             if(selected!=null) selected=data.All.Find(r=>r.Id==selected.Id);
-            if(offline) Failure("ACRS (simulated)");
+            if(offline) Failure(["ACRS (simulated)"]);
             updated=DateTime.Now;
             if(!save&&error.Length==0&&announce) Notify("Data refreshed.",Severity.Success);
             announce=false;
@@ -138,9 +144,9 @@ public partial class Shell
         }
         catch(Exception ex) when(ex is not OutOfMemoryException)
         {
-            if(!shutdown.IsCancellationRequested) Failure("Workbench data");
+            if(!shutdown.IsCancellationRequested) { Failure(["Workbench data"]); unavailable=data is null; }
         }
-        finally { busy=false; }
+        finally { busy=false; localDb=Health.LocalDb??localDb; }
     }
     private void UseEditing(Connections next,Requests snapshot)
     {
@@ -178,31 +184,98 @@ public partial class Shell
         if(check.Flag) findings.Add(check.Id);
         else findings.Remove(check.Id);
     }
-    private void Failure(string source)
+    // One failure, one snackbar: every failed source is logged with the same correlation id, but the user sees a single message,
+    // and an identical message is not repeated inside the throttle window (auto refresh).
+    private void Failure(IReadOnlyList<string> sources,IReadOnlyDictionary<string,string>? reasons=null)
     {
+        if(sources.Count==0) return;
         var correlation = Guid.NewGuid().ToString("N")[..12];
-        error += $"{source} unavailable · {correlation}. Showing any cached results. ";
-        Notify($"{source} unavailable · {correlation}",Severity.Error);
-        try
+        failed=failed.Union(sources).ToList();
+        if(reasons!=null) problems=reasons;
+        var reason=ShortReason(sources);
+        foreach(var source in sources)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(log)!);
-            File.AppendAllText(log, JsonSerializer.Serialize(new {utc=DateTime.UtcNow,source,correlation})+Environment.NewLine);
+            error += $"{source} unavailable · {correlation}. Showing any cached results. ";
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(log)!);
+                File.AppendAllText(log, JsonSerializer.Serialize(new {utc=DateTime.UtcNow,source,correlation,reason})+Environment.NewLine);
+            }
+            catch (Exception ex) when(ex is IOException or UnauthorizedAccessException) { if(!error.Contains("Log unavailable.")) error += "Log unavailable. "; }
         }
-        catch (Exception ex) when(ex is IOException or UnauthorizedAccessException) { error += "Log unavailable. "; }
+        var key=$"{NotificationThrottle.Join(sources)} unavailable{(reason is null?"":" · "+reason)}";
+        if(!throttle.Allow(key,DateTime.UtcNow)) return;
+        Snackbar.Add($"{key} · {correlation}",Severity.Error,options=>
+        {
+            options.Action="Open Diagnostics";
+            // Raised by the snackbar, not by a Shell handler: render explicitly after navigating.
+            options.OnClick=_=>InvokeAsync(async()=>{ await OpenDiagnostics(); StateHasChanged(); });
+        },key);
+    }
+    private string? ShortReason(IReadOnlyList<string> sources)
+    {
+        var text=sources.Select(s=>problems!=null&&problems.TryGetValue(s,out var p)?p:null).FirstOrDefault(p=>!string.IsNullOrWhiteSpace(p))
+                 ??(LocalDbInstance!=null?localDb?.Problem:null);
+        if(string.IsNullOrWhiteSpace(text)) return null;
+        text=text.Trim();
+        return text.Length>120?text[..117]+"…":text;
+    }
+    // Per-source problem text will come from Core's SqlSourceResult once it carries it; until then there is none.
+    private static IReadOnlyDictionary<string,string>? ProblemsOf(SqlSourceResult result)=>null;
+    private string? ProblemFor(string source)=>problems!=null&&problems.TryGetValue(source,out var p)&&!string.IsNullOrWhiteSpace(p)?p:null;
+    private string FailureReason
+    {
+        get
+        {
+            var names=failed.Count>0?NotificationThrottle.Join(failed):"Request data";
+            return ShortReason(failed) is {} why?$"{names} could not be loaded. {why}":$"{names} could not be loaded.";
+        }
+    }
+    private string FailureGuidance=>(LocalDbInstance!=null?localDb?.Guidance:null)
+        ??(LocalDbInstance!=null?"Open Diagnostics to see the LocalDB instance state, then retry.":"Check the server names and your access, then retry.");
+    private bool unavailable,checking;
+    private List<string> failed=[];
+    private IReadOnlyDictionary<string,string>? problems;
+    private Connections? tried;
+    private LocalDbStatus? localDb;
+    private readonly NotificationThrottle throttle=new();
+    private IConnectionHealth? health;
+    // Optional: Desktop and DevHost register one; hosts that register nothing get a no-op.
+    private IConnectionHealth Health=>health??=Services.GetService(typeof(IConnectionHealth)) as IConnectionHealth??new NoConnectionHealth();
+    private string? LocalDbInstance
+    {
+        get
+        {
+            var c=tried??connections;
+            return c.Mode=="Sample"?null:LocalDbServer.Instance(c.AcrsServer)??LocalDbServer.Instance(c.ErnieServer);
+        }
+    }
+    private Task OpenDiagnostics()=>Navigate("Diagnostics");
+    private Task RetryNow(){ announce=true; offline=false; return Load(tried??connections,false); }
+    private async Task CheckLocalDb()
+    {
+        if(checking) return;
+        checking=true;
+        try { localDb=await Health.CheckAsync(shutdown.Token)??Health.LocalDb??localDb; }
+        catch(OperationCanceledException) { }
+        finally { checking=false; }
     }
     private Task Simulate(){ offline=!offline; return Reload(); }
     private Task Retry(){ offline=false; return Reload(); }
-    private IReadOnlyList<DiagnosticsRow> SourceRows(Requests snapshot)
+    private IReadOnlyList<DiagnosticsRow> SourceRows(Requests? snapshot)
     {
-        var matched=snapshot.OwnErnie.ValueKind==JsonValueKind.Object;
+        var matched=snapshot?.OwnErnie.ValueKind==JsonValueKind.Object;
+        var acrsDown=offline||failed.Contains("ACRS")||snapshot is null;
+        var ernieDown=!matched||failed.Contains("ERNIE");
+        var wait=busy&&snapshot is null;
         var git=connections.Recorded||connections.GitFolder.Length>0;
         var hub=connections.Recorded||connections.Repository.Length>0;
         return [
-            new(Icons.Material.Outlined.Storage,"ACRS",offline?"Unavailable":"OK",offline?"Unavailable":$"{snapshot.Fixture.Count} requests"),
-            new(Icons.Material.Outlined.Badge,"ERNIE",matched?"OK":"Unavailable",$"{snapshot.Login} · {(matched?"Matched":"Unavailable")}"),
+            new(Icons.Material.Outlined.Storage,"ACRS",wait?"Checking":acrsDown?"Unavailable":"OK",wait?"Checking…":acrsDown?ProblemFor("ACRS")??"Unavailable":$"{snapshot!.Fixture.Count} requests"),
+            new(Icons.Material.Outlined.Badge,"ERNIE",wait?"Checking":ernieDown?"Unavailable":"OK",wait?"Checking…":snapshot is null?ProblemFor("ERNIE")??"Unavailable":$"{snapshot.Login} · {(matched?"Matched":ProblemFor("ERNIE")??"Unavailable")}"),
             new(Icons.Material.Outlined.Source,"Git",git?"OK":"Not configured",connections.Recorded?"Recorded observations":git?connections.GitFolder:"No local checkout set"),
             new(Icons.Custom.Brands.GitHub,"GitHub",hub?"OK":"Not configured",connections.Recorded?"Recorded observations":hub?connections.Repository:"No repository set"),
-            new(Icons.Material.Outlined.Schedule,"Snapshot","OK",$"{snapshot.AnchorUtc:u} · Last refresh {updated:T}"),
+            snapshot is null?new(Icons.Material.Outlined.Schedule,"Snapshot","Unavailable","No data loaded"):new(Icons.Material.Outlined.Schedule,"Snapshot","OK",$"{snapshot.AnchorUtc:u} · Last refresh {updated:T}"),
             new(Icons.Material.Outlined.Info,"Version","OK",VersionDetail),
             new(Icons.Material.Outlined.Description,"Diagnostic log","OK",log)];
     }

@@ -1,0 +1,7 @@
+.unavailable-scope {
+    display: contents;
+}
+
+.unavailable-scope ::deep .reason {
+    overflow-wrap: anywhere;
+}

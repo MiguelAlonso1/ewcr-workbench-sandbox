@@ -135,7 +135,7 @@
     <MudMainContent role="main">
         <MudContainer MaxWidth="MaxWidth.ExtraExtraLarge" Class="py-4 py-sm-5 px-3 px-sm-6">
             <MudChip T="string" Class="d-lg-none mb-3" Color="Color.Info" Size="Size.Small" Icon="@Icons.Material.Outlined.Storage">@connections.Label</MudChip>
-            @if(error.Length>0)
+            @if(error.Length>0 && data!=null)
             {
                 <MudAlert Severity="Severity.Warning" Class="mb-3" role="alert">@error <MudButton OnClick="Retry" StartIcon="@Icons.Material.Filled.Refresh">Retry</MudButton></MudAlert>
             }
@@ -150,7 +150,23 @@
             {
                 <ConnectionEditor Current="connections" Connect="Apply" Busy="busy" Message="@message" />
             }
-            else if(data is null && busy)
+            else if(page=="Diagnostics")
+            {
+                <DiagnosticsPanel Title="@connections.Label" Rows="@SourceRows(data)">
+                    @if(data?.IsFixture==true){<MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.CloudOff" OnClick="Simulate">@(offline?"Restore ACRS":"Simulate ACRS outage")</MudButton>}
+                    @if(unavailable && LocalDbInstance is null){<MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Refresh" Disabled="busy" OnClick="RetryNow">Retry</MudButton>}
+                    @if(faults)
+                    {
+                        <SafeRegion Name="Fault test region" Compact="true"><FaultButton /></SafeRegion>
+                    }
+                </DiagnosticsPanel>
+                @if(LocalDbInstance is {} instance)
+                {
+                    <LocalDbPanel Instance="@instance" Status="@localDb" StaleCopyPath="@Health.StaleCopyPath" Busy="busy||checking" Check="CheckLocalDb" Retry="RetryNow" />
+                }
+                @if(data!=null){<DataWarnings Warnings="data.Warnings" Unavailable="data.UnavailableTables" />}
+            }
+            else if(data is null && busy && !unavailable)
             {
                 <MudSkeleton Width="40%" Height="48px" />
                 <MudGrid Spacing="3">
@@ -161,7 +177,10 @@
                 </MudGrid>
                 @for(int i=0;i<6;i++){<MudSkeleton Height="46px" />}
             }
-            else if(data is null){<MudAlert Severity="Severity.Error">Request data unavailable. Check Connections.</MudAlert>}
+            else if(data is null)
+            {
+                <UnavailablePanel Reason="@FailureReason" Guidance="@FailureGuidance" Busy="busy" Retry="RetryNow" OpenDiagnostics="OpenDiagnostics" />
+            }
             else if(page=="Reports")
             {
                 <Reports Data="data" Open="Open" @key="data" />
@@ -169,17 +188,6 @@
             else if(page=="Profile")
             {
                 <Profile Data="data" User="account" Source="@connections.Label" Changed="value=>account=value" ResetEdits="ResetSampleEdits" />
-            }
-            else if(page=="Diagnostics")
-            {
-                <DiagnosticsPanel Title="@connections.Label" Rows="@SourceRows(data)">
-                    @if(data.IsFixture){<MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.CloudOff" OnClick="Simulate">@(offline?"Restore ACRS":"Simulate ACRS outage")</MudButton>}
-                    @if(faults)
-                    {
-                        <SafeRegion Name="Fault test region" Compact="true"><FaultButton /></SafeRegion>
-                    }
-                </DiagnosticsPanel>
-                <DataWarnings Warnings="data.Warnings" Unavailable="data.UnavailableTables" />
             }
             else
             {
