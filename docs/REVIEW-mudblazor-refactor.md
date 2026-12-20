@@ -2,7 +2,7 @@
 
 **Latest Windows review** — See the [handoff](WINDOWS-HANDOFF.md) for the follow-up to `3c47575`. Earlier verification sections describe their original environments.
 
-Branch `mudblazor-refactor`, based on `workbench-source` (`b8200f8`). As of `8678ff9`: 43 commits, 118 files (81 added, 36 modified, 1 deleted), about +16,600 / −1,240 lines. Sections 9 and 10 cover the work after the first review; section 11 is the test plan for a reviewing agent. Review with:
+Branch `mudblazor-refactor`, based on `workbench-source` (`b8200f8`). As of the 1.1.4 round: 54 commits, 142 files (102 added, 39 modified, 1 deleted), about +19,600 / −1,330 lines. Sections 9 and 10 cover the work after the first review; section 11 is the test plan for a reviewing agent; section 12 is the 1.1.4 round. Review with:
 
 ```powershell
 git fetch origin
@@ -268,10 +268,10 @@ Playwright with Chromium must be available to Node, either as `require('playwrig
 ### Automated runs and expected results
 | Step | Command | Expected |
 |---|---|---|
-| 1 | `dotnet test tests/Checks` | 178 passed, 3 skipped, 0 failed. The skipped tests need `WORKBENCH_SQL_TEST=1` with SQL settings, or `WORKBENCH_GITHUB_LIVE_SMOKE=1`. |
+| 1 | `dotnet test tests/Checks` | 245 passed, 3 skipped, 0 failed (178 before the 1.1.4 round). The skipped tests need `WORKBENCH_SQL_TEST=1` with SQL settings, or `WORKBENCH_GITHUB_LIVE_SMOKE=1`. |
 | 2 | `node tests/a11y/run-a11y.mjs` | `0 of 54 view checks failing`. Exit code 0. The original run reported four `region` warnings on `.mud-popover-provider`. Windows Edge reported six. About 10 minutes. |
 | 3 | `node tests/break/run-break.mjs --bin DevHost/bin/Debug/net11.0 --port 5305 --label review --json review.json` | 0 FAIL and 13 WARN. The 13 warnings involve missing or unusable request data. About an hour serially; shard with `--only <regex>` and merge with `--merge a.json b.json --json all.json`. |
-| 4 (Windows) | `dotnet run --project tests/SqlChecks` on a PC with LocalDB | 12 SQL checks pass against freshly seeded fixtures. Existing edited data can fail the ID comparison. |
+| 4 (Windows) | `$env:WORKBENCH_SQL_ISOLATED='1'; dotnet run --project tests/SqlChecks` on a PC with LocalDB | 12 SQL checks pass against new `EwcrTest_*` databases, which are dropped afterwards. Without the variable it reads your own sandbox, where edited data can fail the ID comparison. See `tests/SqlChecks/README.md`. |
 | 5 (Windows) | `.\packaging\Build-Installer.ps1 -SelfSigned` then `.\artifacts\installer\Install-Workbench.ps1` | A signed `.msix`, then the app in Start with the new icon. Uninstall from Settings > Apps leaves `%LOCALAPPDATA%\EWCR` in place. |
 
 Both browser runners start a private copy of the DevHost build. The accessibility runner also refuses a port that is already in use and runs with its own empty data folder, so it never touches real settings. The break runner has neither guard, so give it a free port.
@@ -291,4 +291,71 @@ Run `dotnet run --project DevHost`, which opens http://127.0.0.1:5287 with sampl
 - `NotificationCoordinator`'s send-time recipient lookup when ACRS fails mid-send.
 - Duplicate display names in recipients.
 - `GitHubEvidence.ReadCredentialAsync` on Windows with and without Git Credential Manager signed in.
+
+## 12. Round for 1.1.4
+
+Everything here was run on Linux: DevHost in headless Chromium 1400 px and 390 px wide in light and dark themes, .NET tests, and SQL Server 2022 in Docker. The Desktop (MAUI) project cannot build on Linux, so nothing was run on Windows. The Windows checks still to do are listed in the [handoff](WINDOWS-HANDOFF.md#status-for-114-what-was-tested-and-where).
+
+### UI changes and how each was checked
+| Change | Files | Checked |
+|---|---|---|
+| Reports: the View, Saved ACRS report and Group by controls, the saved-report line and data warnings are in the grid toolbar. The page is split into **Results** and **Summary** tabs (`MudTabs`, panels kept alive). | `UI/Reports.razor`, `UI/ReportGrid.razor` | Screenshots in both themes; page height went from several screens to one. |
+| Back-to-top appears after 150 px of scrolling (was 400), so it also appears on the Dashboard. | `UI/Shell.razor` | Shown at 1400 and 390 px. |
+| Queue grids: each column has a toolbar quick filter. My role (or Developer on pages without roles), System, Status and Target (overdue, due in 7 or 30 days, no target date). Choices list only values in the current queue, each with its count. A toolbar **Reset filters** shows while any filter is active. The list search also matches the target date. | `UI/QueueView.razor(.cs)` | A scripted audit (below) applies every choice on every queue grid. |
+| Dashboard tiles with a count of 0 are disabled and greyed out (dashed border, disabled colours), unless one is the current selection. | `UI/QueueView.razor(.css)` | Code review only: the sample data has no empty tile. Check with live data where Overdue is 0. |
+| The desktop navigation toggle sits at the top of the drawer it collapses. On phones it stays in the app bar, because the drawer is hidden there. | `UI/Shell.razor(.css)` | Screenshots, expanded and collapsed. |
+| App-bar search is a `MudAutocomplete`. As you type it suggests up to 8 requests (number, title, system, developer); choosing one opens it, and typing still fills the Search page. | `UI/Shell.razor(.cs)` | Typed `2050` and picked a suggestion: EWCR 90050 opened and the box cleared. |
+| Dialogs are more compact: smaller title, padding and buttons, dense selects, a one-line description that grows to 4 lines, and a tighter grid. The delete confirmation is narrower. | `UI/RequestEditorDialog.razor`, `UI/DeleteRequestDialog.razor`, `UI/Email/EmailPreviewDialog.razor`, `UI/RequestActions.razor` | The New request dialog went from 484 to 468 px tall at 1400 px, with every field 40 px high. |
+| Row-detail assignments use a `MudList` (role icon, name and role, Current or Past and due date), laid out in as many columns as fit. | `UI/QueueView.razor(.css)` | Screenshot, dark theme. |
+| **Recently viewed** lists requests opened in ACRS (`tblUserMRV`, read only) and requests opened in the Workbench. The Workbench never writes to ACRS, so it keeps its own per-user history in `%LOCALAPPDATA%\EWCR\recent.json` (50 entries, newest first). | `UI/ViewHistory.cs`, `UI/Shell.razor.cs`, `UI/QueueView.razor.cs` | `ViewHistoryTests`. In the browser, opening 90030 and then 90007 put them first, and they were still there after a restart. |
+| The running version shows at the foot of the drawer, in Diagnostics, and in **About** (app bar, or the ⋮ menu on phones). About shows the version, build number, Git commit, build date, distribution and update location, plus **Check for updates**. | `Directory.Build.targets`, `UI/AppVersion.cs`, `UI/AboutDialog.razor(.css)`, `Desktop/PackageVersionSource.cs` | `AppVersionTests`. In the browser the drawer, Diagnostics and About all showed 1.1.4 (build 1) with the commit. Update checks were run against a newer feed, the same version, a malformed file and a missing file. |
+| The drawer's "EWCR" brand is a paragraph, not an `h6`, which fixes an axe `heading-order` warning when a dialog is open. | `UI/Shell.razor` | a11y suite. |
+
+### How the version is found
+- **Single source.** `ApplicationDisplayVersion` and `ApplicationVersion` in `Desktop/Desktop.csproj`, or the `-Version` value Build-Installer passes. There is no version literal in code.
+- **Build stamp.** `Directory.Build.targets` stamps `WorkbenchVersion`, `WorkbenchBuild`, `WorkbenchCommit` (`git rev-parse HEAD`, or `-p:WorkbenchCommit=`), `WorkbenchBuildDate` (UTC) and, with `-ShareFolder`, `WorkbenchUpdateFeed` into the Desktop and DevHost executables as assembly metadata. DevHost reads the two version values from `Desktop.csproj`.
+- **Installed MSIX.** `PackageVersionSource` replaces the version and build with `Package.Current.Id.Version`, and the update location with `Package.GetAppInstallerInfo()`. A portable (unpackaged) folder has no package identity, so it keeps the stamped values and reports "Portable".
+- **Check for updates.** Reads the `.appinstaller` (UNC path, file or HTTP) and compares its `MainPackage Version` with `version.build`, with a 10-second limit. An installed package also asks Windows (`CheckUpdateAvailabilityAsync`) when the feed cannot be read. An installed package updates itself at the next launch. A portable copy is told where the share is. `EWCR_UPDATE_FEED` overrides the location, for testing.
+- **Not verified.** `PackageVersionSource` has not been compiled or run: it uses the Windows package APIs, which only build on Windows.
+
+### Quick-filter audit
+A Playwright script, not committed, did the following:
+- Opened each Dashboard tile (My current work, Overdue, Due in 7 days, Peer review, Findings) and each list page (All items, Associated with me, Peer review, Recently viewed).
+- Set 100 rows per page.
+- Chose every option of every toolbar filter.
+- Read every row on every page.
+
+It checked that:
+- every row matches the choice;
+- the toolbar count equals the number of rows;
+- the count in the option equals the filtered result;
+- the count matches a recount from the unfiltered list;
+- the System, Status and Developer counts add up to the total;
+- Reset restores the total.
+
+The first run found that System, Status and Target offered values from the whole dataset, so many choices gave an empty list. For example, 8 of the 9 statuses on Peer review matched nothing. That is fixed: choices now come from the queue. The run also found that Reset was only reachable from the empty-results message.
+
+The script judges Overdue the way the app does: past the target date, open and not implemented. Requests that are past their date but implemented are not overdue.
+
+### Agent work merged in this round (reviewed before merging)
+| Area | Commits | Result |
+|---|---|---|
+| Isolated SQL tests | `af017d3` cherry-picked | `tests/SqlFixture/IsolatedSqlFixture.cs` and `tests/SqlChecks/README.md`. Run twice on SQL Server 2022 in Docker: 12/12 SqlChecks, 181 passed and 1 skipped in tests, and no `EwcrTest_*` databases left afterwards. Integrated authentication and LocalDB were not run. `SqlSources.IsSandbox` also accepts LocalDB `EwcrTest_<8 hex>`, and a SQL login only for `EwcrTest_` on a loopback host. Production is still refused. |
+| GitHub edge cases | `2aa3050` | Distinct messages and tests (`GitHubAuthEdgeCaseTests`, fake `git`/`gh`). A helper is killed with its process tree after 15 s. The token never appears in any output. |
+| Outlook outcomes | `3a7250e` | `Core/Notifications/OutlookOutcome.cs` and `OutlookOutcomeTests`. No automatic retry. "Sent" only means Outlook accepted the message. `Desktop/OutlookMailSender.cs` was compiled on its own against Core. |
+| W3 schema probe | `ee66714` | `tools/schema/verify-acrs-write-schema.sql` (read only), `writer-assumptions.json`, and `WriterSchemaAssumptionTests`, which fail if the writer and the json drift apart. The script has not been run against any server. |
+
+### Results
+- **.NET tests:** 245 passed, 3 skipped, 0 failed.
+- **Accessibility:** 0 of 54 view checks failing. The run was before the version and recently-viewed changes; see `tests/a11y/RESULTS.md`.
+- **Break suite:** not rerun in this round.
+
+### Manual Outlook procedure (classic Outlook, test mailbox, sandbox data only)
+1. Send a change that notifies one test user. Expect "Outlook accepted the email for sending". Check Sent Items.
+2. Close Outlook and send. Note the exact outcome. The email must not be reported as sent unless it appears in Sent Items.
+3. Use a Windows user with no Outlook profile. Expect "could not be reached or has no signed-in mail profile" and one `.eml` in the outbox.
+4. Decline the programmatic-access prompt. Expect "blocked", and nothing in Sent Items.
+5. On a PC without classic Outlook, expect "not installed". With only the new Outlook, expect "new Outlook … cannot be automated" or "not installed", and record which.
+6. Leave a modal dialog open in Outlook and send. Expect a timeout after 45 s with "check Sent Items". Then close the dialog and see whether the email went out.
+7. After each failure, check there is exactly one `.eml` in `%LOCALAPPDATA%\EWCR\outbox`, that nothing was retried, and that no address appears in a snackbar or log.
 

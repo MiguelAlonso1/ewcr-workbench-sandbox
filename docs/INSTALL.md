@@ -16,7 +16,7 @@ The app has no passwords or shared accounts of its own. It runs as the developer
 | System | How the app authenticates | What each developer needs |
 |---|---|---|
 | ACRS and ERNIE (SQL Server) | Windows authentication (Integrated Security, Kerberos/NTLM) as `DOMAIN\user`. Connections are encrypted. Reads use a read-only intent. | The same SQL Server access they already use with ACRS. |
-| GitHub (`cvs-legacy-source-code`) | The developer's own GitHub sign-in. The app first asks **Git Credential Manager** (part of Git for Windows), which keeps the token in **Windows Credential Manager**; this is the same credential `git push` uses. It then falls back to the GitHub CLI (`gh auth token`). The app never shows a sign-in prompt; if no sign-in is found, the evidence panel says so. | Git for Windows, signed in once to github.com (`git credential-manager github login`, or any `git push` that triggers the browser sign-in). If the organization uses SSO, the token must also be authorized for it. |
+| GitHub (`cvs-legacy-source-code`) | The developer's own GitHub sign-in. The app first asks **Git Credential Manager** (part of Git for Windows), which keeps the token in **Windows Credential Manager**; this is the same credential `git push` uses. It then falls back to the GitHub CLI (`gh auth token`). The app never shows a sign-in prompt; if no sign-in is found, the evidence panel says so. A credential helper that does not answer within 15 seconds is stopped and the GitHub CLI is tried. | Git for Windows, signed in once to github.com (`git credential-manager github login`, or any `git push` that triggers the browser sign-in). If the organization uses SSO, the token must also be authorized for it. |
 | Local repositories (ERNIE Web and submodules) | The `git` command line on the developer's own clones. | Their usual clones. |
 | Outlook notifications | Classic Outlook on the same PC, as that user. | Classic Outlook (the new Outlook has no automation support). |
 
@@ -72,6 +72,16 @@ Get-AppxPackageAutoUpdateSettings -PackageFamilyName $pkg.PackageFamilyName |
     Select-Object AppInstallerUri, Version, LastCheckedForUpdates
 ```
 
+## Which version is running, and updates
+
+The running version is shown at the foot of the navigation drawer, in **Diagnostics** and in **About** (the ⓘ button in the app bar, or **About** in the ⋮ menu on a phone-sized window). About lists the version, build number, Git commit, build date, whether this is the installed package or a portable copy, and the update location.
+
+- **Installed package.** The version comes from the MSIX identity Windows registered (`Get-AppxPackage com.ewcr.workbench` shows the same number). The update location is the `.appinstaller` the package was installed from.
+- **Portable copy.** The version and update location are stamped into the executable at build time. Build-Installer stamps the share path when `-ShareFolder` is given.
+- **Check for updates.** Reads the share's `.appinstaller` and says whether a newer version is published. An installed package installs it the next time the Workbench starts. A portable copy has to be replaced by hand from the share.
+
+To raise the version, change `ApplicationDisplayVersion` in `Desktop/Desktop.csproj` (or pass `-Version`). Nothing else holds a version number.
+
 ## Installing (each developer)
 
 From the share (or the folder you were sent):
@@ -96,5 +106,11 @@ Settings, saved report views, attachments, the email outbox and the sample-mode 
 |---|---|
 | "The publisher certificate could not be verified" / error 0x800B010A | The PC does not trust the signing certificate. Run `Install-Workbench.ps1`, or ask IT to sign or deploy the package. |
 | "App installation is blocked by your organization" | Policy blocks sideloading. Ask IT to deploy the MSIX, or use the portable zip if allowed. |
-| GitHub panel says "Unauthorized" | Sign in once with `git credential-manager github login`, then reopen the request. |
+| GitHub panel: "Not signed in to github.com" | Sign in once with `git credential-manager github login` (or `gh auth login`), then refresh. |
+| GitHub panel: "rejected the stored sign-in … (HTTP 401)" | The token expired or was revoked. Sign in again as above. |
+| GitHub panel: "requires SAML single sign-on (HTTP 403)" | Authorize your token for the organization: GitHub, Settings, Developer settings, your token, Configure SSO, Authorize. Or run `gh auth login` and approve SSO. |
+| GitHub panel: "rate limited" | Wait until the time shown, then refresh. |
+| GitHub panel: "Repository or resource not found (HTTP 404)" | Check the owner/repository in Connections. GitHub reports private repositories you cannot see as not found. |
+| GitHub panel: "Neither Git for Windows nor the GitHub CLI was found" or "sign-in helper did not answer" | Install Git for Windows. If the helper hangs, sign in once in a terminal. |
+| About says "Could not read the update location" | The team share is not reachable from this PC (VPN, permissions). The installed app still updates at its next launch once the share is reachable. |
 | SQL "Login failed for user DOMAIN\user" | That Windows account has no access to the ACRS or ERNIE database. Request access as you would for ACRS itself. |

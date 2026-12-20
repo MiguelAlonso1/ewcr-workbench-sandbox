@@ -11,71 +11,71 @@ None.
 
 | Rule | WCAG | Impact | Views | Examples |
 |---|---|---|---|---|
-| `region`: All page content should be contained by landmarks | - | moderate | 4 | `.mud-popover-provider` |
+| `region`: All page content should be contained by landmarks | - | moderate | 2 | `.mud-popover-provider` |
 
 ## Information (AAA contrast, small text)
 
 | Rule | WCAG | Impact | Views | Examples |
 |---|---|---|---|---|
-| `color-contrast-enhanced`: Elements must meet enhanced color contrast ratio thresholds | 1.4.6 | serious | 42 | `.d-lg-flex > .mud-chip-content (6.15:1, needs 7:1)`<br>`.mud-tooltip-root:nth-child(4) > .mud-nav-item > .mud-nav-link.mud-ripple > .mud-nav-link-text > .mud-badge-ro`<br>`.mud-tooltip-root:nth-child(5) > .mud-nav-item > .mud-nav-link.mud-ripple > .mud-nav-link-text > .mud-badge-ro`<br>`.align-start > .mud-typography-caption.mud-typography (5.85:1, needs 7:1)` |
+| `color-contrast-enhanced`: Elements must meet enhanced color contrast ratio thresholds | 1.4.6 | serious | 41 | `.d-lg-flex > .mud-chip-content (6.15:1, needs 7:1)`<br>`.mud-tooltip-root:nth-child(4) > .mud-nav-item > .mud-nav-link.mud-ripple > .mud-nav-link-text > .mud-badge-ro`<br>`.mud-tooltip-root:nth-child(5) > .mud-nav-item > .mud-nav-link.mud-ripple > .mud-nav-link-text > .mud-badge-ro`<br>`.align-start > .mud-typography-caption.mud-typography (5.85:1, needs 7:1)` |
 
 ## Per view
 
 | Theme | Width | View | Result | Focus stops checked | Needs manual review (axe "incomplete") |
 |---|---|---|---|---|---|
-| Light | desktop | dashboard | pass | 21 | 11 |
-| Light | desktop | all-items | pass | 16 | 11 |
-| Light | desktop | associated | pass | 16 | 8 |
-| Light | desktop | peer-review | pass | 16 | 10 |
-| Light | desktop | recent | pass | 16 | 11 |
-| Light | desktop | reports | pass | 21 | 47 |
-| Light | desktop | diagnostics | pass | 16 | 5 |
-| Light | desktop | profile | pass | 17 | 5 |
-| Light | desktop | detail-overview | pass | 20 | 4 |
+| Light | desktop | dashboard | pass | 24 | 12 |
+| Light | desktop | all-items | pass | 19 | 8 |
+| Light | desktop | associated | pass | 19 | 10 |
+| Light | desktop | peer-review | pass | 19 | 12 |
+| Light | desktop | recent | pass | 19 | 13 |
+| Light | desktop | reports | pass | 24 | 8 |
+| Light | desktop | diagnostics | pass | 18 | 6 |
+| Light | desktop | profile | pass | 19 | 5 |
+| Light | desktop | detail-overview | pass | 22 | 4 |
 | Light | desktop | detail-git | pass | - | 4 |
 | Light | desktop | detail-timeline | pass | - | 5 |
 | Light | desktop | detail-attachments | pass | - | 6 |
-| Light | desktop | editor-dialog | pass | 10 | 35 |
-| Light | phone-320 | dashboard | pass | - | 5 |
-| Light | phone-320 | all-items | warn | - | 4 |
-| Light | phone-320 | associated | pass | - | 4 |
-| Light | phone-320 | peer-review | pass | - | 4 |
-| Light | phone-320 | recent | pass | - | 4 |
-| Light | phone-320 | reports | warn | - | 6 |
+| Light | desktop | editor-dialog | pass | 10 | 37 |
+| Light | phone-320 | dashboard | pass | - | 6 |
+| Light | phone-320 | all-items | warn | - | 6 |
+| Light | phone-320 | associated | pass | - | 6 |
+| Light | phone-320 | peer-review | pass | - | 6 |
+| Light | phone-320 | recent | pass | - | 6 |
+| Light | phone-320 | reports | pass | - | 5 |
 | Light | phone-320 | diagnostics | pass | - | 1 |
 | Light | phone-320 | profile | pass | - | 1 |
-| Light | phone-320 | detail-overview | pass | 22 | 6 |
+| Light | phone-320 | detail-overview | pass | 23 | 6 |
 | Light | phone-320 | detail-git | pass | - | 5 |
 | Light | phone-320 | detail-timeline | pass | - | 15 |
 | Light | phone-320 | detail-attachments | pass | - | 2 |
-| Light | phone-320 | nav-drawer | pass | - | 6 |
-| Light | phone-320 | editor-dialog | pass | - | 18 |
-| Dark | desktop | dashboard | pass | 22 | 10 |
-| Dark | desktop | all-items | pass | 17 | 10 |
-| Dark | desktop | associated | pass | 17 | 7 |
-| Dark | desktop | peer-review | pass | 17 | 9 |
-| Dark | desktop | recent | pass | 17 | 10 |
-| Dark | desktop | reports | pass | 21 | 46 |
-| Dark | desktop | diagnostics | pass | 16 | 4 |
-| Dark | desktop | profile | pass | 17 | 5 |
-| Dark | desktop | detail-overview | pass | 22 | 2 |
+| Light | phone-320 | nav-drawer | pass | - | 7 |
+| Light | phone-320 | editor-dialog | pass | - | 21 |
+| Dark | desktop | dashboard | pass | 25 | 11 |
+| Dark | desktop | all-items | pass | 20 | 7 |
+| Dark | desktop | associated | pass | 20 | 9 |
+| Dark | desktop | peer-review | pass | 20 | 11 |
+| Dark | desktop | recent | pass | 20 | 12 |
+| Dark | desktop | reports | pass | 24 | 7 |
+| Dark | desktop | diagnostics | pass | 18 | 5 |
+| Dark | desktop | profile | pass | 19 | 5 |
+| Dark | desktop | detail-overview | pass | 24 | 2 |
 | Dark | desktop | detail-git | pass | - | 2 |
 | Dark | desktop | detail-timeline | pass | - | 4 |
 | Dark | desktop | detail-attachments | pass | - | 5 |
-| Dark | desktop | editor-dialog | pass | 10 | 35 |
-| Dark | phone-320 | dashboard | pass | - | 5 |
-| Dark | phone-320 | all-items | warn | - | 4 |
-| Dark | phone-320 | associated | pass | - | 4 |
-| Dark | phone-320 | peer-review | pass | - | 4 |
-| Dark | phone-320 | recent | pass | - | 4 |
-| Dark | phone-320 | reports | warn | - | 6 |
+| Dark | desktop | editor-dialog | pass | 10 | 37 |
+| Dark | phone-320 | dashboard | pass | - | 6 |
+| Dark | phone-320 | all-items | warn | - | 6 |
+| Dark | phone-320 | associated | pass | - | 6 |
+| Dark | phone-320 | peer-review | pass | - | 6 |
+| Dark | phone-320 | recent | pass | - | 6 |
+| Dark | phone-320 | reports | pass | - | 5 |
 | Dark | phone-320 | diagnostics | pass | - | 1 |
 | Dark | phone-320 | profile | pass | - | 1 |
-| Dark | phone-320 | detail-overview | pass | 22 | 6 |
+| Dark | phone-320 | detail-overview | pass | 23 | 6 |
 | Dark | phone-320 | detail-git | pass | - | 4 |
 | Dark | phone-320 | detail-timeline | pass | - | 15 |
 | Dark | phone-320 | detail-attachments | pass | - | 2 |
-| Dark | phone-320 | nav-drawer | pass | - | 5 |
-| Dark | phone-320 | editor-dialog | pass | - | 18 |
+| Dark | phone-320 | nav-drawer | pass | - | 6 |
+| Dark | phone-320 | editor-dialog | pass | - | 21 |
 
 Automated checks find roughly a third to a half of WCAG issues. Screen-reader use (NVDA or Narrator with the desktop app), zoom to 400 % and Windows high-contrast mode still need a manual pass.

@@ -31,7 +31,11 @@ On the configured development PC, Local SQL sandbox uses two separate seeded Loc
 
 To connect to work servers, open Connections, select SQL Server and enter the ACRS and ERNIE servers and databases. The app uses Windows integrated authentication as the signed-in developer and encrypted SQL connections. Reads are fixed SELECT queries with read-only application intent; the request tables load into memory at refresh. Writes happen only when editing is switched on (see below). Production schemas, volumes, permissions and identity mapping need validation in the work environment.
 
-Enter the local checkout root and GitHub owner/repository to check code when opening a request. Local Git reads existing refs including origin/master. GitHub uses the developer's own sign-in: first Git Credential Manager (Git for Windows, stored in Windows Credential Manager), then the GitHub CLI. The app never prompts; run `git credential-manager github login` once if the panel says Unauthorized. Nothing is ever written to GitHub. Opening details loads matching EWCR/<number>- branches, reviews, comments and checks. Findings in connected mode reflect requests viewed since refresh.
+Enter the local checkout root and GitHub owner/repository to check code when opening a request. Local Git reads existing refs including origin/master. GitHub uses the developer's own sign-in: first Git Credential Manager (Git for Windows, stored in Windows Credential Manager), then the GitHub CLI. The app never prompts; run `git credential-manager github login` once if the panel says you are not signed in. The panel names the exact problem: no Git or GitHub CLI, signed out, expired token (401), SSO not authorized (403), rate limited, or no access (404). Nothing is ever written to GitHub. Opening details loads matching EWCR/<number>- branches, reviews, comments and checks. Findings in connected mode reflect requests viewed since refresh.
+
+## Version and updates
+
+The running version (from the installed package, or from the build for portable and development copies) is shown at the foot of the drawer, in Diagnostics and in About. About also shows the build number, Git commit and build date, and has **Check for updates**, which compares with the team share's `.appinstaller`. Recently viewed combines ACRS's own list with requests opened in the Workbench, which are kept per user on this PC.
 
 ## Editing and email notifications
 
@@ -42,7 +46,7 @@ Editing is off by default. The Editing switch in the app bar turns on create, ed
 
 ## Verification
 
-The standard test suite requires Git and PowerShell 7. Set WORKBENCH_GITHUB_LIVE_SMOKE to 1 to include authenticated personal repository checks. Run `dotnet run --project tests/SqlChecks` on the provisioned development PC for isolated SQL validation. The test runner reads sandbox.json from the local EWCR settings folder. Local settings, the portrait and WebView cache stay outside the distribution.
+The standard test suite requires Git and PowerShell 7. Set WORKBENCH_GITHUB_LIVE_SMOKE to 1 to include authenticated personal repository checks. For isolated SQL validation set `WORKBENCH_SQL_ISOLATED=1` and run `dotnet run --project tests/SqlChecks`. It creates, seeds and drops its own `EwcrTest_*` databases and never touches your sandbox (see `tests/SqlChecks/README.md`). Without that variable it reads sandbox.json from the local EWCR settings folder. Local settings, the portrait and WebView cache stay outside the distribution.
 
 | Suite | Command | What it covers |
 |---|---|---|
