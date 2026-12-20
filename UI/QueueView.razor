@@ -81,9 +81,9 @@
                                        ToStringFunc="@(value => value == AllValues ? "All my roles" : value)"
                                        Value="@role" ValueChanged="SelectRole">
                                 <MudSelectItem T="string" Value="@AllValues">All my roles</MudSelectItem>
-                                @foreach (var name in Roles)
+                                @foreach (var (name, count) in Roles)
                                 {
-                                    <MudSelectItem T="string" Value="@name">@name</MudSelectItem>
+                                    <MudSelectItem T="string" Value="@name">@name (@count)</MudSelectItem>
                                 }
                             </MudSelect>
                         }
@@ -94,9 +94,9 @@
                                        ToStringFunc="@(value => value == AllValues ? "All developers" : value)"
                                        Value="@developer" ValueChanged="SelectDeveloper">
                                 <MudSelectItem T="string" Value="@AllValues">All developers</MudSelectItem>
-                                @foreach (var name in Developers)
+                                @foreach (var (name, count) in Developers)
                                 {
-                                    <MudSelectItem T="string" Value="@name">@name</MudSelectItem>
+                                    <MudSelectItem T="string" Value="@name">@name (@count)</MudSelectItem>
                                 }
                             </MudSelect>
                         }
@@ -107,9 +107,9 @@
                                    ToStringFunc="@(value => value == AllValues ? "All systems" : value)"
                                    Value="@system" ValueChanged="SelectSystem">
                             <MudSelectItem T="string" Value="@AllValues">All systems</MudSelectItem>
-                            @foreach (var name in Systems)
+                            @foreach (var (name, count) in Systems)
                             {
-                                <MudSelectItem T="string" Value="@name">@name</MudSelectItem>
+                                <MudSelectItem T="string" Value="@name">@name (@count)</MudSelectItem>
                             }
                         </MudSelect>
                     </MudItem>
@@ -119,9 +119,9 @@
                                    ToStringFunc="@(value => value == AllValues ? "All statuses" : value)"
                                    Value="@status" ValueChanged="SelectStatus">
                             <MudSelectItem T="string" Value="@AllValues">All statuses</MudSelectItem>
-                            @foreach (var name in Statuses)
+                            @foreach (var (name, count) in Statuses)
                             {
-                                <MudSelectItem T="string" Value="@name">@name</MudSelectItem>
+                                <MudSelectItem T="string" Value="@name">@name (@count)</MudSelectItem>
                             }
                         </MudSelect>
                     </MudItem>
@@ -131,9 +131,9 @@
                                    ToStringFunc="@(value => value == AllValues ? "Any target date" : value)"
                                    Value="@due" ValueChanged="SelectDue">
                             <MudSelectItem T="string" Value="@AllValues">Any target date</MudSelectItem>
-                            @foreach (var name in DueChoices)
+                            @foreach (var (name, count) in Dues)
                             {
-                                <MudSelectItem T="string" Value="@name">@name</MudSelectItem>
+                                <MudSelectItem T="string" Value="@name">@name (@count)</MudSelectItem>
                             }
                         </MudSelect>
                     </MudItem>

@@ -54,8 +54,6 @@ public partial class QueueView
     private string SearchTerm => search.Trim().Replace("EWCR ", "", StringComparison.OrdinalIgnoreCase).TrimStart('#');
     private bool HasFilters => system != AllValues || status != AllValues || role != AllValues || due != AllValues || developer != AllValues || search.Length > 0 ||
         (grid?.FilterDefinitions.Count ?? 0) > 0;
-    private IEnumerable<string> Systems => Data.All.Select(request => request.SystemName).Where(value => value.Length > 0).Distinct().Order();
-    private IEnumerable<string> Statuses => Data.All.Select(request => request.Status).Where(value => value.Length > 0).Distinct().Order();
 
     private IEnumerable<QueueRow> FilteredRows => RequestsFor(ActiveQueue).Select(ToRow).Where(row =>
         (system == AllValues || row.System == system) &&
@@ -68,16 +66,34 @@ public partial class QueueView
 
     public static readonly string[] DueChoices = ["Overdue", "Due in 7 days", "Due in 30 days", "No target date"];
 
-    // Quick-filter choices come from the queue's own rows, so every choice matches at least one request.
-    private IEnumerable<string> Roles => RequestsFor(ActiveQueue).Select(ToRow).SelectMany(row => row.Roles).Distinct().Order();
-    private IEnumerable<string> Developers => RequestsFor(ActiveQueue).Select(request => request.Developer).Where(value => value.Length > 0).Distinct().Order();
+    // Quick-filter choices come from this queue's own rows (not the whole ACRS list), with how many rows each matches,
+    // so no choice leads to an empty list.
+    private QueueRow[] QueueRows => RequestsFor(ActiveQueue).Select(ToRow).ToArray();
+    private IReadOnlyList<(string Value, int Count)> Roles => Choices(QueueRows.SelectMany(row => row.Roles.Distinct()));
+    private IReadOnlyList<(string Value, int Count)> Developers => Choices(QueueRows.Select(row => row.Developer));
+    private IReadOnlyList<(string Value, int Count)> Systems => Choices(QueueRows.Select(row => row.System));
+    private IReadOnlyList<(string Value, int Count)> Statuses => Choices(QueueRows.Select(row => row.Status));
+    private IReadOnlyList<(string Value, int Count)> Dues
+    {
+        get
+        {
+            var rows = QueueRows;
+            return DueChoices.Select(choice => (choice, rows.Count(row => MatchesDue(row, choice)))).Where(pair => pair.Item2 > 0).ToArray();
+        }
+    }
+
+    private static IReadOnlyList<(string Value, int Count)> Choices(IEnumerable<string> values) =>
+        values.Where(value => value.Length > 0).GroupBy(value => value).OrderBy(group => group.Key, StringComparer.CurrentCultureIgnoreCase)
+            .Select(group => (group.Key, group.Count())).ToArray();
 
     private static string TileClass(bool selected, bool empty) =>
         selected ? "queue-tile queue-tile-selected" : empty ? "queue-tile queue-tile-empty" : "queue-tile";
 
     private static string TargetText(DateTime? target) => target?.ToString("MMM d, yyyy", CultureInfo.InvariantCulture) ?? "";
 
-    private bool MatchesDue(QueueRow row) => due switch
+    private bool MatchesDue(QueueRow row) => MatchesDue(row, due);
+
+    private bool MatchesDue(QueueRow row, string choice) => choice switch
     {
         "Overdue" => row.Late,
         "Due in 7 days" => row.Target is { } target && target.Date >= Data.Today.Date && target.Date <= Data.Today.Date.AddDays(7),

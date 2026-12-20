@@ -203,8 +203,23 @@ public partial class Shell
             new(Icons.Material.Outlined.Source,"Git",git?"OK":"Not configured",connections.Recorded?"Recorded observations":git?connections.GitFolder:"No local checkout set"),
             new(Icons.Custom.Brands.GitHub,"GitHub",hub?"OK":"Not configured",connections.Recorded?"Recorded observations":hub?connections.Repository:"No repository set"),
             new(Icons.Material.Outlined.Schedule,"Snapshot","OK",$"{snapshot.AnchorUtc:u} · Last refresh {updated:T}"),
+            new(Icons.Material.Outlined.Info,"Version","OK",VersionDetail),
             new(Icons.Material.Outlined.Description,"Diagnostic log","OK",log)];
     }
+    private IAppVersionSource? version;
+    // Registered by Desktop (MSIX identity) and DevHost; the fallback keeps test hosts that register nothing working.
+    private IAppVersionSource Version=>version??=Services.GetService(typeof(IAppVersionSource)) as IAppVersionSource??new AssemblyVersionSource();
+    private string VersionDetail
+    {
+        get
+        {
+            var v=Version.Current;
+            return $"{v.Label} · {v.Distribution}{(v.ShortCommit is {} c?$" · commit {c}":"")}{(v.BuiltUtc is {} b?$" · built {b:yyyy-MM-dd HH:mm} UTC":"")}";
+        }
+    }
+    private Task ShowAbout()=>Dialogs.ShowAsync<AboutDialog>("About the Workbench",
+        new DialogParameters<AboutDialog>{{x=>x.Source,Version}},
+        new DialogOptions{MaxWidth=MaxWidth.ExtraSmall,FullWidth=true,CloseButton=true});
     private int Count(string name)=>data is null?0:name switch
     {
         "Dashboard"=>data.ActiveWork.Count,

@@ -24,6 +24,7 @@ public partial class App : MauiWinUIApplication
         builder.Services.AddNotifications();
         builder.Services.AddSingleton<IOutlookMailSender, OutlookMailSender>();
         builder.Services.AddScoped<EditMode>();
+        builder.Services.AddSingleton<IAppVersionSource, PackageVersionSource>();
         return builder.Build();
     }
 }

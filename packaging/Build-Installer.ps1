@@ -82,13 +82,16 @@ if ($current -ne $publisher) {
 (Get-Item -LiteralPath $manifestPath).LastWriteTimeUtc = [DateTime]::UtcNow
 
 # ---- build the MSIX ----
+# The About dialog's "Check for updates" reads the share's .appinstaller; portable copies only know it from this build property.
+$feedArgs = @()
+if ($ShareFolder) { $feedArgs = @("-p:WorkbenchUpdateFeed=$($ShareFolder.TrimEnd('\'))\EWCR-Workbench.appinstaller") }
 $packages = Join-Path $Output 'build'
 Remove-Item $packages -Recurse -Force -ErrorAction SilentlyContinue
 dotnet publish $project -c Release -f $framework `
     -p:WindowsPackageType=MSIX -p:RuntimeIdentifierOverride=win-x64 `
     -p:ApplicationDisplayVersion=$Version `
     -p:PackageCertificateThumbprint=$($cert.Thumbprint) `
-    -p:AppxPackageDir="$packages\\"
+    -p:AppxPackageDir="$packages\\" @feedArgs
 if ($LASTEXITCODE) { throw "dotnet publish failed ($LASTEXITCODE)." }
 
 $built = Get-ChildItem $packages -Recurse -Filter *.msix | Sort-Object LastWriteTime -Descending | Select-Object -First 1
@@ -137,7 +140,7 @@ if ($ShareFolder) {
 if ($Zip) {
     $portable = Join-Path $Output 'portable'
     Remove-Item $portable -Recurse -Force -ErrorAction SilentlyContinue
-    dotnet publish $project -c Release -f $framework -p:WindowsPackageType=None -p:ApplicationDisplayVersion=$Version -o $portable
+    dotnet publish $project -c Release -f $framework -p:WindowsPackageType=None -p:ApplicationDisplayVersion=$Version @feedArgs -o $portable
     if ($LASTEXITCODE) { throw "Portable publish failed ($LASTEXITCODE)." }
     $zipPath = Join-Path $Output "Ewcr.Workbench_$($Version)_portable_x64.zip"
     Remove-Item $zipPath -Force -ErrorAction SilentlyContinue

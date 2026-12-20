@@ -12,6 +12,7 @@ builder.Services.AddMudServices(config =>
 });
 builder.Services.AddNotifications();
 builder.Services.AddScoped<EditMode>();
+builder.Services.AddSingleton<IAppVersionSource>(new AssemblyVersionSource());
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 var app = builder.Build();
 app.UseStaticFiles();

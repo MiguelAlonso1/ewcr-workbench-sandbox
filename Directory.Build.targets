@@ -1,0 +1,36 @@
+<Project>
+  <!--
+    Build metadata the About dialog, drawer and Diagnostics read at run time (UI/AppVersion.cs).
+    The version has one source: ApplicationDisplayVersion / ApplicationVersion in Desktop/Desktop.csproj, or the values
+    packaging/Build-Installer.ps1 passes with -p:. DevHost reads the same two values from Desktop.csproj.
+    An installed MSIX reports its package identity instead (Desktop/PackageVersionSource.cs).
+    Overrides: -p:WorkbenchCommit=<sha>, -p:WorkbenchUpdateFeed=<path or URL of the .appinstaller file>.
+  -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Desktop' Or '$(MSBuildProjectName)' == 'DevHost'">
+    <WorkbenchDesktopProject>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)Desktop/Desktop.csproj'))</WorkbenchDesktopProject>
+    <WorkbenchVersion Condition="'$(ApplicationDisplayVersion)' != ''">$(ApplicationDisplayVersion)</WorkbenchVersion>
+    <WorkbenchVersion Condition="'$(WorkbenchVersion)' == ''">$([System.Text.RegularExpressions.Regex]::Match($(WorkbenchDesktopProject), '&lt;ApplicationDisplayVersion&gt;\s*([0-9.]+)\s*&lt;').Groups[1].Value)</WorkbenchVersion>
+    <WorkbenchBuild Condition="'$(ApplicationVersion)' != ''">$(ApplicationVersion)</WorkbenchBuild>
+    <WorkbenchBuild Condition="'$(WorkbenchBuild)' == ''">$([System.Text.RegularExpressions.Regex]::Match($(WorkbenchDesktopProject), '&lt;ApplicationVersion&gt;\s*([0-9]+)\s*&lt;').Groups[1].Value)</WorkbenchBuild>
+  </PropertyGroup>
+
+  <Target Name="WorkbenchBuildMetadata" BeforeTargets="GetAssemblyAttributes;GenerateAssemblyInfo"
+          Condition="'$(MSBuildProjectName)' == 'Desktop' Or '$(MSBuildProjectName)' == 'DevHost'">
+    <Exec Condition="'$(WorkbenchCommit)' == ''" Command="git rev-parse HEAD" WorkingDirectory="$(MSBuildThisFileDirectory)"
+          ConsoleToMSBuild="true" IgnoreExitCode="true" StandardOutputImportance="low" StandardErrorImportance="low" ContinueOnError="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="WorkbenchCommitOutput" />
+      <Output TaskParameter="ExitCode" PropertyName="WorkbenchCommitExit" />
+    </Exec>
+    <PropertyGroup>
+      <WorkbenchCommit Condition="'$(WorkbenchCommit)' == '' And '$(WorkbenchCommitExit)' == '0'">$(WorkbenchCommitOutput.Trim())</WorkbenchCommit>
+      <WorkbenchBuildDate>$([System.DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"))</WorkbenchBuildDate>
+    </PropertyGroup>
+    <ItemGroup>
+      <AssemblyMetadata Include="WorkbenchVersion" Value="$(WorkbenchVersion)" />
+      <AssemblyMetadata Include="WorkbenchBuild" Value="$(WorkbenchBuild)" />
+      <AssemblyMetadata Include="WorkbenchCommit" Value="$(WorkbenchCommit)" Condition="'$(WorkbenchCommit)' != ''" />
+      <AssemblyMetadata Include="WorkbenchBuildDate" Value="$(WorkbenchBuildDate)" />
+      <AssemblyMetadata Include="WorkbenchUpdateFeed" Value="$(WorkbenchUpdateFeed)" Condition="'$(WorkbenchUpdateFeed)' != ''" />
+    </ItemGroup>
+  </Target>
+</Project>

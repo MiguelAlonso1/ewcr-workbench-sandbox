@@ -102,3 +102,16 @@
 /* Global search suggestions: long titles wrap instead of widening the list. */
 .workbench ::deep .search-hit { min-inline-size: 0; }
 .workbench ::deep .search-hit-text { min-inline-size: 0; overflow-wrap: anywhere; }
+
+/* Running version at the foot of the drawer; opens About. */
+.workbench ::deep .version-button {
+    text-transform: none;
+    justify-content: flex-start;
+    padding: 4px 16px 10px;
+    color: var(--mud-palette-drawer-icon);
+}
+.workbench ::deep .collapsed .version-button {
+    justify-content: center;
+    padding-inline: 0;
+    min-width: 0;
+}

@@ -3,6 +3,8 @@
 @inject ISnackbar Snackbar
 @inject EditMode Edit
 @inject NotificationCoordinator Notifier
+@inject IDialogService Dialogs
+@inject IServiceProvider Services
 @implements IDisposable
 <MudThemeProvider @ref="provider" Theme="workbenchTheme" IsDarkMode="dark" ObserveSystemDarkModeChange="false" />
 <MudPopoverProvider />
@@ -44,6 +46,7 @@
                 </MudMenuItem>
             }
         </MudMenu>
+        <MudIconButton Class="d-none d-sm-inline-flex" Icon="@Icons.Material.Outlined.Info" Color="Color.Inherit" title="About" aria-label="About the Workbench" OnClick="ShowAbout" />
         @if(full)
         {
             <MudButton Class="d-none d-sm-inline-flex ms-1" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Outlined.FullscreenExit"
@@ -63,6 +66,7 @@
                 </MudMenuItem>
             }
             <MudMenuItem Icon="@(full?Icons.Material.Outlined.FullscreenExit:Icons.Material.Outlined.Fullscreen)" OnClick="()=>Toggle()">@(full?"Exit fullscreen":"Fullscreen")</MudMenuItem>
+            <MudMenuItem Icon="@Icons.Material.Outlined.Info" OnClick="ShowAbout">About</MudMenuItem>
         </MudMenu>
         @if(busy){<MudProgressLinear Class="toolbar-progress" Indeterminate="true" Color="Color.Secondary" Size="Size.Small" aria-label="Loading workbench" />}
     </MudAppBar>
@@ -79,7 +83,7 @@
             <MudAvatar Color="Color.Primary" Variant="Variant.Filled" Rounded="true"><MudIcon Icon="@Icons.Material.Filled.Layers" /></MudAvatar>
             @if(drawerFull)
             {
-                <MudStack Spacing="0"><MudText Typo="Typo.h6">EWCR</MudText><MudText Typo="Typo.caption">Developer Workbench</MudText></MudStack>
+                <MudStack Spacing="0"><MudText Typo="Typo.h6" HtmlTag="p">EWCR</MudText><MudText Typo="Typo.caption">Developer Workbench</MudText></MudStack>
             }
         </MudDrawerHeader>
         <SafeRegion Name="Navigation" Compact="true">
@@ -119,6 +123,12 @@
                         </MudStack>
                     }
                 </MudStack>
+            </MudButton>
+        </MudTooltip>
+        <MudTooltip Text="@($"Version {Version.Current.Label}")" Placement="Placement.Right" Disabled="drawerFull" Inline="false">
+            <MudButton FullWidth="true" Variant="Variant.Text" Color="Color.Inherit" Size="Size.Small" Class="version-button"
+                       aria-label="@($"Version {Version.Current.Label}. About the Workbench")" OnClick="ShowAbout">
+                <MudText Typo="Typo.caption" HtmlTag="span">@(drawerFull ? $"Version {Version.Current.Label}" : $"v{Version.Current.Version}")</MudText>
             </MudButton>
         </MudTooltip>
     </MudDrawer>

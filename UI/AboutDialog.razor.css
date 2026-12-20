@@ -1,0 +1,13 @@
+.about-scope {
+    display: contents;
+}
+
+/* Commit hashes and share paths are long unbroken strings: wrap them rather than widen the dialog. */
+.about-scope ::deep .about-commit {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    overflow-wrap: anywhere;
+}
+
+.about-scope ::deep .about-facts .mud-list-item {
+    padding-block: 2px;
+}

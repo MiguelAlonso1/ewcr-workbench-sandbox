@@ -1,0 +1,93 @@
+@using MudBlazor
+@using System.Globalization
+
+@* Scope anchor for AboutDialog.razor.css (display: contents, no layout effect). *@
+<div class="about-scope">
+    <MudDialog TitleClass="py-2 ps-4 pe-12" ContentClass="pt-1 pb-2 px-4" ActionsClass="px-4 pt-1 pb-3">
+        <TitleContent>
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                <MudIcon Icon="@Icons.Material.Outlined.Info" Color="Color.Primary" Size="Size.Small" />
+                <MudText Typo="Typo.subtitle1" HtmlTag="h2" Class="font-weight-bold">About the Workbench</MudText>
+            </MudStack>
+        </TitleContent>
+        <DialogContent>
+            <MudStack Spacing="2">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                    <MudAvatar Color="Color.Primary" Variant="Variant.Filled" Rounded="true"><MudIcon Icon="@Icons.Material.Filled.Layers" /></MudAvatar>
+                    <MudStack Spacing="0">
+                        <MudText Typo="Typo.subtitle1" HtmlTag="p" Class="font-weight-bold">EWCR Developer Workbench</MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">@Info.Distribution</MudText>
+                    </MudStack>
+                </MudStack>
+                <MudList T="string" Dense="true" ReadOnly="true" Padding="false" Class="about-facts">
+                    <MudListItem T="string" Icon="@Icons.Material.Outlined.Sell" Text="@Info.Version" SecondaryText="Version" />
+                    <MudListItem T="string" Icon="@Icons.Material.Outlined.Numbers" Text="@Dash(Info.Build)" SecondaryText="Build number" />
+                    <MudListItem T="string" Icon="@Icons.Material.Outlined.Commit" SecondaryText="Git commit">
+                        <MudText Typo="Typo.body2" Class="about-commit">@Dash(Info.Commit)</MudText>
+                    </MudListItem>
+                    <MudListItem T="string" Icon="@Icons.Material.Outlined.Event" Text="@BuiltText" SecondaryText="Build date" />
+                    <MudListItem T="string" Icon="@Icons.Material.Outlined.CloudSync" SecondaryText="Update location">
+                        <MudText Typo="Typo.body2" Class="about-commit">@(Info.UpdateFeed ?? "Not set for this build")</MudText>
+                    </MudListItem>
+                </MudList>
+                @if (status is not null)
+                {
+                    <MudAlert Severity="@Severity(status.State)" Dense="true" Variant="Variant.Outlined" role="status">@status.Message</MudAlert>
+                }
+            </MudStack>
+        </DialogContent>
+        <DialogActions>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" Disabled="checking" OnClick="Check"
+                       StartIcon="@(checking ? null : Icons.Material.Outlined.Update)">
+                @if (checking)
+                {
+                    <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="me-2" aria-hidden="true" />
+                    <span>Checking…</span>
+                }
+                else
+                {
+                    <span>Check for updates</span>
+                }
+            </MudButton>
+            <MudButton Size="Size.Small" OnClick="Close">Close</MudButton>
+        </DialogActions>
+    </MudDialog>
+</div>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
+    [Parameter] public IAppVersionSource Source { get; set; } = null!;
+    private UpdateStatus? status;
+    private bool checking;
+    private CancellationTokenSource? cancel;
+
+    private AppVersionInfo Info => Source.Current;
+    private string BuiltText => Info.BuiltUtc is { } built
+        ? $"{built.ToLocalTime().ToString("MMM d, yyyy h:mm tt", CultureInfo.CurrentCulture)} ({built:yyyy-MM-dd HH:mm} UTC)"
+        : "—";
+
+    private static string Dash(string? value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
+
+    private static Severity Severity(UpdateState state) => state switch
+    {
+        UpdateState.Available => MudBlazor.Severity.Warning,
+        UpdateState.UpToDate => MudBlazor.Severity.Success,
+        _ => MudBlazor.Severity.Info
+    };
+
+    private async Task Check()
+    {
+        checking = true;
+        cancel = new();
+        try { status = await Source.CheckForUpdatesAsync(cancel.Token); }
+        catch (OperationCanceledException) { }
+        catch (Exception ex) { status = new(UpdateState.Unknown, $"Could not check for updates ({ex.GetType().Name})."); }
+        finally { checking = false; }
+    }
+
+    private void Close()
+    {
+        cancel?.Cancel();
+        Dialog.Close();
+    }
+}
