@@ -29,12 +29,12 @@ public static class GitHubEvidence
         {
             var credential = await ReadCredentialAsync(timeout.Token);
             if (credential is null)
-                return ["GitHub Unauthorized · Sign in to github.com with GitHub CLI."];
+                return ["GitHub Unauthorized · Sign in once with `git credential-manager github login` (Git for Windows) or `gh auth login`."];
             return await ReadAuthenticatedAsync(Client, credential, repository, id, results, timeout.Token);
         }
         catch (Win32Exception)
         {
-            return ["GitHub unavailable · Install GitHub CLI to use live evidence."];
+            return ["GitHub unavailable · Install Git for Windows or GitHub CLI to use live evidence."];
         }
         catch (OperationCanceledException) when (!token.IsCancellationRequested)
         {
@@ -163,26 +163,57 @@ public static class GitHubEvidence
         return resolved;
     }
 
+    /// <summary>
+    /// The developer's own GitHub sign-in, never a shared token. First Git Credential Manager (part of Git for Windows), which keeps
+    /// the token in Windows Credential Manager, the same one <c>git push</c> uses; then the GitHub CLI. Neither may prompt: when the
+    /// developer is not signed in, GitHub evidence is reported as unavailable instead.
+    /// </summary>
     private static async Task<string?> ReadCredentialAsync(CancellationToken token)
     {
-        var start = new ProcessStartInfo("gh")
+        var gitFound = false;
+        try
+        {
+            var stored = await RunAsync("git", ["-c", "credential.interactive=never", "credential", "fill"], "protocol=https\nhost=github.com\n\n", token);
+            var secret = stored?.Split('\n').Select(x => x.TrimEnd('\r')).FirstOrDefault(x => x.StartsWith("password=", StringComparison.Ordinal))?["password=".Length..];
+            gitFound = true;
+            if (!string.IsNullOrWhiteSpace(secret)) return secret;
+        }
+        catch (Exception ex) when (ex is Win32Exception or IOException or InvalidOperationException) { }
+        try
+        {
+            return (await RunAsync("gh", ["auth", "token", "--hostname", "github.com"], null, token))?.Trim() is { Length: > 0 } cli ? cli : null;
+        }
+        catch (Win32Exception) when (gitFound) { return null; } // Git is installed, the developer is just not signed in
+    }
+
+    internal static async Task<string?> RunAsync(string file, IEnumerable<string> arguments, string? input, CancellationToken token)
+    {
+        var start = new ProcessStartInfo(file)
         {
             UseShellExecute = false,
             CreateNoWindow = true,
+            RedirectStandardInput = input is not null,
             RedirectStandardOutput = true,
             RedirectStandardError = true
         };
-        foreach (var argument in new[] { "auth", "token", "--hostname", "github.com" })
-            start.ArgumentList.Add(argument);
-        using var process = Process.Start(start) ?? throw new Win32Exception("GitHub CLI could not be started.");
+        foreach (var argument in arguments) start.ArgumentList.Add(argument);
+        start.Environment["GIT_TERMINAL_PROMPT"] = "0";
+        start.Environment["GCM_INTERACTIVE"] = "never";
+        start.Environment["GIT_ASKPASS"] = "";
+        using var process = Process.Start(start) ?? throw new Win32Exception($"{file} could not be started.");
         try
         {
+            if (input is not null)
+            {
+                await process.StandardInput.WriteAsync(input.AsMemory(), token);
+                process.StandardInput.Close();
+            }
             var output = process.StandardOutput.ReadToEndAsync(token);
             var errors = process.StandardError.ReadToEndAsync(token);
             await process.WaitForExitAsync(token);
             await errors;
-            var credential = (await output).Trim();
-            return process.ExitCode == 0 && credential.Length > 0 ? credential : null;
+            var text = await output;
+            return process.ExitCode == 0 && text.Length > 0 ? text : null;
         }
         finally
         {

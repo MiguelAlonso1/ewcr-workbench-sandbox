@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Foreground: the Workbench "layers" mark (same glyph as the drawer brand avatar) with a code-review accent bar. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="456" height="456" viewBox="0 0 456 456">
+  <g stroke-linejoin="round" stroke-linecap="round" transform="translate(228 228) scale(1.24) translate(-228 -232)">
+    <path d="M228 268 L96 196 L228 124 L360 196 Z" transform="translate(0,72)" fill="#ffffff" fill-opacity="0.38"/>
+    <path d="M228 268 L96 196 L228 124 L360 196 Z" transform="translate(0,36)" fill="#ffffff" fill-opacity="0.66"/>
+    <path d="M228 268 L96 196 L228 124 L360 196 Z" fill="#ffffff"/>
+    <path d="M178 196 L212 216 L282 172" fill="none" stroke="#6951b6" stroke-width="22"/>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 # EWCR Developer Workbench · Windows preview
 
-Extract the Windows x64 zip to a writable folder and launch Ewcr.Workbench.exe. Keep the files together. The self-contained app targets Windows 11 x64 with the Edge WebView2 runtime. It runs locally with the supplied sample data.
+Install it on Windows 11 from the signed MSIX package: run `Install-Workbench.ps1` from the team share, or double-click the `.msix`. [docs/INSTALL.md](docs/INSTALL.md) covers building the installer, signing, automatic updates and how the app signs in with each developer's Windows account. A portable zip (`Build-Installer.ps1 -Zip`) is still available: extract it to a writable folder and launch Ewcr.Workbench.exe.
 
 Dashboard shows open requests with a current assignment for your ACRS account. The sample maps the Windows profile to Test Developer. The sample has ten active requests, including six as programmer. Choose Programmer only to limit the queue to coding assignments. Associated with me includes past roles. Saved ACRS layouts follow their own assignment rules.
 
@@ -35,4 +35,4 @@ Enter the local checkout root and GitHub owner/repository to check code when ope
 
 The standard test suite requires Git and PowerShell 7. Set WORKBENCH_GITHUB_LIVE_SMOKE to 1 to include authenticated personal repository checks. Run `dotnet run --project tests/SqlChecks` on the provisioned development PC for isolated SQL validation. The test runner reads sandbox.json from the local EWCR settings folder. Local settings, the portrait and WebView cache stay outside the distribution.
 
-The Windows package is unsigned. Production access and installation on a second PC are unverified.
+`packaging/Build-Installer.ps1` signs the package, with a company certificate or a self-signed one for a pilot. Production access and installation on a second PC are unverified.
