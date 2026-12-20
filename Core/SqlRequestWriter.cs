@@ -16,8 +16,9 @@ public sealed record SqlWriteOptions(string Server, string Database, string Mode
 /// Delete is a hard delete of the request and its child rows; the removed rows are first saved to
 /// %LOCALAPPDATA%/EWCR/deleted/ so a delete can be reconstructed. Permanent delete is the owner's decision (2026-12-19);
 /// a soft delete is not wanted, and the schema has no "deleted" marker anyway.
-/// New ids: intSysId and reqId are MAX()+1 over the whole tblRequests table under UPDLOCK,HOLDLOCK. ACRS itself may allocate
-/// them differently (open question); a global MAX also keeps the (system, reqId) unique index safe.
+/// New ids: intSysId and reqId are MAX()+1 over the whole tblRequests table under UPDLOCK,HOLDLOCK, which is how ACRS numbers
+/// them (confirmed by the owner, 2026-12-20); a global MAX also keeps the (system, reqId) unique index safe.
+/// PENDING: the tblRequestMilestones and tblHistory columns below are guesses; see tests/fixtures/contracts/assumptions.md, section 8.
 /// </summary>
 public sealed class SqlRequestWriter(SqlWriteOptions options, WriteContext context) : IRequestWriter
 {

@@ -13,8 +13,8 @@ system disagrees, change the generator (`generator/lib/*.ps1`), regenerate, and 
 | `tblRequestAssignments` (5), `tblUsers` (16) | **verified** | same CSV. |
 | `tblUserNew` (30 columns, ERNIE) | **verified** | `contracts/ernie-tbluser-columns.csv` (copy of `workbench-tbluser-columns-results.csv`). |
 | `tblStatus` | GUESS | README names the table and `orderBy` (sections 3.1, 5/FR-02) and says "status order per system": `system nvarchar(25)`, `status nvarchar(50)`, `orderBy int`. |
-| `tblRequestMilestones` | GUESS | README: "status/environment changes with date and user", columns `enteredDateGMT`, `enteredBy` named in the task: `intSysId`, `seq`, `status`, `environment`, `enteredDateGMT`, `enteredBy`. `seq` is invented. |
-| `tblHistory` | GUESS (partly named) | README names `noteType`, `dateEnteredGMT`, `enteredBy`, `role`, `note`; `histId` and the sizes are invented. |
+| `tblRequestMilestones` | GUESS | README: "status/environment changes with date and user", columns `enteredDateGMT`, `enteredBy` named in the task: `intSysId`, `seq`, `status`, `environment`, `enteredDateGMT`, `enteredBy`. `seq` is invented. **PENDING:** the Workbench writer inserts these columns; check them against the real schema (see section 8). |
+| `tblHistory` | GUESS (partly named) | README names `noteType`, `dateEnteredGMT`, `enteredBy`, `role`, `note`; `histId` and the sizes are invented. **PENDING:** the Workbench writer inserts these columns; check them against the real schema (see section 8). |
 | `tblObstacles` | GUESS (minimal, as requested) | `obstacleId`, `intSysId`, `obstacleDesc`, `status` (Open/Resolved), `enteredDateGMT`, `enteredBy`. |
 | `tblUserMRV` | GUESS (minimal, as requested) | `usrId`, `intSysId`, `lastViewedGMT`. The real table might key on `usrName` or `loginName`. |
 | `tblReleases` | GUESS | Needed for alias `rl`. Columns `releaseDesc` (= `tblRequests.releaseDesc nvarchar(50)`), `releaseDate`, `codeFreezeDate`. |
@@ -73,3 +73,13 @@ The DDL in `sql/01-create-acrs.sql` reproduces the real ACRS column names and ty
 * The C# Playwright examples were written without compiling (no app, no NuGet restore): they compile once `Ewcr.DevHost` and the test project exist.
 * No read-only SQL login exists on LocalDB: integration tests must use the app's own read-only guard.
 * The two LocalDB databases are created only by `sql/Invoke-MockDb.ps1 -Create` and removed by `-Drop`.
+
+## 8. Live ACRS writes (Workbench editing)
+
+Decisions and open checks for `Core/SqlRequestWriter.cs`, which writes to ACRS only when the editing switch is on.
+
+| # | Item | Status | Detail |
+|---|---|---|---|
+| W1 | Delete | **confirmed** by the owner (2026-12-19) | Permanent (hard) delete of the request and its child rows; no soft delete. The removed rows are first saved to `%LOCALAPPDATA%/EWCR/deleted/`. |
+| W2 | New EWCR numbers | **confirmed** by the owner (2026-12-20) | `reqId` and `intSysId` are the current highest value in `tblRequests` plus one, across all systems, taken under `UPDLOCK, HOLDLOCK` inside the create transaction. |
+| W3 | `tblRequestMilestones` and `tblHistory` columns | **PENDING** | The columns the writer inserts are guesses (section 1): `tblRequestMilestones (intSysId, seq, status, environment, enteredDateGMT, enteredBy)` and `tblHistory (intSysId, histId, noteType, dateEnteredGMT, enteredBy, role, note)`, including `seq`/`histId` as MAX+1 and the sizes 50/15. Someone must check them against the real ACRS schema before editing is used on live ACRS. |
