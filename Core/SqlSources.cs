@@ -10,7 +10,10 @@ namespace Workbench;
 /// (Docker has no Windows login). It is honoured only when <see cref="SqlSources.IsSandbox"/> accepts the target; the app never sets it.</param>
 public sealed record SqlSourceOptions(string Server, string Database, bool TrustServerCertificate = false,
     string? SqlLogin = null, string? SqlPassword = null);
-public sealed record SqlSourceResult(Requests Requests, IReadOnlyList<string> UnavailableSources);
+/// <param name="Problems">Why each unavailable source ("ACRS", "ERNIE") could not be read: a short reason, never a secret.</param>
+/// <param name="LocalDb">The resolver's last LocalDB status when a LocalDB instance was involved.</param>
+public sealed record SqlSourceResult(Requests Requests, IReadOnlyList<string> UnavailableSources,
+    IReadOnlyDictionary<string, string>? Problems = null, LocalDbStatus? LocalDb = null);
 
 public static class SqlSources
 {
@@ -63,14 +66,14 @@ public static class SqlSources
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(login);
         var errors = new List<string>();
+        var problems = new Dictionary<string, string>(StringComparer.Ordinal);
         var warnings = new List<string>();
         var tables = new Dictionary<string, JsonElement[]>(StringComparer.Ordinal);
         var ernieTask = ReadErnieAsync(ernie, login, token);
         bool canReadAllReports = includeSandboxReports && IsSandbox(acrs, "Acrs") && IsSandbox(ernie, "Ernie");
         try
         {
-            await using var connection = Connect(acrs);
-            await connection.OpenAsync(token);
+            await using var connection = await OpenAsync(acrs, token);
             foreach (var (table, select) in AcrsQueries)
             {
                 try
@@ -94,32 +97,50 @@ public static class SqlSources
         catch (Exception ex) when (ex is SqlException or ArgumentException or InvalidOperationException)
         {
             errors.Add("ACRS");
+            problems["ACRS"] = Reason(ex);
         }
-        var (profiles, ernieUnavailable) = await ernieTask;
+        var (profiles, ernieUnavailable, ernieProblem) = await ernieTask;
         warnings.AddRange(errors.Where(e => e.StartsWith("ACRS · ")).Select(e => $"Source unavailable · {e[7..]} · query failed"));
         warnings = warnings.Distinct().ToList();
         if (ernieUnavailable)
+        {
             errors.Add("ERNIE");
+            problems["ERNIE"] = ernieProblem ?? "ERNIE could not be read.";
+        }
         var utc = asOfUtc ?? DateTime.UtcNow;
         return new(new Requests(table => tables.GetValueOrDefault(table) ?? [],
-            profiles, login, utc.ToLocalTime(), utc, null, warnings, errors), errors);
+            profiles, login, utc.ToLocalTime(), utc, null, warnings, errors), errors, problems,
+            problems.Count > 0 ? SqlConnector.LocalDb?.Last : null);
     }
 
-    private static async Task<(JsonElement[] Profiles, bool Unavailable)> ReadErnieAsync(
+    private static async Task<(JsonElement[] Profiles, bool Unavailable, string? Problem)> ReadErnieAsync(
         SqlSourceOptions options, string login, CancellationToken token)
     {
         try
         {
-            await using var connection = Connect(options);
-            await connection.OpenAsync(token);
+            await using var connection = await OpenAsync(options, token);
             var profiles = await ReadRowsAsync(connection, ErnieQuery, login, token);
-            return profiles.Length <= 1 ? (profiles, false) : ([], true);
+            return profiles.Length <= 1 ? (profiles, false, null) : ([], true, "More than one ERNIE profile matched the login.");
         }
         catch (Exception ex) when (ex is SqlException or ArgumentException or InvalidOperationException
             or JsonException or NotSupportedException or FormatException)
         {
-            return ([], true);
+            return ([], true, Reason(ex));
         }
+    }
+
+    /// <summary>A short, secret-free reason for an unavailable source.</summary>
+    private static string Reason(Exception ex) => ex switch
+    {
+        LocalDbUnavailableException local => local.Status.Problem ?? "LocalDB is unavailable.",
+        SqlException sql => $"SQL error {sql.Number}: {FirstLine(sql.Message)}",
+        _ => $"{ex.GetType().Name}: {FirstLine(ex.Message)}"
+    };
+
+    private static string FirstLine(string text)
+    {
+        var line = text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault() ?? "";
+        return line.Length > 200 ? line[..200] : line;
     }
 
     /// <summary>Most recipients a single lookup will resolve; a change never notifies more people than this.</summary>
@@ -136,8 +157,7 @@ public static class SqlSources
         var names = userNames.Select(n => n.Trim()).Where(n => n.Length is > 0 and <= 50)
             .Distinct(StringComparer.OrdinalIgnoreCase).Take(MaxRecipientLookup).ToArray();
         if (names.Length == 0) return [];
-        await using var connection = Connect(acrs);
-        await connection.OpenAsync(token);
+        await using var connection = await OpenAsync(acrs, token);
         var parameters = names.Select((_, i) => $"@u{i}").ToArray();
         using var command = new SqlCommand(
             $"SELECT usrName, usrEMail, active, eMailAssigned FROM dbo.tblUsers WHERE usrName IN ({string.Join(", ", parameters)})",
@@ -181,7 +201,10 @@ public static class SqlSources
         return host is "127.0.0.1" or "::1" or "[::1]" || StringComparer.OrdinalIgnoreCase.Equals(host, "localhost");
     }
 
-    private static SqlConnection Connect(SqlSourceOptions options)
+    private static Task<SqlConnection> OpenAsync(SqlSourceOptions options, CancellationToken token) =>
+        SqlConnector.OpenAsync(BuildConnection(options), options.Server, token);
+
+    private static SqlConnectionStringBuilder BuildConnection(SqlSourceOptions options)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(options.Server);
         ArgumentException.ThrowIfNullOrWhiteSpace(options.Database);
@@ -203,7 +226,7 @@ public static class SqlSources
             connection.Password = options.SqlPassword ?? "";
         }
         else throw new InvalidOperationException("A SQL login is only allowed for an isolated test database.");
-        return new SqlConnection(connection.ConnectionString);
+        return connection;
     }
 
     private static async Task<JsonElement[]> ReadRowsAsync(SqlConnection connection, string select,

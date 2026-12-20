@@ -28,7 +28,7 @@ public sealed class SqlRequestWriter(SqlWriteOptions options, WriteContext conte
 
     public string Target => $"{options.Server} / {options.Database}";
 
-    private SqlConnection Connect()
+    private async Task<SqlConnection> ConnectAsync(CancellationToken token)
     {
         if (options.Mode is not ("Live" or "Sandbox")) throw new InvalidOperationException("SQL writes need Live or Sandbox mode.");
         ArgumentException.ThrowIfNullOrWhiteSpace(options.Server);
@@ -45,7 +45,8 @@ public sealed class SqlRequestWriter(SqlWriteOptions options, WriteContext conte
         };
         if (options.SqlLogin is null) builder.IntegratedSecurity = true;
         else { builder.UserID = options.SqlLogin; builder.Password = options.SqlPassword ?? ""; }
-        return new SqlConnection(builder.ConnectionString);
+        try { return await SqlConnector.OpenAsync(builder, options.Server, token); }
+        catch (LocalDbUnavailableException ex) { throw new WriteFailedException($"{ex.Status.Problem} Nothing was saved. {ex.Status.Guidance}", ex); }
     }
 
     private static SqlCommand Cmd(SqlConnection c, SqlTransaction? t, string sql) => new(sql, c, t) { CommandTimeout = 30 };
@@ -64,8 +65,7 @@ public sealed class SqlRequestWriter(SqlWriteOptions options, WriteContext conte
         {
             try
             {
-                await using var connection = Connect();
-                await connection.OpenAsync(token);
+                await using var connection = await ConnectAsync(token);
                 await using var transaction = (SqlTransaction)await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, token);
                 try
                 {
@@ -388,8 +388,7 @@ public sealed class SqlRequestWriter(SqlWriteOptions options, WriteContext conte
     {
         try
         {
-            await using var connection = Connect();
-            await connection.OpenAsync(token);
+            await using var connection = await ConnectAsync(token);
             using var cmd = Cmd(connection, null, sql);
             if (system is not null) P(cmd, "@system", SqlDbType.NVarChar, system, 25);
             await using var r = await cmd.ExecuteReaderAsync(token);
