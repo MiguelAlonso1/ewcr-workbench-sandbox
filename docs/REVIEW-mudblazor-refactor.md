@@ -292,9 +292,9 @@ Run `dotnet run --project DevHost`, which opens http://127.0.0.1:5287 with sampl
 - Duplicate display names in recipients.
 - `GitHubEvidence.ReadCredentialAsync` on Windows with and without Git Credential Manager signed in.
 
-## 12. Round for 1.1.4
+## 12. Round for 1.1.4 (shipped as 1.1.6)
 
-Everything here was run on Linux: DevHost in headless Chromium 1400 px and 390 px wide in light and dark themes, .NET tests, and SQL Server 2022 in Docker. The Desktop (MAUI) project cannot build on Linux, so nothing was run on Windows. The Windows checks still to do are listed in the [handoff](WINDOWS-HANDOFF.md#status-for-114-what-was-tested-and-where).
+Everything here was run on Linux: DevHost in headless Chromium 1400 px and 390 px wide in light and dark themes, .NET tests, and SQL Server 2022 in Docker. The Desktop (MAUI) project cannot build on Linux, so nothing was run on Windows. The Windows checks still to do are listed in the [handoff](WINDOWS-HANDOFF.md#status-for-116-what-was-tested-and-where).
 
 ### UI changes and how each was checked
 | Change | Files | Checked |
@@ -308,7 +308,7 @@ Everything here was run on Linux: DevHost in headless Chromium 1400 px and 390 p
 | Dialogs are more compact: smaller title, padding and buttons, dense selects, a one-line description that grows to 4 lines, and a tighter grid. The delete confirmation is narrower. | `UI/RequestEditorDialog.razor`, `UI/DeleteRequestDialog.razor`, `UI/Email/EmailPreviewDialog.razor`, `UI/RequestActions.razor` | The New request dialog went from 484 to 468 px tall at 1400 px, with every field 40 px high. |
 | Row-detail assignments use a `MudList` (role icon, name and role, Current or Past and due date), laid out in as many columns as fit. | `UI/QueueView.razor(.css)` | Screenshot, dark theme. |
 | **Recently viewed** lists requests opened in ACRS (`tblUserMRV`, read only) and requests opened in the Workbench. The Workbench never writes to ACRS, so it keeps its own per-user history in `%LOCALAPPDATA%\EWCR\recent.json` (50 entries, newest first). | `UI/ViewHistory.cs`, `UI/Shell.razor.cs`, `UI/QueueView.razor.cs` | `ViewHistoryTests`. In the browser, opening 90030 and then 90007 put them first, and they were still there after a restart. |
-| The running version shows at the foot of the drawer, in Diagnostics, and in **About** (app bar, or the ⋮ menu on phones). About shows the version, build number, Git commit, build date, distribution and update location, plus **Check for updates**. | `Directory.Build.targets`, `UI/AppVersion.cs`, `UI/AboutDialog.razor(.css)`, `Desktop/PackageVersionSource.cs` | `AppVersionTests`. In the browser the drawer, Diagnostics and About all showed 1.1.4 (build 1) with the commit. Update checks were run against a newer feed, the same version, a malformed file and a missing file. |
+| The running version shows at the foot of the drawer, in Diagnostics, and in **About** (app bar, or the ⋮ menu on phones). About shows the version, build number, Git commit, build date, distribution and update location, plus **Check for updates**. | `Directory.Build.targets`, `UI/AppVersion.cs`, `UI/AboutDialog.razor(.css)`, `Desktop/PackageVersionSource.cs` | `AppVersionTests`. In the browser the drawer, Diagnostics and About all showed the version from `Desktop.csproj` (then 1.1.4, build 1) with the commit. Update checks were run against a newer feed, the same version, a malformed file and a missing file. |
 | The drawer's "EWCR" brand is a paragraph, not an `h6`, which fixes an axe `heading-order` warning when a dialog is open. | `UI/Shell.razor` | a11y suite. |
 
 ### How the version is found
@@ -340,10 +340,10 @@ The script judges Overdue the way the app does: past the target date, open and n
 ### Agent work merged in this round (reviewed before merging)
 | Area | Commits | Result |
 |---|---|---|
-| Isolated SQL tests | `af017d3` cherry-picked | `tests/SqlFixture/IsolatedSqlFixture.cs` and `tests/SqlChecks/README.md`. Run twice on SQL Server 2022 in Docker: 12/12 SqlChecks, 181 passed and 1 skipped in tests, and no `EwcrTest_*` databases left afterwards. Integrated authentication and LocalDB were not run. `SqlSources.IsSandbox` also accepts LocalDB `EwcrTest_<8 hex>`, and a SQL login only for `EwcrTest_` on a loopback host. Production is still refused. |
-| GitHub edge cases | `2aa3050` | Distinct messages and tests (`GitHubAuthEdgeCaseTests`, fake `git`/`gh`). A helper is killed with its process tree after 15 s. The token never appears in any output. |
-| Outlook outcomes | `3a7250e` | `Core/Notifications/OutlookOutcome.cs` and `OutlookOutcomeTests`. No automatic retry. "Sent" only means Outlook accepted the message. `Desktop/OutlookMailSender.cs` was compiled on its own against Core. |
-| W3 schema probe | `ee66714` | `tools/schema/verify-acrs-write-schema.sql` (read only), `writer-assumptions.json`, and `WriterSchemaAssumptionTests`, which fail if the writer and the json drift apart. The script has not been run against any server. |
+| Isolated SQL tests | `b108aa9` | `tests/SqlFixture/IsolatedSqlFixture.cs` and `tests/SqlChecks/README.md`. Run twice on SQL Server 2022 in Docker: 12/12 SqlChecks, 181 passed and 1 skipped in tests, and no `EwcrTest_*` databases left afterwards. Integrated authentication and LocalDB were not run. `SqlSources.IsSandbox` also accepts LocalDB `EwcrTest_<8 hex>`, and a SQL login only for `EwcrTest_` on a loopback host. Production is still refused. |
+| GitHub edge cases | `9464bd7` | Distinct messages and tests (`GitHubAuthEdgeCaseTests`, fake `git`/`gh`). A helper is killed with its process tree after 15 s. The token never appears in any output. |
+| Outlook outcomes | `b05aa2a` | `Core/Notifications/OutlookOutcome.cs` and `OutlookOutcomeTests`. No automatic retry. "Sent" only means Outlook accepted the message. `Desktop/OutlookMailSender.cs` was compiled on its own against Core. |
+| W3 schema probe | `c11d6c1` | `tools/schema/verify-acrs-write-schema.sql` (read only), `writer-assumptions.json`, and `WriterSchemaAssumptionTests`, which fail if the writer and the json drift apart. The script has not been run against any server. |
 
 ### Results
 - **.NET tests:** 245 passed, 3 skipped, 0 failed.
