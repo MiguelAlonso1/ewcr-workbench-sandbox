@@ -16,6 +16,8 @@
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
+    <!-- English-only distribution. Set IncludeAllLanguages=true to retain all dependency translations. -->
+    <SatelliteResourceLanguages Condition="'$(IncludeAllLanguages)' != 'true'">en;en-US</SatelliteResourceLanguages>
     <PublishTrimmed>false</PublishTrimmed>
     <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
@@ -37,4 +39,12 @@
     <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="11.0.0" />
   </ItemGroup>
+  <!-- WinUI ships native MUI files separately from managed satellite assemblies. -->
+  <Target Name="FilterWinUiLanguages" AfterTargets="AddMicrosoftWindowsAppSDKPayloadFilesFromComponents"
+          Condition="'$(IncludeAllLanguages)' != 'true'">
+    <ItemGroup>
+      <None Remove="@(MicrosoftWindowsAppSDKFiles)"
+            Condition="'%(MicrosoftWindowsAppSDKFiles.Extension)' == '.mui' and '%(MicrosoftWindowsAppSDKFiles.RecursiveDir)' != 'en-us\'" />
+    </ItemGroup>
+  </Target>
 </Project>

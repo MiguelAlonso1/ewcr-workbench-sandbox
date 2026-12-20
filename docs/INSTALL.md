@@ -53,9 +53,13 @@ For every release, raise `-Version`, because Windows only upgrades to a higher v
 - **A company code-signing certificate** is the way to share widely: developers just double-click the package.
 - **A self-signed certificate** works for a pilot, but each PC must trust its `.cer` once, which needs administrator rights. If company policy blocks sideloaded apps or local certificate imports, ask IT to sign the package or to deploy the MSIX through Intune or Configuration Manager; both deploy MSIX directly.
 
+## Language resources
+
+The Windows build keeps US English WinUI resources and uses the default English strings for MAUI and SQL Client. To retain all dependency translations, set `$env:IncludeAllLanguages = "true"` in the build shell before packaging. Use a fresh output folder when comparing builds. Windows manages the installed package directories.
+
 ## Verifying an upgrade
 
-The [Windows pilot](WINDOWS-HANDOFF.md) installed 1.1.1.1 from a machine-name UNC share and upgraded to 1.1.2.1. The file-drop fix subsequently upgraded the pilot to 1.1.3.1. For another upgrade choose a higher three-part version, such as `1.1.4`. Use the same publisher and feed. Keep the share available. The pilot failed with 0x80070003 using the localhost alias, then succeeded with the computer name. Use a normal team share with read access for testers.
+The [Windows pilot](WINDOWS-HANDOFF.md) installed 1.1.1.1 from a machine-name UNC share and upgraded to 1.1.2.1. The file-drop fix subsequently upgraded the pilot to 1.1.3.1. The English-only package is 1.1.4.1. For another upgrade choose a higher three-part version, such as `1.1.5`. Use the same publisher and feed. Keep the share available. The pilot failed with 0x80070003 using the localhost alias, then succeeded with the computer name. Use a normal team share with read access for testers.
 
 1. Install the baseline through the share's `.appinstaller` to register the feed. Close the app.
 2. Publish the next version with the same `-ShareFolder`. The build refreshes the MAUI manifest and rejects a package whose first three version components differ from the requested version.
