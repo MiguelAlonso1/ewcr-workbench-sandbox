@@ -1,6 +1,6 @@
 # Review guide: `mudblazor-refactor`
 
-Branch `mudblazor-refactor`, based on `workbench-source` (`b8200f8`). 29 commits, 97 files (65 added, 31 modified, 1 deleted), about +14,700 / −1,100 lines. Review with:
+Branch `mudblazor-refactor`, based on `workbench-source` (`b8200f8`). As of `8678ff9`: 43 commits, 118 files (81 added, 36 modified, 1 deleted), about +16,600 / −1,240 lines. Sections 9 and 10 cover the work after the first review; section 11 is the test plan for a reviewing agent. Review with:
 
 ```powershell
 git fetch origin
@@ -127,7 +127,13 @@ Recorded in `tests/fixtures/contracts/assumptions.md` §8:
 - **Outlook.** The COM path has not been exercised end to end. Risks: the Outlook security prompt, a programmatic-access policy that blocks sending, and the new Outlook not supporting COM (classic Outlook is required).
 - **Link templates.** The ACRS and Workbench URL templates are unset, so those links are hidden.
 - **Reports on phones.** The grid shows all 6 columns per card, so the list is long. Fields beyond the first 6 columns can only be filtered through the advanced filters.
-- **README.** It still says the app only ever reads from the databases (fixed SELECT queries, read-only intent). That is no longer true once editing is on.
+- **Windows installer, untested.** `packaging/Build-Installer.ps1`, the MSIX manifest (directory exclusions, the `unvirtualizedResources` capability), the MauiIcon pipeline and `Install-Workbench.ps1` were written on Linux. The scripts only passed a PowerShell parse check. Still unverified:
+  - a real Windows build;
+  - installation on a second PC;
+  - auto-update from a UNC `.appinstaller`.
+- **Desktop drag-and-drop.** The file-drop overlay works in Chromium but has not been retested in WebView2.
+- **Git Credential Manager lookup.** Exercised only on Linux without a stored credential, where it fails fast with no prompt. On Windows with GCM signed in it should return the token; this is unverified.
+- ~~README still says read-only~~: fixed. The README now describes editing, notifications, sign-in and the test suites.
 
 ## 6. Bugs found and fixed during verification
 
@@ -136,7 +142,9 @@ Recorded in `tests/fixtures/contracts/assumptions.md` §8:
 - **App bar on phones.** The "Editing" label wrapped one letter per line. It is now hidden on xs, while the tooltip and `aria-label` still name the switch (`4a6c969`).
 - **Break runner.** Its exact-text nav lookup broke when the nav links gained badges, which turned every case into a false WARN. It now matches `.mud-nav-link`. Late log writes at shutdown no longer throw (`41ec359`).
 
-## 7. How it was verified
+## 7. How it was verified (first review)
+
+The current numbers are in §9 and §10 and the commands in §11.
 
 | Check | Result |
 |---|---|
@@ -236,4 +244,52 @@ The separate "Report filters" card and the advanced-filter and column builder no
   - Labels for the autocomplete adornment buttons, and a label for the file-drop input.
   - Drawer labels that wrap.
   - The invisible pencil icon on the checked Editing switch.
+
+## 11. Test plan for a reviewing agent
+
+### Documents
+| Path | What it is |
+|---|---|
+| `docs/REVIEW-mudblazor-refactor.md` | This guide: what changed and why, decisions, gaps, verification. |
+| `README.md` | User-facing overview: modes, editing, email, sign-in, test commands. |
+| `docs/INSTALL.md` | Windows 11 installer: build, signing, install, auto-update, authentication per system, troubleshooting. |
+| `tests/a11y/README.md`, `tests/a11y/RESULTS.md` | The accessibility suite and its latest results. |
+| `tests/break/BREAK-TESTS.md`, `tests/break/RESULTS.md` | The bad-data break suite and its results. |
+| `tests/fixtures/contracts/assumptions.md` §8 | The owner's decisions W1–W3. |
+| `README-EWCR-Developer-Workbench-v1.1.md` | The product specification. The owner holds it; it is not in the repository. |
+
+### Setup
+```powershell
+git fetch origin; git checkout mudblazor-refactor
+dotnet build DevHost                       # Linux or Windows; Desktop (MAUI) builds only on Windows
+cd tests/a11y; npm ci; cd ../..            # axe-core, pinned by package-lock.json
+```
+Playwright with Chromium must be available to Node, either as `require('playwright')` or under `/opt/node-tools`.
+
+### Automated runs and expected results
+| Step | Command | Expected |
+|---|---|---|
+| 1 | `dotnet test tests/Checks` | 178 passed, 3 skipped, 0 failed. The skipped tests need `WORKBENCH_SQL_TEST=1` with SQL settings, or `WORKBENCH_GITHUB_LIVE_SMOKE=1`. |
+| 2 | `node tests/a11y/run-a11y.mjs` | `0 of 54 view checks failing`. Exit code 0. Four `region` warnings on `.mud-popover-provider`. About 10 minutes. |
+| 3 | `node tests/break/run-break.mjs --bin DevHost/bin/Debug/net11.0 --port 5305 --label review --json review.json` | 0 FAIL and 13 WARN. All WARNs are cases where `tblRequests` itself is unusable. About an hour serially; shard with `--only <regex>` and merge with `--merge a.json b.json --json all.json`. |
+| 4 (Windows) | `dotnet run --project tests/SqlChecks` on a PC with LocalDB | 12 SQL checks pass. |
+| 5 (Windows) | `.\packaging\Build-Installer.ps1 -SelfSigned` then `.\artifacts\installer\Install-Workbench.ps1` | A signed `.msix`, then the app in Start with the new icon. Uninstall from Settings > Apps leaves `%LOCALAPPDATA%\EWCR` in place. |
+
+Both browser runners start a private copy of the DevHost build. The accessibility runner also refuses a port that is already in use and runs with its own empty data folder, so it never touches real settings. The break runner has neither guard, so give it a free port.
+
+### Manual checks worth doing
+Run `dotnet run --project DevHost`, which opens http://127.0.0.1:5287 with sample data.
+1. **Reports.** The filters sit inside the grid toolbar. Setting System adds a chip and a badge on Filters. Metrics, charts and the "x of y" count follow the filtered rows. Reset clears everything.
+2. **Editing.** Turn on the app-bar switch, create a request, edit it twice within one second (expect no false conflict), and delete it. A new request that reuses the number starts with no attachments.
+3. **Live safety.** Switch Connections between two Live databases. Editing must turn off and ask again. After a restart in Live mode it must start off.
+4. **Attachments.** On the Attachments tab, both dropping a file and Browse attach it. The drop zone covers the whole card.
+5. **Themes.** Toggle light and dark. In dark mode, buttons and chips use dark text on light accents, and the Editing switch shows its pencil icon.
+6. **Keyboard only.** Tab from the top of the page; every control should show focus, which the suite checks for the first 30 stops on each page. Also check by hand, since it is untested: menus open with Enter, focus stays inside open dialogs, and dialogs can be closed from the keyboard.
+
+### Where bugs are most likely
+- The installer scripts and manifest: never run on Windows (§5).
+- `SampleEdits.Commit`/`Recover`: try crashes between staging and journal.
+- `NotificationCoordinator`'s send-time recipient lookup when ACRS fails mid-send.
+- Duplicate display names in recipients.
+- `GitHubEvidence.ReadCredentialAsync` on Windows with and without Git Credential Manager signed in.
 

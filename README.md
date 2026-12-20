@@ -27,12 +27,27 @@ The Windows desktop host saves settings and the personal profile under %LOCALAPP
 
 On the configured development PC, Local SQL sandbox uses two separate seeded LocalDB databases, the mock work login and a generated Git clone. EWCR 90004 has a merged commit, 90005 has branch-only evidence and 90012 matches the private GitHub sandbox pull request. The private GitHub sandbox contains the synthetic Git history plus review steps for 90021 and 90020. The local clone contains those commits under GitHub tracking refs. GitHub links in the local checkout section use the resolved commit SHA. A search link is available when the repository cannot confirm the SHA. The tracker uses recorded data in sandbox mode. Choose Sample files to inspect the separate 20500 illustration.
 
-To connect to work servers, open Connections, select SQL Server and enter the ACRS and ERNIE servers and databases. The app uses Windows integrated authentication, encrypted SQL connections, fixed SELECT queries and read-only application intent. It loads the request tables into memory at refresh. Production schemas, volumes, permissions and identity mapping need validation in the work environment.
+To connect to work servers, open Connections, select SQL Server and enter the ACRS and ERNIE servers and databases. The app uses Windows integrated authentication as the signed-in developer and encrypted SQL connections. Reads are fixed SELECT queries with read-only application intent; the request tables load into memory at refresh. Writes happen only when editing is switched on (see below). Production schemas, volumes, permissions and identity mapping need validation in the work environment.
 
-Enter the local checkout root and GitHub owner/repository to check code when opening a request. Local Git reads existing refs including origin/master. GitHub uses the GitHub CLI account signed in to github.com. Opening details loads matching EWCR/<number>- branches, reviews, comments and checks. Findings in connected mode reflect requests viewed since refresh.
+Enter the local checkout root and GitHub owner/repository to check code when opening a request. Local Git reads existing refs including origin/master. GitHub uses the developer's own sign-in: first Git Credential Manager (Git for Windows, stored in Windows Credential Manager), then the GitHub CLI. The app never prompts; run `git credential-manager github login` once if the panel says Unauthorized. Nothing is ever written to GitHub. Opening details loads matching EWCR/<number>- branches, reviews, comments and checks. Findings in connected mode reflect requests viewed since refresh.
+
+## Editing and email notifications
+
+Editing is off by default. The Editing switch in the app bar turns on create, edit and delete for EWCR requests.
+- **Safeguards.** In Live mode, every new server or database needs a fresh confirmation, and editing never turns itself back on after a restart. Saves use optimistic concurrency on `lastUpdGMT`: a change by someone else is reported as a conflict, not overwritten. Delete is permanent; a local safety copy and an audit line, holding names only and no field values, are kept under %LOCALAPPDATA%\EWCR.
+- **Sample mode.** Edits go to a local overlay. Each save is committed as one journaled unit.
+- **Email.** After a save, the people on the request are offered an Outlook email (classic Outlook, sent as you), with a preview first. In SQL modes their addresses are read from ACRS at send time and are not shown in the preview.
 
 ## Verification
 
 The standard test suite requires Git and PowerShell 7. Set WORKBENCH_GITHUB_LIVE_SMOKE to 1 to include authenticated personal repository checks. Run `dotnet run --project tests/SqlChecks` on the provisioned development PC for isolated SQL validation. The test runner reads sandbox.json from the local EWCR settings folder. Local settings, the portrait and WebView cache stay outside the distribution.
+
+| Suite | Command | What it covers |
+|---|---|---|
+| Unit and integration | `dotnet test tests/Checks` | Data layer, writers, concurrency, notifications, edit mode, attachments. Environment-gated SQL and GitHub checks report as Skipped. |
+| Accessibility (WCAG 2.2 AA) | `cd tests/a11y; npm ci; cd ../..; node tests/a11y/run-a11y.mjs` | axe-core plus reflow, non-text contrast, text spacing and focus. 14 views, light and dark, 1280 and 320 px. See [tests/a11y/README.md](tests/a11y/README.md). |
+| Break (bad data) | `node tests/break/run-break.mjs --bin DevHost/bin/Debug/net11.0 --port 5305 --label review --json review.json` | 183 mutations of the sample data, with every page driven in a browser. See [tests/break/BREAK-TESTS.md](tests/break/BREAK-TESTS.md). |
+
+The browser suites need Node and Playwright with Chromium, plus a built DevHost (`dotnet build DevHost`). Reviewers start from [docs/REVIEW-mudblazor-refactor.md](docs/REVIEW-mudblazor-refactor.md).
 
 `packaging/Build-Installer.ps1` signs the package, with a company certificate or a self-signed one for a pilot. Production access and installation on a second PC are unverified.
