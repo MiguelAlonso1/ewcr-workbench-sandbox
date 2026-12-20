@@ -163,7 +163,7 @@ The break runner needs Node and Playwright with Chromium.
 1. **`Core/SqlRequestWriter.cs`**
    - Transaction scope and lock hints.
    - That every value is a parameter and every column name comes from a fixed list.
-   - The `lastUpdGMT` check: the locked read compares the caller's token with `SameInstant()`, which tolerates up to 1 second. The `UPDATE … WHERE lastUpdGMT = @expected` then re-checks the exact value it read, and 0 rows affected means a conflict.
+   - The `lastUpdGMT` check: the locked read compares the caller's token with `SameInstant()`, which is exact at whole-second resolution (the column is `datetime2(0)`). Each write stamps `NextStamp()`, which is always at least one second after the previous stamp. The `UPDATE … WHERE lastUpdGMT = @expected` then re-checks the exact value it read, and 0 rows affected means a conflict.
    - That deleting child rows covers every child table.
 2. **`UI/EditMode.cs` and `EditSwitch.razor`.** Can editing ever start ON against Live without the confirmation, for example after a connection change, a restart or a mode switch?
 3. **`Core/Notifications/NotificationPlanner.cs`.** Recipient rules: no email to the person who made the change, duplicate names (two "Chris Lee" users with different emails), and missing email addresses.
@@ -174,3 +174,36 @@ The break runner needs Node and Playwright with Chromium.
 5. **`Core/Requests.cs` `RowGuard` and the sample-edits overlay.** The overlay applies only to `acrs` tables and only when `sampleEdits` is true.
 6. **`WriteAudit`.** It must never log field values.
 7. **Scoped CSS.** Confirm the rule from §3 holds in every new `.razor.css`.
+
+## 9. Review round 1: findings and fixes
+
+Every finding was reproduced before it was fixed. All 7 are fixed.
+
+| Finding | Fix | Commit | Tests added |
+|---|---|---|---|
+| 🔴 `EditMode.cs`: switching to another Live server or database kept editing on without a new confirmation | Editing is confirmed per Live target. Changing the mode or the Live target turns editing off. A saved "on" is never restored in Live mode, so every restart asks again. | `42a2ada` | `EditModeTests` (4) |
+| 🔴 `SqlSources.cs`: masked addresses meant other users were never emailed in SQL modes | The bulk load still masks other users' `usrEMail`, per the README PII rule. At send time, `ReadRecipientsAsync` reads just the planned recipients (parameterised `IN`, at most 50, read-only connection). If that lookup fails, nothing is sent and a snackbar says so. The preview shows "Email address on file in ACRS" instead of the address. | `3eb649b`, `a2040d2` | `SqlModesResolveMaskedAddressesFromTheSendTimeLookup` |
+| 🔴 `SqlRequestWriter.cs`: two writes in the same second left the token unchanged | `NextStamp()` is always strictly later, by at least one whole second, than the previous stamp. `SameInstant()` is exact at second resolution. The sample writer uses both. | `e13c17f` | `WritesInTheSameSecondStillChangeTheToken`, `StampAlwaysMovesForwardAtWholeSeconds` |
+| 🔴 `AttachmentStore.cs`: a reused EWCR number showed the deleted request's files | On delete, the attachment folder is moved to `_deleted/<id>-<utc timestamp>`. If that move fails, a warning snackbar is shown. | `76f2fa5` | `AttachmentArchiveTests` |
+| 🟠 `SampleRequestWriter.cs`: multi-file writes were not atomic | Each write stages its `.json.staged` files and then writes `commit.journal` by temp file and rename, which is the commit point. Then the staged files are moved into place. `Recover()` runs on load and before each write: it rolls a journaled write forward and discards stray staged files. | `eed2097` | `InterruptedSampleWriteIsAllOrNothing`, `FailedSampleWriteLeavesNoPartialChanges` |
+| 🟠 Scoped CSS written against Mud component roots never applied | Each component has one `display: contents` root element, and its rules go through `::deep`. The review named `CommitRow`, but the same bug was also in `DetailCard`, `DetailLink`, `Details`, `DiagnosticsPanel`, `EditSwitch`, `RequestActions`, `RequestEditorDialog`, `AttachmentPanel`, `Profile`, `EmailPreviewDialog` and `QueueView`'s panel rule. Checked in the browser: the commit SHA now renders monospace and the edit switch label no longer wraps. | `7d09dae`, `253c175` | — (browser check) |
+| 🟠 `SqlWriteChecks.cs`: tests passed silently when their environment was missing | `[SqlFact]` reports the two SQL checks as **Skipped** unless `WORKBENCH_SQL_TEST=1` and the server and password variables are set. The GitHub live smoke test had the same pattern (it predates this branch) and now uses `[LiveSmokeFact]`. | `b473e7b` | — |
+
+### UI changes requested alongside the review (`253c175`)
+
+- **Request detail.** The cards are now tabs: Overview (ACRS and reconciliation), Git & GitHub, Timeline (with a count badge) and Attachments.
+- **Dense fields.** `Margin.Dense` is set on the fields of the editor, report builder, connection editor and delete dialog. In the editor's assignment row, the Current switch and Remove button no longer overlap.
+- **EWCR links.** In the queue and report grids, the EWCR number links are underlined and bold, with an open-in-new icon, a tooltip and an `aria-label`.
+- **Back to top.** `MudScrollToTop` is on every page and appears after 400 px of scrolling.
+- **Attachment drop.** `MudFileUpload` kept its input `hidden`, so dropped files never reached it. The input is now visible but transparent, laid over the drop zone, so a drop lands on it. This was verified in Chromium. On the Windows desktop app (WebView2), it still has to be retested.
+
+### Verification after round 1
+
+| Check | Result |
+|---|---|
+| `dotnet build` DevHost | 0 warnings, 0 errors |
+| `dotnet test tests/Checks` | 178 passed, 3 skipped (2 SQL and the GitHub live smoke test, all env-gated), 0 failed |
+| Playwright smoke: 7 pages + a detail page, light and dark, 1520 / 1280 / 390 px | No page errors, no error UI, no error alerts |
+| Reports page | The back-to-top button appears after scrolling and returns the page to the top |
+| Detail page | All 4 tabs render. The file input covers the drop zone (928 × 163 px at 1280 px wide). |
+| Break suite, 4 shards | 183 cases plus a clean baseline per shard: 0 FAIL and the same 13 WARN as before (cases where `tblRequests` itself is unusable) |
