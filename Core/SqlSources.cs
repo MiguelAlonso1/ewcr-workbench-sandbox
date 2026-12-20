@@ -6,7 +6,10 @@ using System.Data.SqlTypes;
 
 namespace Workbench;
 
-public sealed record SqlSourceOptions(string Server, string Database, bool TrustServerCertificate = false);
+/// <param name="SqlLogin">Only for the isolated integration tests, which run against a throwaway database on a loopback SQL Server
+/// (Docker has no Windows login). It is honoured only when <see cref="SqlSources.IsSandbox"/> accepts the target; the app never sets it.</param>
+public sealed record SqlSourceOptions(string Server, string Database, bool TrustServerCertificate = false,
+    string? SqlLogin = null, string? SqlPassword = null);
 public sealed record SqlSourceResult(Requests Requests, IReadOnlyList<string> UnavailableSources);
 
 public static class SqlSources
@@ -153,10 +156,30 @@ public static class SqlSources
         return rows;
     }
 
-    public static bool IsSandbox(SqlSourceOptions options, string source) =>
-        source is "Acrs" or "Ernie" &&
-        StringComparer.OrdinalIgnoreCase.Equals(options.Server, @"(localdb)\MSSQLLocalDB") &&
-        Regex.IsMatch(options.Database, $@"\AEwcrSql{source}_[0-9a-fA-F]{{32}}\z", RegexOptions.CultureInvariant);
+    /// <summary>
+    /// True only for a throwaway target: a LocalDB database named EwcrSql{source}_{32 hex} (the provisioned sandbox) or
+    /// EwcrTest_{source}_{8 hex} (a database the isolated test fixture created), or, for a test that supplies a SQL login,
+    /// the same EwcrTest_ name on a loopback server. The app never supplies a SQL login, so a production or remote server
+    /// is never a sandbox.
+    /// </summary>
+    public static bool IsSandbox(SqlSourceOptions options, string source)
+    {
+        if (source is not ("Acrs" or "Ernie")) return false;
+        bool localDb = StringComparer.OrdinalIgnoreCase.Equals(options.Server, @"(localdb)\MSSQLLocalDB");
+        bool provisioned = Regex.IsMatch(options.Database, $@"\AEwcrSql{source}_[0-9a-fA-F]{{32}}\z", RegexOptions.CultureInvariant);
+        bool testDatabase = Regex.IsMatch(options.Database, $@"\AEwcrTest_{source}_[0-9a-f]{{8}}\z", RegexOptions.CultureInvariant);
+        if (localDb) return provisioned || testDatabase;
+        return options.SqlLogin is not null && testDatabase && IsLoopback(options.Server);
+    }
+
+    private static bool IsLoopback(string server)
+    {
+        var host = server.Trim();
+        if (host.StartsWith("tcp:", StringComparison.OrdinalIgnoreCase)) host = host[4..];
+        int comma = host.IndexOf(',');
+        if (comma >= 0) host = host[..comma];
+        return host is "127.0.0.1" or "::1" or "[::1]" || StringComparer.OrdinalIgnoreCase.Equals(host, "localhost");
+    }
 
     private static SqlConnection Connect(SqlSourceOptions options)
     {
@@ -166,7 +189,6 @@ public static class SqlSources
         {
             DataSource = options.Server,
             InitialCatalog = options.Database,
-            IntegratedSecurity = true,
             Encrypt = SqlConnectionEncryptOption.Mandatory,
             TrustServerCertificate = options.TrustServerCertificate,
             ApplicationIntent = ApplicationIntent.ReadOnly,
@@ -174,6 +196,13 @@ public static class SqlSources
             ConnectTimeout = 6,
             ConnectRetryCount = 0
         };
+        if (options.SqlLogin is null) connection.IntegratedSecurity = true;
+        else if (IsSandbox(options, "Acrs") || IsSandbox(options, "Ernie"))
+        {
+            connection.UserID = options.SqlLogin;
+            connection.Password = options.SqlPassword ?? "";
+        }
+        else throw new InvalidOperationException("A SQL login is only allowed for an isolated test database.");
         return new SqlConnection(connection.ConnectionString);
     }
 

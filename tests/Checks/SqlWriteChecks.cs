@@ -1,23 +1,27 @@
 using Microsoft.Data.SqlClient;
+using Workbench.TestSupport;
 using Xunit;
 
 namespace Workbench.Checks;
 
 /// <summary>
-/// Needs a SQL Server with the EwcrMockAcrs scripts loaded. Run with WORKBENCH_SQL_TEST=1, WORKBENCH_SQL_SERVER (e.g. 127.0.0.1,14333),
-/// WORKBENCH_SQL_DATABASE (default EwcrMockAcrs), WORKBENCH_SQL_PASSWORD (SA). Without them the tests pass without running.
-/// Writes data, so use a throwaway database only.
+/// Isolated mode (preferred): WORKBENCH_SQL_TEST=1 and WORKBENCH_SQL_ISOLATED=1. The run creates its own EwcrTest_Acrs_* and
+/// EwcrTest_Ernie_* databases from tests/fixtures/sql on WORKBENCH_SQL_SERVER (default (localdb)\MSSQLLocalDB on Windows), using
+/// integrated authentication or WORKBENCH_SQL_USER/WORKBENCH_SQL_PASSWORD, and drops only those databases afterwards.
+/// Legacy mode: WORKBENCH_SQL_TEST=1, WORKBENCH_SQL_SERVER (e.g. 127.0.0.1,14333), WORKBENCH_SQL_PASSWORD (SA) and optionally
+/// WORKBENCH_SQL_DATABASE (default EwcrMockAcrs) against a database you loaded yourself; it writes data, so use a throwaway database.
+/// Without these variables the SQL tests are reported as Skipped.
 /// </summary>
-public sealed class SqlWriteTests : IDisposable
+public sealed class SqlWriteTests : IClassFixture<SqlTestTarget>, IDisposable
 {
-    private static readonly string? Server = Environment.GetEnvironmentVariable("WORKBENCH_SQL_SERVER");
-    private static readonly string Database = Environment.GetEnvironmentVariable("WORKBENCH_SQL_DATABASE") ?? "EwcrMockAcrs";
-    private static readonly string? Password = Environment.GetEnvironmentVariable("WORKBENCH_SQL_PASSWORD");
-
+    private readonly SqlTestTarget target;
     private readonly string folder = Directory.CreateTempSubdirectory("ewcr-sql-").FullName;
     private string AuditPath => Path.Combine(folder, "writes.jsonl");
-    private SqlRequestWriter Writer() => new(new("" + Server, Database, "Sandbox", true, "sa", Password),
-        new("Sandbox", Server!, Database, @"AETH\N900001", "Test Developer", AuditPath));
+
+    public SqlWriteTests(SqlTestTarget target) => this.target = target;
+
+    private SqlRequestWriter Writer() => new(new("" + target.Server, target.Database, "Sandbox", true, target.User, target.Password),
+        new("Sandbox", target.Server!, target.Database, @"AETH\N900001", "Test Developer", AuditPath));
 
     public void Dispose() => Directory.Delete(folder, true);
 
@@ -28,10 +32,9 @@ public sealed class SqlWriteTests : IDisposable
         Assignments = [new() { UserName = "Test Developer", Role = "Programmer", Current = true, DueDate = new DateTime(2027, 1, 10) }]
     };
 
-    private static async Task<List<object?[]>> Query(string sql, params (string, object)[] args)
+    private async Task<List<object?[]>> Query(string sql, params (string, object)[] args)
     {
-        await using var c = new SqlConnection(new SqlConnectionStringBuilder { DataSource = Server, InitialCatalog = Database,
-            UserID = "sa", Password = Password, TrustServerCertificate = true, Encrypt = SqlConnectionEncryptOption.Mandatory }.ConnectionString);
+        await using var c = new SqlConnection(target.ConnectionString);
         await c.OpenAsync();
         using var cmd = new SqlCommand(sql, c);
         foreach (var (n, v) in args) cmd.Parameters.AddWithValue(n, v);
@@ -113,6 +116,22 @@ public sealed class SqlWriteTests : IDisposable
     }
 
     [Fact]
+    public void TestDatabaseGuardOnlyAcceptsThrowawayTargets()
+    {
+        var local = @"(localdb)\MSSQLLocalDB";
+        Assert.True(SqlSources.IsSandbox(new(local, "EwcrTest_Acrs_0123abcd", true), "Acrs"));
+        Assert.True(SqlSources.IsSandbox(new(local, "EwcrSqlErnie_" + new string('a', 32), true), "Ernie"));
+        Assert.False(SqlSources.IsSandbox(new(local, "EwcrTest_Ernie_0123abcd", true), "Acrs"));
+        Assert.False(SqlSources.IsSandbox(new(local, "EwcrTest_Acrs_0123ABCD", true), "Acrs"));
+        // a SQL login is only honoured for a test database on a loopback server
+        Assert.True(SqlSources.IsSandbox(new("127.0.0.1,14333", "EwcrTest_Acrs_0123abcd", true, "sa", "x"), "Acrs"));
+        Assert.False(SqlSources.IsSandbox(new("127.0.0.1,14333", "EwcrTest_Acrs_0123abcd", true), "Acrs"));
+        Assert.False(SqlSources.IsSandbox(new("prod-sql.example.com", "EwcrTest_Acrs_0123abcd", true, "sa", "x"), "Acrs"));
+        Assert.False(SqlSources.IsSandbox(new("127.0.0.1", "EwcrMockAcrs", true, "sa", "x"), "Acrs"));
+        Assert.False(SqlSources.IsSandbox(new("127.0.0.1.evil.example", "EwcrTest_Acrs_0123abcd", true, "sa", "x"), "Acrs"));
+    }
+
+    [Fact]
     public async Task UnreachableServerGivesFriendlyError()
     {
         var writer = new SqlRequestWriter(new("127.0.0.1,1", "x", "Sandbox", true, "sa", "x"),
@@ -123,16 +142,62 @@ public sealed class SqlWriteTests : IDisposable
 }
 
 /// <summary>
-/// A SQL integration test: reported as Skipped (with the reason) unless WORKBENCH_SQL_TEST=1 and the server and password
-/// variables are set, so a run without a database never counts these as passed.
+/// The database the SQL tests run against: freshly created isolated databases (dropped afterwards) or, in legacy mode, the
+/// database named by the environment. Does nothing when the SQL tests are not enabled.
+/// </summary>
+public sealed class SqlTestTarget : IAsyncLifetime
+{
+    private IsolatedSqlFixture? isolated;
+    public string? Server { get; private set; }
+    public string Database { get; private set; } = "EwcrMockAcrs";
+    public string? User { get; private set; }
+    public string? Password { get; private set; }
+    public string ConnectionString => isolated is not null ? isolated.ConnectionString(Database)
+        : new SqlConnectionStringBuilder { DataSource = Server, InitialCatalog = Database, UserID = User, Password = Password,
+            TrustServerCertificate = true, Encrypt = SqlConnectionEncryptOption.Mandatory }.ConnectionString;
+
+    public async Task InitializeAsync()
+    {
+        if (SqlFactAttribute.SkipReason() is not null) return;
+        if (IsolatedSqlFixture.Requested)
+        {
+            isolated = await IsolatedSqlFixture.CreateAsync();
+            (Server, Database, User, Password) = (isolated.Server, isolated.AcrsDatabase, isolated.User, isolated.Password);
+        }
+        else
+        {
+            Server = Environment.GetEnvironmentVariable("WORKBENCH_SQL_SERVER");
+            Database = Environment.GetEnvironmentVariable("WORKBENCH_SQL_DATABASE") ?? "EwcrMockAcrs";
+            User = Environment.GetEnvironmentVariable("WORKBENCH_SQL_USER") ?? "sa";
+            Password = Environment.GetEnvironmentVariable("WORKBENCH_SQL_PASSWORD");
+        }
+    }
+
+    public async Task DisposeAsync()
+    {
+        if (isolated is not null) await isolated.DisposeAsync();
+    }
+}
+
+/// <summary>
+/// A SQL integration test: reported as Skipped (with the reason) unless WORKBENCH_SQL_TEST=1 and a target is configured
+/// (isolated: WORKBENCH_SQL_ISOLATED=1 plus a reachable server setting; legacy: server and password), so a run without a
+/// database never counts these as passed.
 /// </summary>
 public sealed class SqlFactAttribute : FactAttribute
 {
-    public SqlFactAttribute()
+    public SqlFactAttribute() => Skip = SkipReason();
+
+    internal static string? SkipReason()
     {
-        if (Environment.GetEnvironmentVariable("WORKBENCH_SQL_TEST") != "1"
-            || Environment.GetEnvironmentVariable("WORKBENCH_SQL_SERVER") is null
-            || Environment.GetEnvironmentVariable("WORKBENCH_SQL_PASSWORD") is null)
-            Skip = "SQL integration test: set WORKBENCH_SQL_TEST=1, WORKBENCH_SQL_SERVER and WORKBENCH_SQL_PASSWORD to run it.";
+        if (Environment.GetEnvironmentVariable("WORKBENCH_SQL_TEST") != "1")
+            return "SQL integration test: set WORKBENCH_SQL_TEST=1 and WORKBENCH_SQL_ISOLATED=1 (or the legacy server and password variables) to run it.";
+        if (IsolatedSqlFixture.Requested)
+            return IsolatedSqlFixture.ReadSettings() is null
+                ? "Isolated SQL test: set WORKBENCH_SQL_SERVER (default (localdb)\\MSSQLLocalDB on Windows) and, for a SQL login, WORKBENCH_SQL_USER with WORKBENCH_SQL_PASSWORD."
+                : null;
+        return Environment.GetEnvironmentVariable("WORKBENCH_SQL_SERVER") is null || Environment.GetEnvironmentVariable("WORKBENCH_SQL_PASSWORD") is null
+            ? "SQL integration test: set WORKBENCH_SQL_SERVER and WORKBENCH_SQL_PASSWORD, or use WORKBENCH_SQL_ISOLATED=1."
+            : null;
     }
 }
