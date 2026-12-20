@@ -25,6 +25,8 @@ public partial class App : MauiWinUIApplication
         builder.Services.AddSingleton<IOutlookMailSender, OutlookMailSender>();
         builder.Services.AddScoped<EditMode>();
         builder.Services.AddSingleton<IAppVersionSource, PackageVersionSource>();
+        // Runs SqlLocalDB.exe outside the MSIX container; the Core LocalDB resolver uses it to find and start the instance.
+        builder.Services.AddSingleton<ILocalDbTool, LocalDbTool>();
         return builder.Build();
     }
 }

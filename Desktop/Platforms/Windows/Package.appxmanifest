@@ -23,8 +23,17 @@
       <virtualization:ExcludedDirectories>
         <virtualization:ExcludedDirectory>$(KnownFolder:LocalAppData)\EWCR</virtualization:ExcludedDirectory>
         <virtualization:ExcludedDirectory>$(KnownFolder:LocalAppData)\EwcrWorkbench</virtualization:ExcludedDirectory>
+        <!-- LocalDB's per-user instance registration. Without these exclusions SqlClient's in-process LocalDB API inside the package
+             sees a private copy, so packaged and unpackaged apps disagree about the instance (SQLLocalDB error 575). The Workbench
+             also runs SqlLocalDB.exe outside the container (LocalDbTool); this keeps anything else in the package consistent. -->
+        <virtualization:ExcludedDirectory>$(KnownFolder:LocalAppData)\Microsoft\Microsoft SQL Server Local DB</virtualization:ExcludedDirectory>
       </virtualization:ExcludedDirectories>
     </virtualization:FileSystemWriteVirtualization>
+    <virtualization:RegistryWriteVirtualization>
+      <virtualization:ExcludedKeys>
+        <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\Microsoft\Microsoft SQL Server\UserInstances</virtualization:ExcludedKey>
+      </virtualization:ExcludedKeys>
+    </virtualization:RegistryWriteVirtualization>
   </Properties>
 
   <Dependencies>
