@@ -236,7 +236,7 @@ public sealed class SqlRequestWriter(SqlWriteOptions options, WriteContext conte
                 WriteRules.AssignmentsChanged(current, draft.Assignments);
             if (changed.Count == 0 && !assignmentsChanged)
                 return new WriteResult(intSysId, reqId, WriteOperation.Update, [], last, NoChange: true);
-            var now = await NowAsync(c, t, token);
+            var now = NextStamp(await NowAsync(c, t, token), last);
             if (changed.Contains("status")) await EnsureStatus(c, t, system, after["status"] as string, token);
 
             var sets = string.Join(", ", changed.Select(name => $"{name} = @{name}")
@@ -303,8 +303,18 @@ public sealed class SqlRequestWriter(SqlWriteOptions options, WriteContext conte
         return result with { Warning = warning, Login = context.Login, AtUtc = result.LastUpdatedUtc ?? DateTime.UtcNow };
     }
 
-    private static bool SameInstant(DateTime? a, DateTime? b) =>
-        a is null && b is null || a is { } x && b is { } y && Math.Abs((x - y).TotalSeconds) < 1;
+    /// <summary>
+    /// lastUpdGMT is datetime2(0): whole seconds. The concurrency token must change on every write, so a second write in the
+    /// same second (or a server clock behind the stored stamp) moves it one second past the previous value.
+    /// </summary>
+    internal static DateTime NextStamp(DateTime now, DateTime? previous) =>
+        previous is { } p && Seconds(now) <= Seconds(p) ? Seconds(p).AddSeconds(1) : Seconds(now);
+
+    /// <summary>Exact token match at the column's precision (whole seconds); no tolerance, so distinct stamps never collide.</summary>
+    internal static bool SameInstant(DateTime? a, DateTime? b) =>
+        a is null && b is null || a is { } x && b is { } y && Seconds(x) == Seconds(y);
+
+    private static DateTime Seconds(DateTime d) => new(d.Ticks - d.Ticks % TimeSpan.TicksPerSecond, DateTimeKind.Utc);
 
     private static async Task<(string System, int ReqId, Dictionary<string, object?> Values, DateTime? Last, List<AssignmentDraft> Assignments)>
         ReadCurrent(SqlConnection c, SqlTransaction t, int id, CancellationToken token)

@@ -177,6 +177,30 @@ public sealed class SampleWriterTests : IDisposable
     }
 
     [Fact]
+    public async Task WritesInTheSameSecondStillChangeTheToken()
+    {
+        var created = await writer.CreateAsync(Draft());
+        var first = await writer.UpdateAsync(created.IntSysId, Draft("One"), created.LastUpdatedUtc);
+        var second = await writer.UpdateAsync(created.IntSysId, Draft("Two"), first.LastUpdatedUtc);
+        Assert.True(first.LastUpdatedUtc > created.LastUpdatedUtc);
+        Assert.True(second.LastUpdatedUtc > first.LastUpdatedUtc);
+        // A writer still holding the token from before "Two" must be refused, not silently overwrite it.
+        await Assert.ThrowsAsync<ConcurrencyException>(() => writer.UpdateAsync(created.IntSysId, Draft("Stale"), first.LastUpdatedUtc));
+    }
+
+    [Theory]
+    [InlineData("2026-12-19T10:00:00.400Z", "2026-12-19T10:00:00Z", "2026-12-19T10:00:01Z")]
+    [InlineData("2026-12-19T10:00:05.900Z", "2026-12-19T10:00:00Z", "2026-12-19T10:00:05Z")]
+    [InlineData("2026-12-19T09:59:00Z", "2026-12-19T10:00:00Z", "2026-12-19T10:00:01Z")]
+    public void StampAlwaysMovesForwardAtWholeSeconds(string now, string previous, string expected)
+    {
+        DateTime U(string v) => DateTime.Parse(v, null, System.Globalization.DateTimeStyles.AdjustToUniversal);
+        Assert.Equal(U(expected), SqlRequestWriter.NextStamp(U(now), U(previous)));
+        Assert.False(SqlRequestWriter.SameInstant(U("2026-12-19T10:00:00Z"), U("2026-12-19T10:00:01Z")));
+        Assert.True(SqlRequestWriter.SameInstant(U("2026-12-19T10:00:00.700Z"), U("2026-12-19T10:00:00Z")));
+    }
+
+    [Fact]
     public async Task ReloadedRequestCarriesTheFreshTokenAfterEachWrite()
     {
         var created = await writer.CreateAsync(Draft());

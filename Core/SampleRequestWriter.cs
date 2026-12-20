@@ -156,7 +156,7 @@ public sealed class SampleRequestWriter(string fixtureRoot, WriteContext context
                 return Task.FromResult(new WriteResult(intSysId, reqId, WriteOperation.Update, [], last, NoChange: true));
             if (changed.Contains("status")) EnsureStatus(Str(row["system"]) ?? "", after["status"] as string);
 
-            var now = Now();
+            var now = SqlRequestWriter.NextStamp(Now(), last);
             foreach (var name in changed) row[name] = Json(after[name]);
             row["lastUpdGMT"] = Utc(now); row["lastUpdBy"] = context.Actor;
             Save("tblRequests", requests);
@@ -218,8 +218,7 @@ public sealed class SampleRequestWriter(string fixtureRoot, WriteContext context
     private static JsonObject Find(JsonArray rows, int id) =>
         rows.OfType<JsonObject>().FirstOrDefault(r => Int(r["intSysId"]) == id) ?? throw new RequestNotFoundException();
 
-    private static bool Same(DateTime? a, DateTime? b) =>
-        a is null && b is null || a is { } x && b is { } y && Math.Abs((x - y).TotalSeconds) < 1;
+    private static bool Same(DateTime? a, DateTime? b) => SqlRequestWriter.SameInstant(a, b);
 
     private WriteResult Audited(WriteResult result)
     {
