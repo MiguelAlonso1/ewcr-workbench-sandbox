@@ -85,6 +85,25 @@ public sealed class NotificationMailTests : IDisposable
     }
 
     [Fact]
+    public void SqlModesResolveMaskedAddressesFromTheSendTimeLookup()
+    {
+        var store = new NotificationSettingsStore(Path.Combine(folder, "m.json"));
+        var service = new NotificationService(store, new StubRenderer(), new OutboxMailSender(folder), new FakeOutlook());
+        var change = new RequestChange(null, new RequestSnapshot(1, "T", "ERNIE Web", "Pending Programming", "", null,
+            [new AssignmentSnapshot("José Muñoz", "Programmer", null, true)]), "x", "Actor", DateTime.UtcNow);
+        // The bulk SQL load masks other users' usrEMail (NULL), as SqlSources does.
+        var masked = JsonDocument.Parse("""[{"usrName":"José Muñoz","usrEMail":null,"active":true,"eMailAssigned":true}]""").RootElement.EnumerateArray().ToArray();
+        Assert.False(Assert.Single(service.Prepare(change, new AcrsRecipientDirectory(masked))).CanSend);
+
+        var names = new CollectingDirectory();
+        service.Prepare(change, names);
+        Assert.Equal(["José Muñoz"], names.Names);
+        var looked = JsonDocument.Parse("""[{"usrName":"José Muñoz","usrEMail":"jose.munoz@example.test","active":true,"eMailAssigned":true}]""").RootElement.EnumerateArray().ToArray();
+        var planned = Assert.Single(service.Prepare(change, new AcrsRecipientDirectory(looked)));
+        Assert.Equal("jose.munoz@example.test", planned.Recipient.Email);
+    }
+
+    [Fact]
     public async Task FailedRealSendIsParkedInTheOutbox()
     {
         var store = new NotificationSettingsStore(Path.Combine(folder, "n.json"));
