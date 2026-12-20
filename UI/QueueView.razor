@@ -228,20 +228,14 @@
                                         <MudIcon Icon="@Icons.Material.Outlined.Groups" Size="Size.Small" Color="Color.Primary" />
                                         <MudText Typo="Typo.subtitle2">Assignments</MudText>
                                     </MudStack>
-                                    <MudGrid Spacing="1">
+                                    <MudList T="string" Dense="true" ReadOnly="true" Padding="false" Class="queue-assignments">
                                         @foreach (var assignment in context.Item.Assignments.OrderByDescending(assignment => assignment.Current))
                                         {
-                                            <MudItem xs="12" sm="6" lg="4">
-                                                <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="1">
-                                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="@RoleColor(assignment.Role)" Icon="@RoleIcon(assignment.Role)">@assignment.Role</MudChip>
-                                                    <MudText Typo="Typo.body2">@assignment.UserName</MudText>
-                                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
-                                                        @(assignment.Current ? "Current" : "Past")@(assignment.Due is { } due ? " · Due " + due.ToString("MMM d, yyyy") : "")
-                                                    </MudText>
-                                                </MudStack>
-                                            </MudItem>
+                                            <MudListItem T="string" Icon="@RoleIcon(assignment.Role)" IconColor="@(assignment.Current ? RoleColor(assignment.Role) : Color.Default)"
+                                                         Text="@($"{assignment.UserName} · {assignment.Role}")"
+                                                         SecondaryText="@((assignment.Current ? "Current" : "Past") + (assignment.Due is { } due ? " · Due " + due.ToString("MMM d, yyyy") : ""))" />
                                         }
-                                    </MudGrid>
+                                    </MudList>
                                 </MudStack>
                             </MudItem>
                         }
