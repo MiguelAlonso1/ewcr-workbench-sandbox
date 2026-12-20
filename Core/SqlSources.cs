@@ -119,6 +119,40 @@ public static class SqlSources
         }
     }
 
+    /// <summary>Most recipients a single lookup will resolve; a change never notifies more people than this.</summary>
+    public const int MaxRecipientLookup = 50;
+
+    /// <summary>
+    /// Reads usrEMail for exactly the named users, at send time. The bulk load keeps other users' addresses masked (PII:
+    /// shown only to the user themselves), so notifications fetch the few addresses they need here; the rows go only into the
+    /// email being sent and are never added to the loaded data, the UI or a log.
+    /// </summary>
+    public static async Task<IReadOnlyList<JsonElement>> ReadRecipientsAsync(SqlSourceOptions acrs,
+        IReadOnlyCollection<string> userNames, CancellationToken token)
+    {
+        var names = userNames.Select(n => n.Trim()).Where(n => n.Length is > 0 and <= 50)
+            .Distinct(StringComparer.OrdinalIgnoreCase).Take(MaxRecipientLookup).ToArray();
+        if (names.Length == 0) return [];
+        await using var connection = Connect(acrs);
+        await connection.OpenAsync(token);
+        var parameters = names.Select((_, i) => $"@u{i}").ToArray();
+        using var command = new SqlCommand(
+            $"SELECT usrName, usrEMail, active, eMailAssigned FROM dbo.tblUsers WHERE usrName IN ({string.Join(", ", parameters)})",
+            connection) { CommandTimeout = 15 };
+        for (int i = 0; i < names.Length; i++)
+            command.Parameters.Add(parameters[i], SqlDbType.NVarChar, 50).Value = names[i];
+        await using var reader = await command.ExecuteReaderAsync(token);
+        var columns = Enumerable.Range(0, reader.FieldCount).Select(reader.GetName).ToArray();
+        var rows = new List<JsonElement>();
+        while (await reader.ReadAsync(token))
+        {
+            var values = new object?[columns.Length];
+            for (int i = 0; i < columns.Length; i++) values[i] = reader.GetValue(i);
+            rows.Add(RowToElement(columns, values));
+        }
+        return rows;
+    }
+
     public static bool IsSandbox(SqlSourceOptions options, string source) =>
         source is "Acrs" or "Ernie" &&
         StringComparer.OrdinalIgnoreCase.Equals(options.Server, @"(localdb)\MSSQLLocalDB") &&

@@ -14,4 +14,10 @@ public static class WriteNotifications
     public static string? RepositoryUrl(Connections connections) => connections.Mode == "Sample"
         ? $"https://github.com/{Evidence.SampleRepository}"
         : connections.Repository.Length > 0 ? $"https://github.com/{connections.Repository}" : null;
+
+    /// <summary>SQL modes read recipient addresses at send time; Sample files already carry them.</summary>
+    public static RecipientRows? RecipientLookup(Connections connections) => connections.Mode is "Sandbox" or "Live"
+        ? (names, token) => SqlSources.ReadRecipientsAsync(
+            new SqlSourceOptions(connections.AcrsServer, connections.AcrsDatabase, connections.Mode == "Sandbox"), names, token)
+        : null;
 }

@@ -34,7 +34,8 @@
                                         <MudText Typo="Typo.subtitle2">@entry.Notification.RecipientUserName</MudText>
                                         @if (entry.CanSend)
                                         {
-                                            <MudText Typo="Typo.caption" Color="Color.Secondary">@entry.Recipient.Email</MudText>
+                                            @* The address is PII (shown only to its owner), so the preview confirms one is on file without showing it. *@
+                                            <MudText Typo="Typo.caption" Color="Color.Secondary">Email address on file in ACRS</MudText>
                                         }
                                         else
                                         {

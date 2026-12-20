@@ -149,7 +149,7 @@ public partial class Shell
         StateHasChanged();
         if(before is null) return;
         await Notifier.NotifyAsync(WriteNotifications.ToChange(result,before.UserName),data??before,connections.Mode,
-            WriteNotifications.RepositoryUrl(connections),shutdown.Token);
+            WriteNotifications.RepositoryUrl(connections),shutdown.Token,WriteNotifications.RecipientLookup(connections));
     });
     private async Task ResetSampleEdits()
     {
