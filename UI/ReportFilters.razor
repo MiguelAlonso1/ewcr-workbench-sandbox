@@ -1,21 +1,11 @@
 @namespace Workbench
 @using MudBlazor
 
+@* Rendered inside the results grid's toolbar (ReportGrid): Bar = quick dates, active chips and reset; Fields = the per-field criteria. *@
 <div class="report-filters-scope">
-    <MudPaper Outlined="true" Elevation="0" Class="pa-4 report-filters">
-        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap">
-            <MudIcon Icon="@Icons.Material.Outlined.FilterAlt" Color="Color.Primary" />
-            <MudText Typo="Typo.h6" HtmlTag="h2">Report filters</MudText>
-            <MudSpacer />
-            <MudChipSet T="string" SelectionMode="SelectionMode.SingleSelection" CheckMark="true" SelectedValue="@Criteria.Quick" SelectedValueChanged="QuickChanged" aria-label="Quick target date presets">
-                @foreach (var preset in ReportCriteria.QuickDates)
-                {
-                    <MudChip T="string" Value="@preset.Key" Text="@preset.Label" Icon="@QuickIcon(preset.Key)" Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Small" />
-                }
-            </MudChipSet>
-            <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Outlined.FilterAltOff" Disabled="@(!Criteria.Any)" OnClick="Reset">Reset filters</MudButton>
-        </MudStack>
-        <MudGrid Spacing="2" Class="mt-1">
+    @if (Fields)
+    {
+        <MudGrid Spacing="2" Class="report-filters">
             <MudItem xs="12" sm="6" md="4" lg="3">
                 <MudTextField T="string" Label="EWCR number(s)" Placeholder="e.g. 90001, 90002" Value="@Criteria.Ewcr" ValueChanged="EwcrChanged" Immediate="true" DebounceInterval="350"
                               Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Tag" />
@@ -31,23 +21,34 @@
                                     Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.DateRange" />
             </MudItem>
         </MudGrid>
-        @if (Criteria.Any)
-        {
-            <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="1" AlignItems="AlignItems.Center" Class="mt-2 report-active">
-                <MudText Typo="Typo.caption" Color="Color.Secondary">Active filters</MudText>
-                @foreach (var chip in Criteria.Chips())
+    }
+    else
+    {
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Wrap="Wrap.Wrap" Class="report-active">
+            <MudChipSet T="string" SelectionMode="SelectionMode.SingleSelection" CheckMark="true" SelectedValue="@Criteria.Quick" SelectedValueChanged="QuickChanged" aria-label="Quick target date presets">
+                @foreach (var preset in ReportCriteria.QuickDates)
                 {
-                    <MudChip T="string" @key="chip.Key" Size="Size.Small" Color="Color.Primary" Variant="Variant.Filled" OnClose="@(_ => Remove(chip.Key))">@chip.Text</MudChip>
+                    <MudChip T="string" Value="@preset.Key" Text="@preset.Label" Icon="@QuickIcon(preset.Key)" Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Small" />
                 }
-            </MudStack>
-        }
-    </MudPaper>
+            </MudChipSet>
+            @foreach (var chip in Criteria.Chips().Where(x => x.Key != "quick"))
+            {
+                <MudChip T="string" @key="chip.Key" Size="Size.Small" Color="Color.Primary" Variant="Variant.Filled" OnClose="@(_ => Remove(chip.Key))">@chip.Text</MudChip>
+            }
+            @if (Criteria.Any)
+            {
+                <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Outlined.FilterAltOff" OnClick="Reset">Reset filters</MudButton>
+            }
+        </MudStack>
+    }
 </div>
 
 @code {
     [Parameter, EditorRequired] public ReportData Source { get; set; } = default!;
     [Parameter, EditorRequired] public ReportCriteria Criteria { get; set; } = default!;
     [Parameter] public EventCallback Changed { get; set; }
+    /// <summary>True: the field criteria; false: the toolbar bar with quick dates, active chips and reset.</summary>
+    [Parameter] public bool Fields { get; set; }
 
     private readonly Dictionary<string, string[]> options = new();
     private ReportData? optionsFor;

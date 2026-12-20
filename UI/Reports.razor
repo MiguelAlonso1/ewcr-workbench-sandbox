@@ -83,8 +83,6 @@
                 </MudStack>
             </MudPaper>
         }
-        <ReportFilters Source="source" Criteria="criteria" Changed="Recompute" />
-        <ReportBuilder Source="source" Filters="filters" Columns="columns" Views="views" ViewName="@viewName" Changed="Recompute" SaveView="SaveView" LoadView="LoadView" />
         @if (warnings.Count > 0)
         {
             <MudExpansionPanels Outlined="true" Elevation="0">
@@ -116,7 +114,13 @@
         }
         <SafeRegion Name="The results grid" ResetKey="@rows">
             <ReportGrid Source="source" Data="Data" Rows="rows" Columns="columns" Sorts="sorts" Group="@group" Runnable="runnable" Loading="busy" Search="@search" SearchChanged="SearchChanged"
-                        Info="@ExportInfo()" Open="Open" VisibleChanged="GridVisibleChanged" />
+                        Info="@ExportInfo()" Open="Open" VisibleChanged="GridVisibleChanged" ActiveFilters="@(criteria.Chips().Count() + filters.Count)">
+                <FilterBar><ReportFilters Source="source" Criteria="criteria" Changed="Recompute" /></FilterBar>
+                <FilterPanel>
+                    <ReportFilters Source="source" Criteria="criteria" Changed="Recompute" Fields="true" />
+                    <ReportBuilder Source="source" Filters="filters" Columns="columns" Views="views" ViewName="@viewName" Changed="Recompute" SaveView="SaveView" LoadView="LoadView" />
+                </FilterPanel>
+            </ReportGrid>
         </SafeRegion>
     }
     else if (notice.Length > 0)

@@ -17,3 +17,6 @@
 /* EWCR numbers are links: underline + trailing open icon so they read as clickable. */
 .report-grid-scope ::deep .ewcr-link { display: inline-flex; align-items: center; gap: .25rem; cursor: pointer; }
 .report-grid-scope ::deep .ewcr-link .mud-icon-root { font-size: 1rem; }
+
+/* Filters live in the grid toolbar: a full-width row under the title, search and export controls. */
+.report-grid-scope ::deep .report-toolbar-row { flex: 1 1 100%; min-width: 0; }

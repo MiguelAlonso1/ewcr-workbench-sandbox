@@ -33,9 +33,27 @@
                                 <MudIconButton Icon="@(allExpanded ? Icons.Material.Outlined.UnfoldLess : Icons.Material.Outlined.UnfoldMore)" OnClick="ToggleAll" aria-label="Expand or collapse all rows" />
                             </MudTooltip>
                         }
+                        @if (FilterPanel is not null)
+                        {
+                            <MudBadge Content="@ActiveFilters" Visible="@(ActiveFilters > 0)" Color="Color.Primary" Overlap="true" Bordered="true">
+                                <MudButton Variant="@(filtersOpen ? Variant.Filled : Variant.Outlined)" Size="Size.Small" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FilterList"
+                                           EndIcon="@(filtersOpen ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)" OnClick="() => filtersOpen = !filtersOpen"
+                                           aria-expanded="@(filtersOpen ? "true" : "false")" aria-controls="report-filter-panel">Filters</MudButton>
+                            </MudBadge>
+                        }
                         <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Custom.FileFormats.FileDocument" Disabled="@CannotExport" OnClick='() => SaveExport("csv")'>CSV</MudButton>
                         <MudButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Success" StartIcon="@Icons.Custom.FileFormats.FileExcel" Disabled="@CannotExport" OnClick='() => SaveExport("xlsx")'>Excel</MudButton>
                     </MudStack>
+                    @if (FilterBar is not null)
+                    {
+                        <div class="report-toolbar-row">@FilterBar</div>
+                    }
+                    @if (FilterPanel is not null)
+                    {
+                        <MudCollapse Expanded="filtersOpen" Class="report-toolbar-row" id="report-filter-panel">
+                            <MudStack Spacing="2" Class="pb-2">@FilterPanel</MudStack>
+                        </MudCollapse>
+                    }
                 </MudStack>
             </ToolBarContent>
             <Columns>
@@ -110,6 +128,11 @@
     [Parameter] public ReportExportInfo Info { get; set; } = new("", "", "");
     [Parameter] public EventCallback<int> Open { get; set; }
     [Parameter] public EventCallback<IReadOnlyList<ReportRow>> VisibleChanged { get; set; }
+    /// <summary>Always-visible filter row in the grid toolbar (quick dates, active filter chips).</summary>
+    [Parameter] public RenderFragment? FilterBar { get; set; }
+    /// <summary>Field criteria, advanced filters and columns, expanded from the toolbar's Filters button.</summary>
+    [Parameter] public RenderFragment? FilterPanel { get; set; }
+    [Parameter] public int ActiveFilters { get; set; }
 
     private const int GridColumnCount = 6;
     private MudDataGrid<ReportGridRow>? grid;
@@ -118,7 +141,7 @@
     private IReadOnlyList<ReportRow>? builtFor;
     private string builtLayout = "";
     private string search = "", lastSignature = "";
-    private bool exporting, allExpanded;
+    private bool exporting, allExpanded, filtersOpen;
     private IExportBridge? ExportBridge => Services.GetService(typeof(IExportBridge)) as IExportBridge;
     private bool CannotExport => exporting || !Runnable || Columns.Count == 0 || Rows.Count == 0;
     private string Layout => string.Join(",", Columns.Select(x => x.Field)) + "|" + Group;
