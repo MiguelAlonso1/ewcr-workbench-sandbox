@@ -28,12 +28,9 @@ public sealed class GitHubEvidenceChecks
         Assert.Equal(7, handler.Revalidations);
     }
 
-    [Fact]
+    [LiveSmokeFact]
     public async Task PersonalRepositoryLiveSmoke()
     {
-        if (Environment.GetEnvironmentVariable("WORKBENCH_GITHUB_LIVE_SMOKE") != "1")
-            return;
-
         var result = await GitHubEvidence.ReadAsync("MiguelAlonso1/status-pages", 90012, CancellationToken.None);
         Assert.Equal(["No matching GitHub pull request."], result);
         var sandbox = await GitHubEvidence.ReadAsync("MiguelAlonso1/ewcr-workbench-sandbox", 90012, CancellationToken.None);
@@ -80,5 +77,15 @@ public sealed class GitHubEvidenceChecks
                 response.Headers.Add("Link", "<https://api.github.com/repos/example/fixture/pulls?page=2&per_page=100>; rel=\"next\"");
             return Task.FromResult(response);
         }
+    }
+}
+
+/// <summary>Reported as Skipped unless WORKBENCH_GITHUB_LIVE_SMOKE=1, so runs without GitHub access never count it as passed.</summary>
+public sealed class LiveSmokeFactAttribute : FactAttribute
+{
+    public LiveSmokeFactAttribute()
+    {
+        if (Environment.GetEnvironmentVariable("WORKBENCH_GITHUB_LIVE_SMOKE") != "1")
+            Skip = "GitHub live smoke test: set WORKBENCH_GITHUB_LIVE_SMOKE=1 to run it against the personal repositories.";
     }
 }

@@ -13,7 +13,6 @@ public sealed class SqlWriteTests : IDisposable
     private static readonly string? Server = Environment.GetEnvironmentVariable("WORKBENCH_SQL_SERVER");
     private static readonly string Database = Environment.GetEnvironmentVariable("WORKBENCH_SQL_DATABASE") ?? "EwcrMockAcrs";
     private static readonly string? Password = Environment.GetEnvironmentVariable("WORKBENCH_SQL_PASSWORD");
-    private static bool Enabled => Environment.GetEnvironmentVariable("WORKBENCH_SQL_TEST") == "1" && Server is not null && Password is not null;
 
     private readonly string folder = Directory.CreateTempSubdirectory("ewcr-sql-").FullName;
     private string AuditPath => Path.Combine(folder, "writes.jsonl");
@@ -42,10 +41,9 @@ public sealed class SqlWriteTests : IDisposable
         return rows;
     }
 
-    [Fact]
+    [SqlFact]
     public async Task CreateUpdateDeleteWithHistoryMilestonesAndConcurrency()
     {
-        if (!Enabled) return;
         var writer = Writer();
         int before = (int)(await Query("SELECT COUNT(*) FROM dbo.tblRequests"))[0][0]!;
 
@@ -106,10 +104,9 @@ public sealed class SqlWriteTests : IDisposable
             File.ReadAllLines(AuditPath).Select(l => System.Text.Json.JsonDocument.Parse(l).RootElement.GetProperty("op").GetString()!).ToArray());
     }
 
-    [Fact]
+    [SqlFact]
     public async Task ParallelCreatesGetDistinctNumbers()
     {
-        if (!Enabled) return;
         var results = await Task.WhenAll(Enumerable.Range(0, 8).Select(i => Writer().CreateAsync(Draft("parallel " + i))));
         Assert.Equal(8, results.Select(r => r.ReqId).Distinct().Count());
         foreach (var r in results) await Writer().DeleteAsync(r.IntSysId, r.LastUpdatedUtc);
@@ -122,5 +119,20 @@ public sealed class SqlWriteTests : IDisposable
             new("Sandbox", "127.0.0.1,1", "x", "l", "u", AuditPath));
         var ex = await Assert.ThrowsAsync<WriteFailedException>(() => writer.CreateAsync(Draft()));
         Assert.Contains("Nothing was saved", ex.Message);
+    }
+}
+
+/// <summary>
+/// A SQL integration test: reported as Skipped (with the reason) unless WORKBENCH_SQL_TEST=1 and the server and password
+/// variables are set, so a run without a database never counts these as passed.
+/// </summary>
+public sealed class SqlFactAttribute : FactAttribute
+{
+    public SqlFactAttribute()
+    {
+        if (Environment.GetEnvironmentVariable("WORKBENCH_SQL_TEST") != "1"
+            || Environment.GetEnvironmentVariable("WORKBENCH_SQL_SERVER") is null
+            || Environment.GetEnvironmentVariable("WORKBENCH_SQL_PASSWORD") is null)
+            Skip = "SQL integration test: set WORKBENCH_SQL_TEST=1, WORKBENCH_SQL_SERVER and WORKBENCH_SQL_PASSWORD to run it.";
     }
 }
