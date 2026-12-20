@@ -37,6 +37,10 @@ Enter the local checkout root and GitHub owner/repository to check code when ope
 
 The running version (from the installed package, or from the build for portable and development copies) is shown at the foot of the drawer, in Diagnostics and in About. About also shows the build number, Git commit and build date, and has **Check for updates**, which compares with the team share's `.appinstaller`. Recently viewed combines ACRS's own list with requests opened in the Workbench, which are kept per user on this PC.
 
+## LocalDB sandbox
+
+The installed app and the portable build share the same LocalDB sandbox. For a `(localdb)\…` server the Workbench asks SqlLocalDB (run outside the package) for the instance's current pipe, starts the instance if it has stopped, and retries briefly. It never creates, stops or deletes an instance. Problems show once, with details and recovery steps in Diagnostics. Not yet verified on Windows; see [docs/WINDOWS-HANDOFF.md](docs/WINDOWS-HANDOFF.md#localdb-checks-for-116).
+
 ## Editing and email notifications
 
 Editing is off by default. The Editing switch in the app bar turns on create, edit and delete for EWCR requests.

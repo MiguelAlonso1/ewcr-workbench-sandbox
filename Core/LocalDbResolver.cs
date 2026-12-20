@@ -85,12 +85,15 @@ public sealed class LocalDbResolver
         Task<LocalDbStatus> shared;
         lock (gate)
         {
-            if (!inFlight.TryGetValue(instance, out shared!))
+            // A finished task is never reused: its removal below runs asynchronously, and a caller that resolves
+            // again right after (Retry) must read the pipe afresh.
+            if (!inFlight.TryGetValue(instance, out shared!) || shared.IsCompleted)
             {
                 // The shared work is not tied to one caller's token: each caller stops waiting on its own token.
                 shared = Task.Run(() => ResolveCoreAsync(instance));
                 inFlight[instance] = shared;
-                _ = shared.ContinueWith(_ => { lock (gate) inFlight.Remove(instance); }, TaskScheduler.Default);
+                var mine = shared;
+                _ = mine.ContinueWith(_ => { lock (gate) if (inFlight.TryGetValue(instance, out var current) && current == mine) inFlight.Remove(instance); }, TaskScheduler.Default);
             }
         }
         return shared.WaitAsync(token);

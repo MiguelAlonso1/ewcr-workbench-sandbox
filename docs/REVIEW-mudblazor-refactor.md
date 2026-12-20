@@ -359,3 +359,50 @@ The script judges Overdue the way the app does: past the target date, open and n
 6. Leave a modal dialog open in Outlook and send. Expect a timeout after 45 s with "check Sent Items". Then close the dialog and see whether the email went out.
 7. After each failure, check there is exactly one `.eml` in `%LOCALAPPDATA%\EWCR\outbox`, that nothing was retried, and that no address appears in a snackbar or log.
 
+
+## 13. LocalDB shared between the installed app and the portable build (1.1.6)
+
+### Symptom
+The installed MSIX (1.1.5.1) showed "ACRS unavailable", "ERNIE unavailable" and "Request data unavailable" while the portable build worked. The Windows Application log had SQLLocalDB 17.0 error 575 (WaitForMultipleObjects).
+
+### Root cause (working hypothesis, not yet confirmed on Windows)
+- With `(localdb)\MSSQLLocalDB`, SqlClient uses the LocalDB instance API inside the calling process.
+- That API reads the instance registry (`HKCU\Software\Microsoft\Microsoft SQL Server\UserInstances`) and the instance folder (`%LOCALAPPDATA%\Microsoft\Microsoft SQL Server Local DB`).
+- In a full-trust MSIX both are write-virtualized, and the `sqlservr.exe` it starts runs inside the package container.
+- So the installed app and the portable build, or any desktop tool, each see their own copy of the instance:
+  - the installed app cannot find an instance started outside;
+  - it tries to start a second `sqlservr.exe` on the same database files, which fails with 575;
+  - an instance it starts is invisible outside.
+- Codex's 1.1.5.1 pilot added the manifest exclusions alone. That helps only when no virtualized copy already exists, and it leaves SqlClient starting `sqlservr.exe` inside the package. This would explain why it only partly worked.
+- The pilot's patch file (`LocalDB-pilot.patch`) is on the Windows PC and was not readable from here.
+
+### Fix
+| Part | Files | What it does |
+|---|---|---|
+| Resolve the pipe ourselves | `Core/LocalDbResolver.cs`, `Core/SqlConnector.cs` | For a `(localdb)\…` server the Workbench never lets SqlClient manage LocalDB.<br>It runs `SqlLocalDB info <instance>`, and `start <instance>` if it is stopped. Nothing else is ever run: no create, stop, delete or share.<br>It then connects to the instance's current named pipe (`np:\\.\pipe\LOCALDB#…\tsql\query`), read afresh on every connection and never stored. Same database, Windows login and options.<br>A missing instance is reported, never created. Non-LocalDB servers (production ACRS and ERNIE) are unchanged and get no retries. |
+| Run SqlLocalDB outside the package | `Desktop/LocalDbTool.cs` | Unpackaged: a plain `Process`.<br>Packaged: `CreateProcessW` starts `cmd.exe /d /s /c SqlLocalDB.exe …` with `PROC_THREAD_ATTRIBUTE_DESKTOP_APP_POLICY = PROCESS_CREATION_DESKTOP_APP_BREAKAWAY_ENABLE_PROCESS_TREE`. The flag applies to the children of the created process, so SqlLocalDB and the `sqlservr.exe` it starts run outside the package and see the real registry and folders.<br>Only `info`/`start` with a validated instance name are accepted. 30 s limit; on timeout only our own `cmd.exe` is ended, never SQL Server. |
+| Exclusions (belt and braces) | `Desktop/Platforms/Windows/Package.appxmanifest` | `FileSystemWriteVirtualization` excludes `%LOCALAPPDATA%\Microsoft\Microsoft SQL Server Local DB`.<br>`RegistryWriteVirtualization` excludes `HKCU\Software\Microsoft\Microsoft SQL Server\UserInstances`.<br>Both use the `unvirtualizedResources` capability. The existing `%LOCALAPPDATA%\EWCR` exclusions, publisher and identity are unchanged. |
+| Cold start, idle shutdown, concurrent launches | `Core/LocalDbResolver.cs` | Up to 4 attempts with exponential backoff (0.5 s, doubling, at most 4 s, 20% jitter), cancellable.<br>Concurrent calls in one process share one resolve. Starting is serialized across processes with the named mutex `Local\EwcrWorkbench.LocalDb.<instance>`, because a second start during the first is what raises 575.<br>An instance that went idle is started again on the next connection. Transient SQL errors (pipe gone, 233, 10054, a database still recovering) are retried with the same backoff. Login and permission errors are not. |
+| Diagnostics and notices | `UI/LocalDbPanel.razor`, `UI/UnavailablePanel.razor`, `UI/ConnectionHealth.cs`, `UI/NotificationThrottle.cs`, `UI/Shell.razor(.cs)` | Diagnostics shows the instance, state, version, current pipe, whether the tool ran outside the package, attempts and last check, the problem and what to do, plus **Check again** and **Retry connection**.<br>It warns when a stale virtualized copy of the instance folder exists under the package's `LocalCache`, and says to leave it alone.<br>A failure shows one snackbar with **Open Diagnostics**. An identical message is not repeated within 30 s, and a newer one replaces the one on screen. When data cannot be loaded, the page says so and offers Retry; it never switches to sample data. |
+| Registration | `Desktop/Platforms/Windows/App.xaml.cs` | Registers `LocalDbTool` and `ResolverConnectionHealth`, and sets `SqlConnector.LocalDb`. The manifest, WebView2 `AllowDrop`, English-only resources and DPI awareness are untouched. |
+
+### Verified (Linux)
+- `dotnet test tests/Checks`: 299 passed, 3 skipped, 0 failed.
+  - `LocalDbResolverTests` and `ConnectionNoticeTests` use a fake `ILocalDbTool`. They cover running, stopped, then started, missing, tool missing, start failures, backoff limits, cancellation, eight concurrent calls sharing one start, the pipe being read afresh, and transient-error classification.
+- The stress runs found a real race: a Retry immediately after a resolve could reuse the finished task and return an old pipe. It is fixed (a finished task is never reused). After the fix, 15 of 15 runs passed under build load.
+- `Desktop/LocalDbTool.cs`, `Desktop/PackageVersionSource.cs` and the `ResolverConnectionHealth` registration were compiled on their own against Core and UI for `net11.0-windows10.0.19041.0`: 0 errors.
+- In the browser (DevHost, LocalDB failure simulated with `WORKBENCH_FAKE_LOCALDB=failed`):
+  - one snackbar after load, and still one after Retry;
+  - the unavailable panel says the data is unchanged and does not fall back to sample data;
+  - Diagnostics shows the LocalDB panel.
+  - The run found that Retry added a second snackbar. Fixed: the newer one replaces the old one.
+- Accessibility: 0 of 54 view checks failing.
+
+### Not verified (needs the Windows PC)
+- The whole Desktop project build, the MSIX build, signing with the existing certificate and publishing 1.1.6 to the feed.
+- Whether the breakaway attribute is accepted for this package. If it is not, Diagnostics reports the instance as "tool missing" with the Windows error text (the install guidance shown then is misleading), never sample data.
+- That `sqlservr.exe` started by the installed app runs outside the package. Check in Process Explorer: the Package Name column is empty.
+- That the manifest exclusions pass `makeappx` validation.
+- Pipe parsing against a real `sqllocaldb info` on a non-English Windows. The regex matches the pipe text only, not the labels.
+- `TrustServerCertificate` over the pipe, and the cross-process mutex between the installed app and the portable build.
+- The eight scenarios in the [handoff](WINDOWS-HANDOFF.md#localdb-checks-for-116), the upgrade from 1.1.5.1 keeping all 159 requests, attachments, settings and edits, and the installed app picking up the update.

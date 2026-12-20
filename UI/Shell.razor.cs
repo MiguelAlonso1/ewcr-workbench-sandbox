@@ -130,7 +130,7 @@ public partial class Shell
             connections=next;
             data=snapshot;
             unavailable=false;
-            if(failed.Count==0) throttle.Reset();
+            if(failed.Count==0) { throttle.Reset(); if(notice!=null) { Snackbar.Remove(notice); notice=null; } }
             UseEditing(next,snapshot);
             if(selected!=null) selected=data.All.Find(r=>r.Id==selected.Id);
             if(offline) Failure(["ACRS (simulated)"]);
@@ -205,7 +205,9 @@ public partial class Shell
         }
         var key=$"{NotificationThrottle.Join(sources)} unavailable{(reason is null?"":" · "+reason)}";
         if(!throttle.Allow(key,DateTime.UtcNow)) return;
-        Snackbar.Add($"{key} · {correlation}",Severity.Error,options=>
+        // A newer failure replaces the one on screen (Retry can sharpen the reason), so there is never more than one.
+        if(notice!=null) Snackbar.Remove(notice);
+        notice=Snackbar.Add($"{key} · {correlation}",Severity.Error,options=>
         {
             options.Action="Open Diagnostics";
             // Raised by the snackbar, not by a Shell handler: render explicitly after navigating.
@@ -220,8 +222,8 @@ public partial class Shell
         text=text.Trim();
         return text.Length>120?text[..117]+"…":text;
     }
-    // Per-source problem text will come from Core's SqlSourceResult once it carries it; until then there is none.
-    private static IReadOnlyDictionary<string,string>? ProblemsOf(SqlSourceResult result)=>null;
+    // Per-source problem text from Core (actionable LocalDB and SQL reasons; never PII).
+    private static IReadOnlyDictionary<string,string>? ProblemsOf(SqlSourceResult result)=>result.Problems;
     private string? ProblemFor(string source)=>problems!=null&&problems.TryGetValue(source,out var p)&&!string.IsNullOrWhiteSpace(p)?p:null;
     private string FailureReason
     {
@@ -239,6 +241,7 @@ public partial class Shell
     private Connections? tried;
     private LocalDbStatus? localDb;
     private readonly NotificationThrottle throttle=new();
+    private MudBlazor.Snackbar? notice;
     private IConnectionHealth? health;
     // Optional: Desktop and DevHost register one; hosts that register nothing get a no-op.
     private IConnectionHealth Health=>health??=Services.GetService(typeof(IConnectionHealth)) as IConnectionHealth??new NoConnectionHealth();

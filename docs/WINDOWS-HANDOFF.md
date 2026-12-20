@@ -4,7 +4,7 @@ Continue on `mudblazor-refactor`. This follow-up covers [3c47575](https://github
 
 ## Status for 1.1.6 (what was tested, and where)
 
-`Desktop/Desktop.csproj` now sets `ApplicationDisplayVersion` 1.1.6, so `packaging/Build-Installer.ps1` without `-Version` builds a 1.1.6.x MSIX. That upgrades the installed 1.1.5.1, a local pilot whose registry and file-system exclusions were never pushed. 8bb61a0 (English-only resources) is kept. The Windows application manifest (`Platforms/Windows/app.manifest`, per-monitor DPI) and the WebView2 `AllowDrop` hook in `Platforms/Windows/App.xaml.cs` are unchanged.
+`Desktop/Desktop.csproj` now sets `ApplicationDisplayVersion` 1.1.6, so `packaging/Build-Installer.ps1` without `-Version` builds a 1.1.6.x MSIX. That upgrades the installed 1.1.5.1, a local pilot whose registry and file-system exclusions were never pushed. 1.1.6 replaces that pilot with the LocalDB fix in [review section 13](REVIEW-mudblazor-refactor.md#13-localdb-shared-between-the-installed-app-and-the-portable-build-116); it has not yet been built or installed. 8bb61a0 (English-only resources) is kept. The Windows application manifest (`Platforms/Windows/app.manifest`, per-monitor DPI) and the WebView2 `AllowDrop` hook in `Platforms/Windows/App.xaml.cs` are unchanged.
 
 Everything below marked **Linux** was run in a Linux container (DevHost in headless Chromium, .NET tests, SQL Server 2022 in Docker). Nothing in this round was run on Windows: the Desktop project cannot build there (MAUI workload), so items marked **Windows** are still open.
 
@@ -20,7 +20,29 @@ Everything below marked **Linux** was run in a Linux container (DevHost in headl
 | Installer and automatic updates on a second PC | Version raised to 1.1.6. | — | Clean second PC: standard user, install from the team share, update to the next build in the background, uninstall, and check that `%LOCALAPPDATA%\EWCR` data is kept. |
 | Version, About, updates | The version is read from the MSIX identity or the build stamp, never typed in by hand. Shown in the drawer, Diagnostics and About, with Check for updates against the `.appinstaller`. | **Linux**, DevHost: tests, plus newer, same, malformed and missing feeds. | Step 1 of Start here. |
 | Recently viewed | Requests opened in the Workbench are kept per user in `%LOCALAPPDATA%\EWCR\recent.json` and merged with ACRS `tblUserMRV`. | **Linux**: opened requests appear first and are still there after a restart. | Check with live ACRS that both sources show up. |
+| LocalDB shared by the installed app and the portable build | The Workbench finds the instance's pipe itself with `SqlLocalDB info`/`start`, run outside the package, and connects to that pipe. Bounded retries, a cross-process start lock, one notice, and a LocalDB panel in Diagnostics. Manifest exclusions for the LocalDB folder and registry key. See [review section 13](REVIEW-mudblazor-refactor.md#13-localdb-shared-between-the-installed-app-and-the-portable-build-116). | **Linux**: 299 tests with a fake SqlLocalDB, the Desktop files compiled on their own, and a browser check of the failure flow. | Everything under [LocalDB checks for 1.1.6](#localdb-checks-for-116). |
 | ACRS and ERNIE integration | No change. ACRS and Workbench URL templates are still unconfirmed, and W3 is still pending. | — | Confirm the URL templates with the system owners. |
+
+## LocalDB checks for 1.1.6
+
+Never delete, recreate, reset or reseed the sandbox databases, and never end SQL Server processes. Before starting:
+
+1. Back up `%LOCALAPPDATA%\EWCR` and note the request count (159).
+2. Run `sqllocaldb info MSSQLLocalDB` in a normal terminal and note the state and the pipe.
+3. Build with `packaging/Build-Installer.ps1` (1.1.6, same certificate and share), then let the installed 1.1.5.1 update itself from the feed. About must show 1.1.6.x, Installed package (MSIX).
+
+| # | Scenario | Pass when |
+|---|---|---|
+| 1 | LocalDB stopped (it stops itself after idle; do not stop it by force), open the installed app | Both databases load. In Process Explorer, `sqlservr.exe` has no Package Name. `sqllocaldb info` in a terminal shows Running with the same pipe as Diagnostics. |
+| 2 | LocalDB already running (started from a terminal), open the installed app | Loads at once with the terminal's pipe; Attempts 1. |
+| 3 | Portable build first, then the installed app | Both load; one `sqlservr.exe`. |
+| 4 | Installed app first, then the portable build | Both load; one `sqlservr.exe`. |
+| 5 | Start both within a second of each other | Both load. No error 575 in the Application log. |
+| 6 | Leave both idle until LocalDB shuts down (about 5 minutes), then refresh | The next refresh starts it again and loads. |
+| 7 | Upgrade 1.1.5.1 to 1.1.6 | 159 requests, attachments, settings, saved views and sample edits all still there. |
+| 8 | Make it fail on purpose (rename the database name in Connections, do not touch LocalDB), then put it back and choose Retry | One snackbar, actionable Diagnostics, no sample data; Retry restores both databases. |
+
+If Diagnostics reports "a stale copy of the LocalDB folder inside the package", leave it. Report the path; nothing reads it after 1.1.6.
 
 ## Windows file-drop fix in 1.1.3.1
 

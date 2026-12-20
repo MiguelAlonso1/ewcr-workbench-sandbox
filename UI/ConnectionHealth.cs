@@ -28,3 +28,18 @@ public static class LocalDbServer
         return s.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && s.Length > prefix.Length ? s[prefix.Length..].Trim() : null;
     }
 }
+
+/// <summary>Backed by the Core LocalDB resolver (<see cref="SqlConnector.LocalDb"/>). Checking only runs "info" (and "start" for a
+/// stopped instance), exactly what a connection would do; it never stops, deletes or creates anything.</summary>
+public sealed class ResolverConnectionHealth(Func<string?>? staleCopy = null) : IConnectionHealth
+{
+    /// <summary>The automatic instance the sandbox uses when nothing has been resolved yet.</summary>
+    public const string DefaultInstance = "MSSQLLocalDB";
+
+    public LocalDbStatus? LocalDb => SqlConnector.LocalDb?.Last;
+
+    public async Task<LocalDbStatus?> CheckAsync(CancellationToken token) =>
+        SqlConnector.LocalDb is { } resolver ? await resolver.ResolveAsync(resolver.Last?.Instance ?? DefaultInstance, token) : null;
+
+    public string? StaleCopyPath => staleCopy?.Invoke();
+}
