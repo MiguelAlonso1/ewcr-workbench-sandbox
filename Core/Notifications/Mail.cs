@@ -5,7 +5,7 @@ namespace Workbench;
 
 public record EmailMessage(string To, string ToName, string Subject, string Html, string Text, int ReqId, NotificationKind Kind);
 
-public record SendResult(bool Sent, string Channel, string? Location, string? Error)
+public record SendResult(bool Sent, string Channel, string? Location, string? Error, OutlookOutcome? Outcome = null)
 {
     public static SendResult Ok(string channel, string? location = null) => new(true, channel, location, null);
     public static SendResult Fail(string channel, string error) => new(false, channel, null, error);

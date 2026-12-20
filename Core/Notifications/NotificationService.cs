@@ -53,7 +53,11 @@ public sealed class NotificationService(NotificationSettingsStore settings, IEma
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                outcomes.Add(new(item, SendResult.Fail(sender.Channel, ex.Message)));
+                // A sender must report its own failures; an exception that escapes is classified, and the raw message is not shown
+                // (it could echo a recipient address). Nothing is retried here.
+                outcomes.Add(new(item, sender == outbox || sender is not IOutlookMailSender
+                    ? SendResult.Fail(sender.Channel, ex.Message)
+                    : OutlookClassifier.ToResult(sender.Channel, ex)));
             }
         }
         return outcomes;

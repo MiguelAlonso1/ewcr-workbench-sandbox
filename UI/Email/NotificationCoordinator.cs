@@ -62,11 +62,14 @@ public sealed class NotificationCoordinator(NotificationService service, Notific
             var outcomes = await service.SendAsync(chosen, mode, repositoryUrl, token);
             foreach (var outcome in outcomes)
             {
-                var who = outcome.Planned.Notification.RecipientUserName;
-                if (outcome.Result.Sent)
-                    snackbar.Add(outcome.Result.Channel == "Outbox" ? $"Email for {who} saved to the outbox." : $"Email sent to {who}.", Severity.Success);
-                else
-                    snackbar.Add($"Email for {who} failed: {outcome.Result.Error}", Severity.Error);
+                var (text, level) = OutcomeMessage.For(outcome);
+                snackbar.Add(text, level switch
+                {
+                    MessageLevel.Success => Severity.Success,
+                    MessageLevel.Info => Severity.Info,
+                    MessageLevel.Warning => Severity.Warning,
+                    _ => Severity.Error
+                });
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
