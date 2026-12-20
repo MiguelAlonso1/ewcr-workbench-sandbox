@@ -1,0 +1,374 @@
+{
+  "purpose": "What Core/SqlRequestWriter.cs assumes about ACRS. Diff against the output of verify-acrs-write-schema.sql. Kept in step with the code by tests/Checks/WriterSchemaAssumptionTests.cs.",
+  "maxLengthNote": "null for nvarchar means the writer sends the value without a declared size (any length), so the real column should be nvarchar(max) or wide enough for the longest note.",
+  "idAllocation": {
+    "tblRequests.intSysId and reqId": "SELECT MAX+1 over the whole table under UPDLOCK,HOLDLOCK (owner confirmed, W2)",
+    "tblRequestMilestones.seq": "MAX(seq)+1 per intSysId under UPDLOCK,HOLDLOCK (GUESS)",
+    "tblHistory.histId": "MAX(histId)+1 over the whole table under UPDLOCK,HOLDLOCK (GUESS)"
+  },
+  "deleteTables": [
+    "tblRequestAssignments",
+    "tblRequestDateTime",
+    "tblRequestMilestones",
+    "tblHistory",
+    "tblObstacles",
+    "tblUserMRV"
+  ],
+  "tables": [
+    {
+      "name": "tblRequests",
+      "definitionSource": "acrs-schema.csv (verified 2026-12-18)",
+      "columns": [
+        {
+          "name": "intSysId",
+          "use": "insert",
+          "dataType": "int",
+          "maxLength": null,
+          "param": "@id"
+        },
+        {
+          "name": "system",
+          "use": "insert",
+          "dataType": "nvarchar",
+          "maxLength": 25,
+          "param": "@system"
+        },
+        {
+          "name": "reqId",
+          "use": "insert",
+          "dataType": "int",
+          "maxLength": null,
+          "param": "@reqId"
+        },
+        {
+          "name": "version",
+          "use": "insert",
+          "dataType": "int",
+          "maxLength": null,
+          "param": null
+        },
+        {
+          "name": "simpleDesc",
+          "use": "insert",
+          "dataType": "nvarchar",
+          "maxLength": 175,
+          "param": "@simpleDesc"
+        },
+        {
+          "name": "status",
+          "use": "insert",
+          "dataType": "nvarchar",
+          "maxLength": 50,
+          "param": "@status"
+        },
+        {
+          "name": "environment",
+          "use": "insert",
+          "dataType": "nvarchar",
+          "maxLength": 15,
+          "param": "@environment"
+        },
+        {
+          "name": "reqState",
+          "use": "insert",
+          "dataType": "nvarchar",
+          "maxLength": 25,
+          "param": "@reqState"
+        },
+        {
+          "name": "targetDate",
+          "use": "insert",
+          "dataType": "datetime2",
+          "maxLength": null,
+          "param": "@targetDate"
+        },
+        {
+          "name": "programmer",
+          "use": "insert",
+          "dataType": "nvarchar",
+          "maxLength": 50,
+          "param": "@programmer"
+        },
+        {
+          "name": "pgmrPeerReviewer",
+          "use": "insert",
+          "dataType": "nvarchar",
+          "maxLength": 50,
+          "param": "@pgmrPeerReviewer"
+        },
+        {
+          "name": "lead",
+          "use": "insert",
+          "dataType": "nvarchar",
+          "maxLength": 50,
+          "param": "@lead"
+        },
+        {
+          "name": "assignedTo",
+          "use": "insert",
+          "dataType": "nvarchar",
+          "maxLength": 150,
+          "param": "@assignedTo"
+        },
+        {
+          "name": "enteredDateGMT",
+          "use": "insert",
+          "dataType": "datetime2",
+          "maxLength": null,
+          "param": "@now"
+        },
+        {
+          "name": "enteredBy",
+          "use": "insert",
+          "dataType": "nvarchar",
+          "maxLength": 50,
+          "param": "@by"
+        },
+        {
+          "name": "lastUpdGMT",
+          "use": "insert",
+          "dataType": "datetime2",
+          "maxLength": null,
+          "param": "@now"
+        },
+        {
+          "name": "lastUpdBy",
+          "use": "insert",
+          "dataType": "nvarchar",
+          "maxLength": 50,
+          "param": "@by"
+        }
+      ]
+    },
+    {
+      "name": "tblRequestDateTime",
+      "definitionSource": "acrs-schema.csv (verified 2026-12-18)",
+      "columns": [
+        {
+          "name": "intSysId",
+          "use": "insert",
+          "dataType": "int",
+          "maxLength": null,
+          "param": "@id"
+        }
+      ]
+    },
+    {
+      "name": "tblRequestAssignments",
+      "definitionSource": "acrs-schema.csv (verified 2026-12-18)",
+      "columns": [
+        {
+          "name": "intSysId",
+          "use": "insert",
+          "dataType": "int",
+          "maxLength": null,
+          "param": "@id"
+        },
+        {
+          "name": "usrName",
+          "use": "insert",
+          "dataType": "nvarchar",
+          "maxLength": 50,
+          "param": "@user"
+        },
+        {
+          "name": "role",
+          "use": "insert",
+          "dataType": "nvarchar",
+          "maxLength": 50,
+          "param": "@role"
+        },
+        {
+          "name": "dueDate",
+          "use": "insert",
+          "dataType": "datetime2",
+          "maxLength": null,
+          "param": "@due"
+        },
+        {
+          "name": "currentRole",
+          "use": "insert",
+          "dataType": "bit",
+          "maxLength": null,
+          "param": "@current"
+        }
+      ]
+    },
+    {
+      "name": "tblRequestMilestones",
+      "definitionSource": "GUESS (W3)",
+      "columns": [
+        {
+          "name": "intSysId",
+          "use": "insert",
+          "dataType": "int",
+          "maxLength": null,
+          "param": "@id"
+        },
+        {
+          "name": "seq",
+          "use": "insert",
+          "dataType": "int",
+          "maxLength": null,
+          "param": null
+        },
+        {
+          "name": "status",
+          "use": "insert",
+          "dataType": "nvarchar",
+          "maxLength": 50,
+          "param": "@status"
+        },
+        {
+          "name": "environment",
+          "use": "insert",
+          "dataType": "nvarchar",
+          "maxLength": 15,
+          "param": "@environment"
+        },
+        {
+          "name": "enteredDateGMT",
+          "use": "insert",
+          "dataType": "datetime2",
+          "maxLength": null,
+          "param": "@now"
+        },
+        {
+          "name": "enteredBy",
+          "use": "insert",
+          "dataType": "nvarchar",
+          "maxLength": 50,
+          "param": "@by"
+        }
+      ]
+    },
+    {
+      "name": "tblHistory",
+      "definitionSource": "GUESS (W3)",
+      "columns": [
+        {
+          "name": "intSysId",
+          "use": "insert",
+          "dataType": "int",
+          "maxLength": null,
+          "param": "@id"
+        },
+        {
+          "name": "histId",
+          "use": "insert",
+          "dataType": "int",
+          "maxLength": null,
+          "param": null
+        },
+        {
+          "name": "noteType",
+          "use": "insert",
+          "dataType": "nvarchar",
+          "maxLength": null,
+          "param": null
+        },
+        {
+          "name": "dateEnteredGMT",
+          "use": "insert",
+          "dataType": "datetime2",
+          "maxLength": null,
+          "param": "@now"
+        },
+        {
+          "name": "enteredBy",
+          "use": "insert",
+          "dataType": "nvarchar",
+          "maxLength": 50,
+          "param": "@by"
+        },
+        {
+          "name": "role",
+          "use": "insert",
+          "dataType": "nvarchar",
+          "maxLength": null,
+          "param": null
+        },
+        {
+          "name": "note",
+          "use": "insert",
+          "dataType": "nvarchar",
+          "maxLength": null,
+          "param": "@note"
+        }
+      ]
+    },
+    {
+      "name": "tblObstacles",
+      "definitionSource": "GUESS (W3)",
+      "columns": [
+        {
+          "name": "intSysId",
+          "use": "delete-key",
+          "dataType": "int",
+          "maxLength": null,
+          "param": "@id"
+        }
+      ]
+    },
+    {
+      "name": "tblUserMRV",
+      "definitionSource": "GUESS (W3)",
+      "columns": [
+        {
+          "name": "intSysId",
+          "use": "delete-key",
+          "dataType": "int",
+          "maxLength": null,
+          "param": "@id"
+        }
+      ]
+    },
+    {
+      "name": "tblStatus",
+      "definitionSource": "GUESS (W3)",
+      "columns": [
+        {
+          "name": "system",
+          "use": "read",
+          "dataType": "nvarchar",
+          "maxLength": 25,
+          "param": "@system"
+        },
+        {
+          "name": "status",
+          "use": "read",
+          "dataType": "nvarchar",
+          "maxLength": 50,
+          "param": "@status"
+        },
+        {
+          "name": "orderBy",
+          "use": "read",
+          "dataType": "int",
+          "maxLength": null,
+          "param": null
+        }
+      ]
+    },
+    {
+      "name": "tblUsers",
+      "definitionSource": "acrs-schema.csv (verified 2026-12-18)",
+      "columns": [
+        {
+          "name": "usrName",
+          "use": "read",
+          "dataType": "nvarchar",
+          "maxLength": 50,
+          "param": null
+        },
+        {
+          "name": "active",
+          "use": "read",
+          "dataType": "bit",
+          "maxLength": null,
+          "param": null
+        }
+      ]
+    }
+  ]
+}
