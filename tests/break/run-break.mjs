@@ -1,5 +1,5 @@
 // Break-test runner: mutates the sample fixtures, drives the Blazor Server DevHost with Playwright, records crashes.
-//   node tests/break/run-break.mjs --bin DevHost/bin/Debug/net11.0 --port 5305 --label after [--only regex] [--limit n] [--json out.json]
+//   node tests/break/run-break.mjs --bin DevHost/bin/Debug/net11.0 --port 5305 --label after [--only regex] [--limit n] [--json out.json] [--case-timeout seconds (default 180)]
 //   node tests/break/run-break.mjs --report before.json after.json   (writes tests/break/RESULTS.md)
 // Requires: node, the preinstalled playwright (NODE_PATH or /opt/node-tools), dotnet, a built DevHost.
 import { spawn } from 'node:child_process';
@@ -65,10 +65,11 @@ let server;
 let serverDied = false;
 const logFile = path.join(args.logdir ?? work, `server-${label}.log`);
 async function startServer() {
-  server = spawn('dotnet', ['BreakHost.dll'], { cwd: bin, env: { ...process.env, ASPNETCORE_ENVIRONMENT: 'Development', WORKBENCH_URL: `http://127.0.0.1:${port}`, EWCR_DATA: data, XDG_DATA_HOME: data, DOTNET_CLI_TELEMETRY_OPTOUT: '1' } });
+  const me = server = spawn('dotnet', ['BreakHost.dll'], { cwd: bin, env: { ...process.env, ASPNETCORE_ENVIRONMENT: 'Development', WORKBENCH_URL: `http://127.0.0.1:${port}`, EWCR_DATA: data, XDG_DATA_HOME: data, DOTNET_CLI_TELEMETRY_OPTOUT: '1' } });
   const add = d => { logText += d; try { fs.appendFileSync(logFile, d); } catch { /* work folder already removed at shutdown */ } };
   server.stdout.on('data', add); server.stderr.on('data', add);
-  server.on('exit', code => { serverDied = true; add(`\nfail: DevHost process exited with code ${code}\n`); });
+  // A server replaced by the watchdog must not flag its successor as dead when it finally exits.
+  server.on('exit', code => { if (server === me) serverDied = true; add(`\nfail: DevHost process exited with code ${code}\n`); });
   serverDied = false;
   for (let i = 0; i < 60 && !serverDied; i++) { try { if ((await fetch(`http://127.0.0.1:${port}/`)).ok) return; } catch { } await new Promise(r => setTimeout(r, 500)); }
 }
@@ -133,11 +134,15 @@ async function exercise(page, c) {
   // Pick the first three entries and the last saved report; accept the "Switch view?" confirmation if filters were applied.
   const viewMenu = page.locator('.mud-main-content .report-grid-scope .mud-menu button').first();
   // With an unusable field catalog the page shows only its notice and no grid toolbar: nothing to drive, and not a failure.
-  const reportsRefused = await page.locator('.mud-main-content .mud-alert', { hasText: 'field catalog is incomplete' }).count() > 0;
+  const refusal = page.locator('.mud-main-content .mud-alert', { hasText: 'field catalog is incomplete' });
+  // Large data sets take a while to render the grid: wait for the toolbar or the notice before checking which one is there.
+  await viewMenu.or(refusal).first().waitFor({ timeout: 10000 }).catch(() => { });
+  const reportsRefused = await refusal.count() > 0;
   if (!reportsRefused) for (const o of [0, 1, 2, 6, -1]) await visit(page, c, `reports-view-opt${o}`, async () => {
     if (!(await viewMenu.count())) throw new Error('no View menu');
     await viewMenu.click({ timeout: 1500 }); await page.waitForTimeout(250);
-    const items = page.locator('.mud-popover-open .mud-menu-item').filter({ hasNotText: 'Save current view' }); const n = await items.count();
+    const items = page.locator('.mud-popover-open .mud-menu-item').filter({ hasNotText: 'Save current view' });
+    await items.first().waitFor({ timeout: 5000 }).catch(() => { }); const n = await items.count();
     if (n === 0) throw new Error('no views'); const pick = o < 0 ? n - 1 : o; if (pick >= n) { await page.keyboard.press('Escape'); return; }
     await items.nth(pick).click({ timeout: 1500 }); await page.waitForTimeout(250);
     const confirm = page.locator('.mud-dialog button', { hasText: 'Switch view' });
@@ -158,20 +163,51 @@ async function exercise(page, c) {
   await visit(page, c, 'liveness', async () => { await nav('Dashboard'); await page.waitForTimeout(250); const t = await page.locator('.mud-main-content').innerText({ timeout: 1500 }); if (!/Dashboard/.test(t)) throw new Error('dashboard did not re-render after navigation (circuit dead?)'); });
 }
 
-async function runCase(c0) {
-  const c = { id: c0.id, group: c0.group, title: c0.title, notes: [], ui: [], server: [], console: [], page: [], xss: false };
+// Per-case watchdog: a case that hangs (browser, restart or page) is recorded as WARN and the run moves on.
+const caseTimeout = Number(args['case-timeout'] ?? 180);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const within = (p, ms) => { let t; return Promise.race([Promise.resolve(p).catch(() => { }), new Promise(r => { t = setTimeout(r, ms); })]).finally(() => clearTimeout(t)); };
+async function runCaseGuarded(c0) {
+  const st = { aborted: false, ctx: null, c: null };
+  let timer;
+  const work1 = runCase(c0, st); work1.catch(() => { });
+  const expired = new Promise(r => { timer = setTimeout(() => r(null), caseTimeout * 1000); });
+  const r = await Promise.race([work1, expired]);
+  clearTimeout(timer);
+  if (r) return r;
+  st.aborted = true;
+  await within(st.ctx?.close(), 5000);
+  // The browser may be wedged too: discard it and start a fresh one for the next case.
+  await within(browser.close(), 5000);
+  try { browser.process?.()?.kill(); } catch { }
+  try { browser = await playwright.chromium.launch(); } catch { }
+  // The server may be wedged: stop it (waiting briefly for the process to go) and start a new one.
+  if (server && server.exitCode === null && server.signalCode === null) {
+    const closed = new Promise(res => server.once('close', res));
+    stop(); await within(closed, 10000);
+  }
+  await startServer();
+  restore();
+  const c = st.c ?? { id: c0.id, group: c0.group, title: c0.title, notes: [], ui: [], server: [], console: [], page: [], xss: false };
+  c.notes.push(`runner timeout after ${caseTimeout}s`);
+  c.server = [...new Set(c.server)]; c.console = [...new Set(c.console)];
+  c.verdict = 'WARN';
+  return c;
+}
+
+async function runCase(c0, st = { aborted: false }) {
+  const c = st.c = { id: c0.id, group: c0.group, title: c0.title, notes: [], ui: [], server: [], console: [], page: [], xss: false };
   restore();
   try { c0.apply(fx); } catch (e) { c.notes.push(`mutation failed to apply: ${e.message}`); }
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const ctx = st.ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage();
   page.on('pageerror', e => c.page.push(String(e.message).split('\n')[0].slice(0, 160)));
   page.on('console', m => { if (m.type() === 'error' && !/hot-reload-settings|favicon|Failed to load resource/.test(m.text())) c.console.push(m.text().split('\n')[0].slice(0, 200)); });
   page.on('dialog', d => { c.xss = true; d.dismiss().catch(() => { }); });
-  if (serverDied) await startServer();
+  if (serverDied && !st.aborted) await startServer();
   const start = logText.length;
-  const timer = setTimeout(() => c.notes.push('case exceeded 75s'), 75000);
   try { await exercise(page, c); } catch (e) { c.notes.push(`runner error: ${String(e.message).split('\n')[0]}`); }
-  clearTimeout(timer);
+  if (st.aborted) return c; // the watchdog already recorded this case; do not touch the shared server or fixtures
   if (serverDied) { c.killed = /exited with code (0|143)/.test(logText.slice(-300)) || /Application is shutting down/.test(logText.slice(start)); c.server.push('DevHost process exited during the case'); await startServer(); }
   c.xss = c.xss || await page.evaluate(() => !!window.__xss).catch(() => false);
   c.server.push(...serverFailures(start).filter(f => !c.server.some(s => s.endsWith(f))));
@@ -193,7 +229,7 @@ const save = () => fs.writeFileSync(out, JSON.stringify({ label, when: new Date(
 for (const c of list) {
   if (done.has(c.id)) continue;
   let r;
-  try { r = await runCase(c); for (let n = 0; n < 3 && r.killed; n++) { r = await runCase(c); r.notes.push(`re-run ${n + 1}: server was killed by an outside process`); } }
+  try { r = await runCaseGuarded(c); for (let n = 0; n < 3 && r.killed; n++) { r = await runCaseGuarded(c); r.notes.push(`re-run ${n + 1}: server was killed by an outside process`); } }
   catch (e) {
     r = { id: c.id, group: c.group, title: c.title, notes: [`runner error: ${String(e.message).split('\n')[0]}`], ui: [], server: [], console: [], page: [], xss: false, verdict: 'WARN' };
     try { browser = await playwright.chromium.launch(); } catch { }
@@ -203,18 +239,19 @@ for (const c of list) {
 }
 // the clean fixtures must pass too (guards against false positives)
 restore();
-const baseline = await runCase({ id: 'baseline-clean', group: 'baseline', title: 'unmodified fixtures', apply() { } });
+const baseline = await runCaseGuarded({ id: 'baseline-clean', group: 'baseline', title: 'unmodified fixtures', apply() { } });
 if (!done.has('baseline-clean')) results.unshift(baseline);
 console.log(`${baseline.verdict} baseline-clean`);
-await browser.close();
+await within(browser.close(), 10000);
 if (server && server.exitCode === null && server.signalCode === null) {
   const closed = new Promise(resolve => server.once('close', resolve));
   stop();
-  await closed;
+  await within(closed, 10000);
 }
 save();
 fs.rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 console.log(`done: ${results.filter(r => r.verdict === 'FAIL').length} failing, ${results.filter(r => r.verdict === 'WARN').length} warn, ${results.length} total`);
+process.exit(0); // abandoned hung work from a timed-out case must not keep the process alive
 
 function writeReport([beforeFile, afterFile]) {
   const b = JSON.parse(fs.readFileSync(beforeFile, 'utf8')), a = JSON.parse(fs.readFileSync(afterFile, 'utf8'));

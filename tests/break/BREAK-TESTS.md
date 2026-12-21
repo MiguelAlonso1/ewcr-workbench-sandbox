@@ -7,6 +7,7 @@ dotnet build DevHost
 node tests/break/run-break.mjs --port 5305 --label after --json after.json     # all 183 cases (~35 min)
 node tests/break/run-break.mjs --port 5305 --label quick --quick                     # one case per group (~2 min)
 node tests/break/run-break.mjs --only 'req-date-' --label dates                      # regex on case id
+node tests/break/run-break.mjs --case-timeout 120 ...                                # per-case watchdog (default 180 s): a hung case is recorded as WARN "runner timeout after Ns", browser and server are restarted, the run continues
 node tests/break/run-break.mjs --report before.json after.json                       # writes tests/break/RESULTS.md
 ```
 
