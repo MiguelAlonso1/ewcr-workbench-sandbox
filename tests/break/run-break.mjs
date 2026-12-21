@@ -132,7 +132,9 @@ async function exercise(page, c) {
   // The View menu holds the built-in presets, the saved ACRS reports and the local views (it replaced the View and Saved ACRS report selects).
   // Pick the first three entries and the last saved report; accept the "Switch view?" confirmation if filters were applied.
   const viewMenu = page.locator('.mud-main-content .report-grid-scope .mud-menu button').first();
-  for (const o of [0, 1, 2, 6, -1]) await visit(page, c, `reports-view-opt${o}`, async () => {
+  // With an unusable field catalog the page shows only its notice and no grid toolbar: nothing to drive, and not a failure.
+  const reportsRefused = await page.locator('.mud-main-content .mud-alert', { hasText: 'field catalog is incomplete' }).count() > 0;
+  if (!reportsRefused) for (const o of [0, 1, 2, 6, -1]) await visit(page, c, `reports-view-opt${o}`, async () => {
     if (!(await viewMenu.count())) throw new Error('no View menu');
     await viewMenu.click({ timeout: 1500 }); await page.waitForTimeout(250);
     const items = page.locator('.mud-popover-open .mud-menu-item').filter({ hasNotText: 'Save current view' }); const n = await items.count();
@@ -142,7 +144,7 @@ async function exercise(page, c) {
     if (await confirm.count()) await confirm.first().click({ timeout: 1500 });
     await page.waitForTimeout(350);
   });
-  await visit(page, c, 'reports-filter-sheet', async () => {
+  if (!reportsRefused) await visit(page, c, 'reports-filter-sheet', async () => {
     await page.locator('.mud-main-content button', { hasText: 'Filters' }).first().click({ timeout: 1500 }); await page.waitForTimeout(300);
     const preset = page.locator('[role=dialog] .mud-chip', { hasText: 'Next 7 days' });
     if (await preset.count()) await preset.first().click({ timeout: 1500 });
