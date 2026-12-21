@@ -88,8 +88,7 @@ public sealed class OutboxMailSender(string? folder = null) : IMailSender
 {
     public string Channel => "Outbox";
     public string Folder { get; } = folder ?? DefaultFolder;
-    public static string DefaultFolder => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "EWCR", "outbox");
+    public static string DefaultFolder => Path.Combine(DataFolder.Root, "outbox");
 
     public Task<SendResult> SendAsync(EmailMessage message, CancellationToken token = default)
     {

@@ -53,7 +53,7 @@ fs.mkdirSync(data);
 let log = '';
 const server = spawn('dotnet', ['A11yHost.dll'], {
   cwd: bin,
-  env: { ...process.env, WORKBENCH_URL: URL.slice(0, -1), XDG_DATA_HOME: data, LOCALAPPDATA: data, DOTNET_CLI_TELEMETRY_OPTOUT: '1' },
+  env: { ...process.env, WORKBENCH_URL: URL.slice(0, -1), XDG_DATA_HOME: data, LOCALAPPDATA: data, EWCR_DATA: data, DOTNET_CLI_TELEMETRY_OPTOUT: '1' },
 });
 server.stdout.on('data', d => log += d); server.stderr.on('data', d => log += d);
 const stop = () => { try { server.kill('SIGTERM'); } catch { } };

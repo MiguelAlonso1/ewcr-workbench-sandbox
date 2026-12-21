@@ -11,8 +11,7 @@ public sealed record NotificationOptions
     public string WorkbenchUrlTemplate { get; set; } = "";
     public string SampleRepositoryUrl { get; set; } = "https://github.com/MiguelAlonso1/ewcr-workbench-sandbox";
 
-    public static string DefaultPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "EWCR", "notifications.json");
+    public static string DefaultPath => Path.Combine(DataFolder.Root, "notifications.json");
 
     public static NotificationOptions Load(string? path = null)
     {

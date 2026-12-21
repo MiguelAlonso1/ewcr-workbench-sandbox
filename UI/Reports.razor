@@ -188,7 +188,9 @@
                 return;
             }
             columns = ReportData.Defaults.Select(x => new ReportColumn(x, x == "SIMPLEDESC" ? 320 : 140)).ToList();
-            viewPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "EwcrWorkbench", "reports",
+            var viewRoot = Environment.GetEnvironmentVariable(DataFolder.Variable) is { Length: > 0 } custom
+                ? custom : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "EwcrWorkbench");
+            viewPath = Path.Combine(viewRoot, "reports",
                 Convert.ToHexString(System.Text.Encoding.UTF8.GetBytes(Data.IsFixture ? Data.UserName : Data.Login)) + ".json");
             if (File.Exists(viewPath)) views = JsonSerializer.Deserialize<List<ReportView>>(File.ReadAllText(viewPath)) ?? [];
             Refresh();

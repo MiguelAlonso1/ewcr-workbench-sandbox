@@ -41,7 +41,7 @@
         reportedId = id;
         try
         {
-            var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "EWCR", "events.jsonl");
+            var path = Path.Combine(DataFolder.Root, "events.jsonl");
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             var frame = exception.StackTrace?.Split('\n', 2)[0].Trim() ?? "";
             File.AppendAllText(path, System.Text.Json.JsonSerializer.Serialize(new { utc = DateTime.UtcNow, region = Name, correlation = id, exception = exception.GetType().FullName, frame }) + Environment.NewLine);

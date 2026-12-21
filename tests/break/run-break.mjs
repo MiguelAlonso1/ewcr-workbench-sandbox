@@ -40,6 +40,9 @@ for (const ext of ['dll', 'pdb', 'deps.json', 'runtimeconfig.json'])
   if (fs.existsSync(path.join(bin, `DevHost.${ext}`))) fs.copyFileSync(path.join(bin, `DevHost.${ext}`), path.join(bin, `BreakHost.${ext}`));
 const fixtures = path.join(bin, 'fixtures');
 const pristine = path.join(work, 'pristine');
+// Keep sample edits, events and settings out of the real %LOCALAPPDATA%\EWCR (the app reads EWCR_DATA).
+const data = path.join(work, 'data');
+fs.mkdirSync(data);
 fs.cpSync(fixtures, pristine, { recursive: true });
 fs.mkdirSync(shots, { recursive: true });
 
@@ -62,7 +65,7 @@ let server;
 let serverDied = false;
 const logFile = path.join(args.logdir ?? work, `server-${label}.log`);
 async function startServer() {
-  server = spawn('dotnet', ['BreakHost.dll'], { cwd: bin, env: { ...process.env, ASPNETCORE_ENVIRONMENT: 'Development', WORKBENCH_URL: `http://127.0.0.1:${port}`, DOTNET_CLI_TELEMETRY_OPTOUT: '1' } });
+  server = spawn('dotnet', ['BreakHost.dll'], { cwd: bin, env: { ...process.env, ASPNETCORE_ENVIRONMENT: 'Development', WORKBENCH_URL: `http://127.0.0.1:${port}`, EWCR_DATA: data, XDG_DATA_HOME: data, DOTNET_CLI_TELEMETRY_OPTOUT: '1' } });
   const add = d => { logText += d; try { fs.appendFileSync(logFile, d); } catch { /* work folder already removed at shutdown */ } };
   server.stdout.on('data', add); server.stderr.on('data', add);
   server.on('exit', code => { serverDied = true; add(`\nfail: DevHost process exited with code ${code}\n`); });

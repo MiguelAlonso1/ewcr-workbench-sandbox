@@ -119,7 +119,7 @@ public sealed class WriteFailedException(string message, Exception? inner = null
 
 public sealed record WriteContext(string Mode, string Server, string Database, string Login, string UserName, string AuditPath)
 {
-    public static string DefaultFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "EWCR");
+    public static string DefaultFolder => DataFolder.Root;
     public static string DefaultAuditPath => Path.Combine(DefaultFolder, "writes.jsonl");
     public string Actor => string.IsNullOrWhiteSpace(UserName) ? Login : UserName;
 }

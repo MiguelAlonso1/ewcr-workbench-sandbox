@@ -4,7 +4,7 @@ namespace Workbench;
 
 public sealed record Account(string Name, string Photo)
 {
-    public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "EWCR");
+    public static string Folder => DataFolder.Root;
     private static string FileName => Path.Combine(Folder, "account.json");
     public static Account Load()
     {
