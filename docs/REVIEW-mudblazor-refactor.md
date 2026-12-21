@@ -468,3 +468,33 @@ The installed MSIX (1.1.5.1) showed "ACRS unavailable", "ERNIE unavailable" and 
 
 ### Not verified
 - Screen readers (Narrator, NVDA) on the filter sheet and the View menu.
+## 15. Setup and uninstall (after 1.1.8.1)
+
+### Why
+- Nothing set up the Local SQL sandbox. The Connections option appeared only if `sandbox.json` existed, and nothing in the repo wrote it, so a second developer could not get one.
+- The Diagnostics GitHub row only checked that a repository was typed in, not that the user was signed in.
+- The email link templates could only be set by editing `notifications.json` by hand.
+- There was no uninstall guidance beyond Settings > Apps, and the installer checked no prerequisites.
+
+### What changed
+| Change | Files |
+|---|---|
+| **Create local sandbox.** This button on Connections appears in the desktop app while no `sandbox.json` exists. It creates two new LocalDB databases with fresh names (`EwcrSqlAcrs_<32 hex>`, `EwcrSqlErnie_<32 hex>`) from the four scripts, now embedded in `Core.dll`. It checks the row counts, builds a local Git repository for code evidence when Git is installed, and then writes `sandbox.json` atomically. It refuses if `sandbox.json` exists, if the server is not `(localdb)\MSSQLLocalDB`, or if a generated name already exists. The scripts' own `DROP DATABASE` batches are skipped. On failure it drops only the databases it created in that run, by name, and writes no `sandbox.json`. | `Core/SandboxProvisioner.cs`, `Core/SandboxGit.cs`, `Core/Core.csproj`, `UI/ConnectionEditor.razor` |
+| **Setup check in Diagnostics.** The panel lists:<br>• Git for Windows and the GitHub CLI, with their versions.<br>• SQL Server Express LocalDB (`SqlLocalDB.exe`).<br>• Classic Outlook, from its registry ProgID; it never starts Outlook.<br>• The data folder and `sandbox.json`.<br>• The email link templates.<br>Each row shows its status in text and a one-line fix. **Check sign-in** makes one authenticated GitHub request through the same credential logic as code evidence, and the token is never shown. DevHost shows "Not checked" for the desktop-only probes. | `Core/SetupCheck.cs`, `Core/GitHubEvidence.cs` (`CheckSignInAsync`), `UI/SetupPanel.razor`, `UI/ConnectionHealth.cs`, `Desktop/OutlookProbe.cs`, `Desktop/Platforms/Windows/App.xaml.cs` |
+| **Email links.** These are on Profile > Workbench settings, as two fields for the ACRS and Workbench links. They are validated as `https://` with `{id}` outside the host part, and an empty field leaves the link out. A live preview shows the link for EWCR 90001, and **Save links** saves both. Saving merges into the existing JSON and keeps unknown properties. A file that is not valid JSON is copied to `notifications.json.invalid` before it is replaced. | `UI/Email/NotificationSettings.razor`, `Core/Notifications/NotificationOptions.cs`, `Core/Notifications/NotificationText.cs` |
+| **Uninstall script.** `Uninstall-Workbench.ps1` removes the package and keeps data by default. `-RemoveData` first zips both data folders to `Documents\EWCR-backups`. `-RemoveCertificate` removes the signing certificate from Trusted People, elevating for that step only. `-Portable <folder>` deletes a portable folder only if it holds `Ewcr.Workbench.exe`. The script never drops databases: it lists the sandbox databases and the command to remove them by hand. It also never ends the app; it asks the user to close it. Build-Installer copies the script to the output folder and the share. | `packaging/Uninstall-Workbench.ps1`, `packaging/Build-Installer.ps1` |
+| **Installer prerequisite warnings.** After installing, the installer warns, without blocking, about Git for Windows, LocalDB, classic Outlook and GitHub sign-in. Each warning says what the item is needed for and how to fix it. | `packaging/Install-Workbench.ps1` |
+| **Docs.** `INSTALL.md` has a first-time setup checklist (what is automatic and what is manual, and what to ask the team for) and an Uninstall section (what is kept, how to remove each item, the portable ZIP). | `docs/INSTALL.md` |
+| **Small fixes.** The Connections text now says GitHub uses Git Credential Manager first, then the GitHub CLI. The Connections section headings are `h2`, fixing axe `heading-order`. The desktop page has a `<title>`, fixing axe `document-title`. | `UI/ConnectionEditor.razor`, `Desktop/wwwroot/index.html` |
+
+### Verified (Windows, 2026-12-21)
+- **Unit tests.** `dotnet test tests/Checks`: 358 passed, 21 skipped, 1 failed (the known stale-DLL `AppVersionTests` check). That includes the new `SandboxProvisionerTests`, `SetupCheckTests` and `NotificationLinkSettingsTests`.
+- **Sandbox integration test.** It is opt-in through `WORKBENCH_SQL_TEST=1` and `WORKBENCH_SQL_ISOLATED=1`. It provisioned `EwcrTest_*` databases into a temp data folder, checked that a second run refuses, and dropped only its own names. `sys.databases` with creation dates was identical before and after, and the real `sandbox.json` was untouched.
+- **Desktop build with an empty data folder (`EWCR_DATA`).** Connections shows the sandbox explanation and **Create local sandbox**. It was not clicked, so no `EwcrSql*` databases were created on this PC. Setup check found Git 2.56.1, gh 2.106.0, `SqlLocalDB.exe` (SQL Server 170) and classic Outlook. axe found no violations on Connections or Diagnostics after the two fixes above.
+- **DevHost at 1440, 390 and 320 px.** Diagnostics and Profile have no horizontal scroll. Check sign-in reported "Signed in". An invalid ACRS link shows "Must start with https://" inline and disables **Save links**.
+- **a11y suite.** 54 of 54 DevHost view checks pass (best-practice `region` warnings only).
+- **Uninstall script.** All three packaging scripts parse with 0 errors. `Uninstall-Workbench.ps1 -RemoveData -WhatIf` changed nothing, and the installed 1.1.8.1 and the data folders were unchanged.
+
+### Not verified
+- **Create local sandbox** run from the UI against LocalDB. The same code path ran in the integration test with `EwcrTest_*` names.
+- A real uninstall, `-RemoveCertificate` (it needs UAC), and the installer warnings on a PC that is missing the prerequisites. These belong to the second-PC check.

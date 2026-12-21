@@ -45,6 +45,7 @@ The output goes to `artifacts\installer\`, and to the share when one is given:
 | `EWCR-Workbench.appinstaller` | Present only with `-ShareFolder`. Installing from it turns on automatic updates: at each launch the app checks the share and offers the newer version. |
 | `EWCR-Workbench-signing.cer` | The public certificate. Only needed on PCs that don't trust the signer yet. |
 | `Install-Workbench.ps1` | Installs or updates the app for developers. |
+| `Uninstall-Workbench.ps1` | Removes the app, and optionally the data, certificate or a portable folder. |
 | `Ewcr.Workbench_<version>_portable_x64.zip` | Present only with `-Zip`. The unpackaged folder build, for running without installing. |
 
 For every release, raise `-Version`, because Windows only upgrades to a higher version. Keep the same certificate, because a package signed by a different publisher is treated as a different app. The first run of the script writes the certificate subject into `Desktop\Platforms\Windows\Package.appxmanifest`; commit that change.
@@ -94,7 +95,60 @@ Or double-click `EWCR-Workbench.appinstaller` (or the `.msix`) once the signing 
 
 Then open **EWCR Developer Workbench** from Start.
 
-Uninstall from **Settings > Apps > Installed apps**.
+`Install-Workbench.ps1` ends with a prerequisite check. It only warns, and the install is already done: Git for Windows, SQL Server Express LocalDB, classic Outlook and a reminder to sign in to GitHub. Each warning says what it is needed for and how to fix it.
+
+Remove the app with **Settings > Apps > Installed apps**, or see [Uninstall](#uninstall).
+
+## First-time setup checklist
+
+Most of the app works straight after install. A few things are manual because they depend on your own accounts and the team's servers.
+
+| Step | Automatic or manual | What to do |
+|---|---|---|
+| First launch | Automatic | The app opens on **Sample data**, so you can look around with no connections. |
+| Real ACRS and ERNIE | Manual | **Connections > SQL Server**. Enter the server and database names from the team. It signs in with your Windows account (Windows authentication). |
+| Local SQL sandbox (practice databases) | Manual, one click | **Connections > Create local sandbox**. This creates two new LocalDB databases (`EwcrSqlAcrs_*` and `EwcrSqlErnie_*`) from the bundled scripts. If Git for Windows is installed, it also creates a small local Git repository for code evidence under `%LOCALAPPDATA%\EWCR\SandboxGit`. It then writes `sandbox.json`. The button only appears in the desktop app, and only while no sandbox exists. It never changes or replaces an existing database or sandbox. It needs SQL Server Express LocalDB on this PC. |
+| Code evidence | Manual | In **Connections**, set the **Local Git checkout** path and the **GitHub owner and repository**. Sign in once with Git Credential Manager (`git credential-manager github login`) or `gh auth login`. Check it in **Diagnostics > Check sign-in**. |
+| Email links | Manual | **Profile > Workbench settings > Email links**: an `https` address that contains `{id}`, which the app replaces with the EWCR number. Leave a box empty to leave that link out. Choose **Save links**. |
+| Sending email | Manual | Classic Outlook must be installed to send. Without it, the app saves `.eml` files to the outbox instead. |
+| Prerequisites | Automatic | **Diagnostics** lists the prerequisites it finds and what is missing. |
+
+Ask the team for:
+
+- the ACRS and ERNIE server and database names;
+- SQL access for your Windows account, as for ACRS itself;
+- the GitHub owner and repository, and SSO authorization for your GitHub account if the organization uses SSO;
+- the update share path, if the app was not installed from it.
+
+## Uninstall
+
+**Settings > Apps > Installed apps > EWCR Developer Workbench > Uninstall** removes the app and keeps your data.
+
+`Uninstall-Workbench.ps1` is published next to `Install-Workbench.ps1`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File \\fileserver\team\EWCR-Workbench\Uninstall-Workbench.ps1
+```
+
+Close the Workbench first. The script never ends the app for you: if `Ewcr.Workbench.exe` is running, it asks you to close it and stops. Every switch honours `-WhatIf` and `-Confirm`, so try `-WhatIf` first.
+
+| Switch | Effect |
+|---|---|
+| (none) | Removes the installed package for your Windows user. Lists any sandbox databases. Keeps everything else. |
+| `-RemoveData` | Zips `%LOCALAPPDATA%\EWCR` and `%LOCALAPPDATA%\EwcrWorkbench` to `Documents\EWCR-backups\EWCR-data-<timestamp>.zip`, prints that path, then deletes both folders. |
+| `-RemoveCertificate` | Removes the `CN=EWCR Workbench` certificate from the machine's Trusted People store. Only this step asks for administrator rights. |
+| `-Portable <folder>` | Deletes a portable copy's folder, only if it contains `Ewcr.Workbench.exe`. |
+
+What is kept, and how to remove it by hand:
+
+| Kept | Why | To remove it |
+|---|---|---|
+| Data folders `%LOCALAPPDATA%\EWCR` and `%LOCALAPPDATA%\EwcrWorkbench` (settings, saved report views, attachments, outbox, sample edits) | The package keeps them outside the app so an uninstall and reinstall does not lose your work. | `-RemoveData`, or delete the folders yourself. |
+| `%LOCALAPPDATA%\EWCR\SandboxGit` (the sandbox's local Git folder) | It is inside the EWCR folder. | `-RemoveData` removes it too. |
+| LocalDB sandbox databases (`EwcrSqlAcrs_*`, `EwcrSqlErnie_*`) | The script never drops or deletes databases. It prints their names from `sandbox.json`, says they are left in place, and shows a command such as `sqlcmd -S "(localdb)\MSSQLLocalDB" -E -Q "DROP DATABASE [name]"`. | Run that command yourself only if you really want them gone. It cannot be undone. |
+| Signing certificate | Other apps signed by the same publisher would stop installing if you removed it by accident. | `-RemoveCertificate`. |
+
+**Portable ZIP.** There is nothing to uninstall. Close the app and delete the folder (or use `-Portable <folder>`). The portable copy shares the data folders above, so `-RemoveData` is the only way to clear its settings.
 
 ## Where data is kept
 
