@@ -25,4 +25,13 @@ public sealed class NotificationThrottle(TimeSpan? window = null)
         1 => names[0],
         _ => string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1]
     };
+
+    /// <summary>One source's own problem text, trimmed to <paramref name="max"/> characters; null when it has none (never another source's).</summary>
+    public static string? ReasonFor(string source, IReadOnlyDictionary<string, string>? problems, int max = 120)
+    {
+        if (problems == null || !problems.TryGetValue(source, out var text) || string.IsNullOrWhiteSpace(text)) return null;
+        text = text.Trim();
+        // Cut at max-3 characters plus an ellipsis, same as the snackbar text.
+        return text.Length > max ? text[..(max - 3)] + "…" : text;
+    }
 }

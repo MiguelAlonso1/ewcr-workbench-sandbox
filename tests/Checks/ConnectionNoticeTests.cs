@@ -63,3 +63,35 @@ public sealed class ConnectionNoticeTests
         Assert.Null(await health.CheckAsync(CancellationToken.None));
     }
 }
+
+public sealed class SourceReasonTests
+{
+    [Fact]
+    public void EachSourceGetsItsOwnReasonAndNeverAnotherOnes()
+    {
+        var problems = new Dictionary<string, string>
+        {
+            ["ACRS"] = "  Cannot open database (4060)  ",
+            ["ERNIE"] = "Login timeout"
+        };
+        Assert.Equal("Cannot open database (4060)", NotificationThrottle.ReasonFor("ACRS", problems));
+        Assert.Equal("Login timeout", NotificationThrottle.ReasonFor("ERNIE", problems));
+    }
+
+    [Fact]
+    public void ASourceWithoutAProblemHasNoReasonInsteadOfBorrowingOne()
+    {
+        var problems = new Dictionary<string, string> { ["ACRS"] = "Cannot open database (4060)" };
+        Assert.Null(NotificationThrottle.ReasonFor("ERNIE", problems));
+        Assert.Null(NotificationThrottle.ReasonFor("ERNIE", null));
+        Assert.Null(NotificationThrottle.ReasonFor("ACRS", new Dictionary<string, string> { ["ACRS"] = "  " }));
+    }
+
+    [Fact]
+    public void LongReasonsAreTrimmed()
+    {
+        var text = NotificationThrottle.ReasonFor("ACRS", new Dictionary<string, string> { ["ACRS"] = new string('x', 300) })!;
+        Assert.Equal(118, text.Length);
+        Assert.EndsWith("…", text);
+    }
+}

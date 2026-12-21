@@ -7,7 +7,7 @@ namespace Workbench;
 public partial class Shell
 {
     private readonly string root = Path.Combine(AppContext.BaseDirectory, "fixtures");
-    private readonly string log = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "EWCR", "events.jsonl");
+    private readonly string log = Path.Combine(DataFolder.Root, "events.jsonl");
     private Requests? data;
     private Evidence? evidence;
     private Request? selected;
@@ -199,7 +199,9 @@ public partial class Shell
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(log)!);
-                File.AppendAllText(log, JsonSerializer.Serialize(new {utc=DateTime.UtcNow,source,correlation,reason})+Environment.NewLine);
+                // Each source logs its own reason, not the headline reason shared by the snackbar.
+                var own=NotificationThrottle.ReasonFor(source,problems);
+                File.AppendAllText(log, JsonSerializer.Serialize(new {utc=DateTime.UtcNow,source,correlation,reason=own})+Environment.NewLine);
             }
             catch (Exception ex) when(ex is IOException or UnauthorizedAccessException) { if(!error.Contains("Log unavailable.")) error += "Log unavailable. "; }
         }
