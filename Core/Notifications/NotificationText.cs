@@ -9,7 +9,7 @@ public record EmailLinks(string? AcrsUrl, string? WorkbenchUrl, string? Reposito
         Expand(settings.AcrsUrlTemplate, reqId), Expand(settings.WorkbenchUrlTemplate, reqId),
         string.IsNullOrWhiteSpace(repositoryUrl) ? null : repositoryUrl);
 
-    private static string? Expand(string? template, int reqId) =>
+    public static string? Expand(string? template, int reqId) =>
         !string.IsNullOrWhiteSpace(template) && template.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
             ? template.Replace("{id}", reqId.ToString()) : null;
 }

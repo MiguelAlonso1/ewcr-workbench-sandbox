@@ -17,9 +17,62 @@
             ? "Live data: emails are sent from your Outlook. Sample and sandbox data only write .eml files to the outbox folder."
             : "Emails are written as .eml files to the outbox folder; nothing is sent.")
     </MudText>
+
+    <MudDivider Class="my-2" />
+    <MudStack Row AlignItems="AlignItems.Center" Spacing="2">
+        <MudIcon Icon="@Icons.Material.Filled.Link" Color="Color.Primary" />
+        <MudText Typo="Typo.subtitle1" id="email-links-heading">Email links</MudText>
+    </MudStack>
+    <MudText Typo="Typo.caption" Color="Color.Secondary">
+        Add an "Open in ..." link to each email. Write {id} where the EWCR number goes. Leave a box empty to leave that link out.
+    </MudText>
+    <MudTextField T="string" Label="ACRS link" @bind-Value="acrs" Immediate Variant="Variant.Outlined" Class="email-link-field"
+                  Placeholder="https://acrs.example.org/ewcr/{id}" HelperText="@Preview(acrs)"
+                  Error="@(AcrsError is not null)" ErrorText="@AcrsError" aria-describedby="email-links-heading" />
+    <MudTextField T="string" Label="Workbench link" @bind-Value="workbench" Immediate Variant="Variant.Outlined" Class="email-link-field"
+                  Placeholder="https://workbench.example.org/ewcr/{id}" HelperText="@Preview(workbench)"
+                  Error="@(WorkbenchError is not null)" ErrorText="@WorkbenchError" aria-describedby="email-links-heading" />
+    <MudStack Row Spacing="2" Class="flex-wrap">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(!Dirty || AcrsError is not null || WorkbenchError is not null)" OnClick="SaveLinks">Save links</MudButton>
+        <MudButton Variant="Variant.Text" Disabled="@(!Dirty)" OnClick="ResetLinks">Cancel</MudButton>
+    </MudStack>
 </MudStack>
 
 @code {
+    private const int SampleId = 90001;
+    private string acrs = "", workbench = "";
+
+    protected override void OnInitialized() => ResetLinks();
+
+    private string? AcrsError => NotificationOptions.ValidateUrlTemplate(acrs);
+    private string? WorkbenchError => NotificationOptions.ValidateUrlTemplate(workbench);
+    private bool Dirty => acrs.Trim() != Store.Current.AcrsUrlTemplate || workbench.Trim() != Store.Current.WorkbenchUrlTemplate;
+
+    private static string Preview(string? template) =>
+        NotificationOptions.ValidateUrlTemplate(template) is not null ? "Enter a link to see a preview."
+        : string.IsNullOrWhiteSpace(template) ? "No link will be added."
+        : "Example for EWCR " + SampleId + ": " + EmailLinks.Expand(template.Trim(), SampleId);
+
+    private void ResetLinks()
+    {
+        acrs = Store.Current.AcrsUrlTemplate ?? "";
+        workbench = Store.Current.WorkbenchUrlTemplate ?? "";
+    }
+
+    private void SaveLinks()
+    {
+        if (AcrsError is not null || WorkbenchError is not null) return;
+        try
+        {
+            Store.Update(s => { s.AcrsUrlTemplate = acrs.Trim(); s.WorkbenchUrlTemplate = workbench.Trim(); });
+            Snackbar.Add("Email links saved.", Severity.Success);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Snackbar.Add("Could not save the email links: " + ex.Message, Severity.Error);
+        }
+    }
+
     private void SetEnabled(bool value)
     {
         Store.Update(s => s.Enabled = value);
