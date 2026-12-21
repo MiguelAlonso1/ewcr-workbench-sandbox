@@ -365,7 +365,7 @@ The script judges Overdue the way the app does: past the target date, open and n
 ### Symptom
 The installed MSIX (1.1.5.1) showed "ACRS unavailable", "ERNIE unavailable" and "Request data unavailable" while the portable build worked. The Windows Application log had SQLLocalDB 17.0 error 575 (WaitForMultipleObjects).
 
-### Root cause (working hypothesis, not yet confirmed on Windows)
+### Root cause (hypothesis; the Windows results below are consistent with it)
 - With `(localdb)\MSSQLLocalDB`, SqlClient uses the LocalDB instance API inside the calling process.
 - That API reads the instance registry (`HKCU\Software\Microsoft\Microsoft SQL Server\UserInstances`) and the instance folder (`%LOCALAPPDATA%\Microsoft\Microsoft SQL Server Local DB`).
 - In a full-trust MSIX both are write-virtualized, and the `sqlservr.exe` it starts runs inside the package container.
@@ -374,7 +374,11 @@ The installed MSIX (1.1.5.1) showed "ACRS unavailable", "ERNIE unavailable" and 
   - it tries to start a second `sqlservr.exe` on the same database files, which fails with 575;
   - an instance it starts is invisible outside.
 - Codex's 1.1.5.1 pilot added the manifest exclusions alone. That helps only when no virtualized copy already exists, and it leaves SqlClient starting `sqlservr.exe` inside the package. This would explain why it only partly worked.
-- The pilot's patch file (`LocalDB-pilot.patch`) is on the Windows PC and was not readable from here.
+- The pilot's patch file (`LocalDB-pilot.patch`) was read on the Windows PC on 2026-12-20. It changes only `Package.appxmanifest`, in one hunk:
+  - a `RegistryWriteVirtualization` exclusion of `HKCU\Software\Microsoft\Microsoft SQL Server\UserInstances`. c15caa0 has the same key, spelled `HKEY_CURRENT_USER\…`.
+  - a `FileSystemWriteVirtualization` exclusion of only `…\Microsoft SQL Server Local DB\Instances\MSSQLLocalDB`. c15caa0 excludes the whole `…\Microsoft SQL Server Local DB` folder, which includes it.
+
+  It has no code, no capability, connection-string, retry or data-folder change, and nothing that touches databases or processes. It does nothing that c15caa0 does not. Its narrower folder exclusion would leave the sibling LocalDB registration files virtualized.
 
 ### Fix
 | Part | Files | What it does |
@@ -398,11 +402,61 @@ The installed MSIX (1.1.5.1) showed "ACRS unavailable", "ERNIE unavailable" and 
   - The run found that Retry added a second snackbar. Fixed: the newer one replaces the old one.
 - Accessibility: 0 of 54 view checks failing.
 
-### Not verified (needs the Windows PC)
-- The whole Desktop project build, the MSIX build, signing with the existing certificate and publishing 1.1.6 to the feed.
-- Whether the breakaway attribute is accepted for this package. If it is not, Diagnostics reports the instance as "tool missing" with the Windows error text (the install guidance shown then is misleading), never sample data.
-- That `sqlservr.exe` started by the installed app runs outside the package. Check in Process Explorer: the Package Name column is empty.
-- That the manifest exclusions pass `makeappx` validation.
-- Pipe parsing against a real `sqllocaldb info` on a non-English Windows. The regex matches the pipe text only, not the labels.
-- `TrustServerCertificate` over the pipe, and the cross-process mutex between the installed app and the portable build.
-- The eight scenarios in the [handoff](WINDOWS-HANDOFF.md#localdb-checks-for-116), the upgrade from 1.1.5.1 keeping all 159 requests, attachments, settings and edits, and the installed app picking up the update.
+### Verified (Windows 11 pilot PC, 2026-12-20, 1.1.6.1 from c15caa0)
+- **Build and publish.** The whole Desktop project built in Release. The MSIX was signed with the existing `CN=EWCR Workbench` certificate (signature Valid) and published to the existing share feed. `makeappx` accepted both new manifest exclusions.
+- **Upgrade.** The installed 1.1.5.1 updated itself to 1.1.6.1 at its next launch from Start. About shows Installed package (MSIX), 1.1.6, build 1, commit c15caa0.
+- **Breakaway works.** In every scenario the `sqlservr.exe` started through the installed app had no package (`GetPackageFullName`: none). The Workbench process itself reported `com.ewcr.workbench_1.1.6.1_x64__9n991x30mhv16`. Diagnostics showed "Tool ran: Outside the package".
+- **One shared instance.** The installed app, the portable build and a terminal always saw the same instance and pipe. There was never more than one `sqlservr.exe`, and the Application log had no error 575 in any scenario.
+- **Pipe connection.** Pipe parsing against a real English `sqllocaldb info` worked. So did connecting over the pipe with the same options, `TrustServerCertificate` included: sessions showed `net_transport` Named pipe.
+- **Concurrency.** The cross-process start lock held in scenarios 5 and 6, where both apps resolved LocalDB in the same second from a stopped instance. They shared one start, each with Attempts 1.
+- **Idle shutdown.** After LocalDB stopped itself, the next refresh started it again on a new pipe and reconnected.
+- **Data kept.** The upgrade kept all 159 requests. Every file in `%LOCALAPPDATA%\EWCR` (attachments, settings, saved views, sample-edit log) was byte-identical to the pre-upgrade backup. No virtualized LocalDB copy exists under the package's `LocalCache`.
+- **Failure handling.** A deliberate wrong database name gave one snackbar, a per-source reason in Diagnostics, and no sample data. It was classified as non-transient (SQL 4060), so there was no retry storm.
+- Full per-scenario evidence is in the [handoff table](WINDOWS-HANDOFF.md#localdb-checks-for-116).
+
+### Found on Windows, not fixed
+- **Retry repeats the last attempted settings.** After a wrong database name it fails again until the right settings are saved with Connect and save. That meets "one snackbar, no sample data", but not "Retry restores" on its own.
+- **The ERNIE line in `events.jsonl` repeats the ACRS error text** when both sources fail, because both lines get one combined reason.
+- **Any connection to LocalDB resets its idle timer**, even a read-only query. That only matters for testing idle shutdown.
+
+### Still not verified
+- Pipe parsing on a non-English Windows. The regex matches the pipe text only, not the labels.
+- The breakaway path on a second PC with a standard user.
+
+## 14. Reports results tab and request editor redesign (after 1.1.6.1)
+
+### Why
+- **Results tab.** A filter could be set in six places: quick chips, eight field filters, an advanced builder, a column filter menu on every column, search, and the View / Saved ACRS report pickers.
+  - Builder filters, column filters and search never appeared in the chip row or the Filters badge.
+  - "Reset filters" cleared only the field filters, and switching view wiped filters silently.
+  - Opening Filters took the page from 984 to 2,025 px and 39 to 147 controls, pushing the grid about 1,460 px down at 1440 px wide.
+- **Request editor.** It was 960 px wide, so short values sat in very wide fields.
+
+### What changed
+| Area | Files | Now |
+|---|---|---|
+| Toolbar | `UI/ReportGrid.razor` | Search, then Filters, View, Layout and Export (five actions). The count is a polite live region. No per-column filter menus. The grid applies the search itself, so the Summary tab and exports see exactly the visible rows. 25 rows per page. |
+| Applied filters | `UI/ReportApplied.cs`, `UI/Reports.razor` | One removable chip per filter of any kind (search, field filters, conditions), plus Clear all, which never touches the view, saved report, grouping, columns or sort. The Filters badge counts the same list. Tests: `ReportAppliedTests`. |
+| Filter sheet | `UI/Reports.razor(.css)`, `UI/ReportFilters.razor`, `UI/ReportConditions.razor` | A right-hand temporary drawer, 420 px wide (full width on phones), with Target date (presets and a custom range), Request, People ("Programmer", matching the column) and More conditions. It applies live. It is `role="dialog"` with `aria-modal`, Esc closes it, focus moves in on open and back to Filters on close, and its contents render only while open. |
+| Views | `UI/Reports.razor`, `UI/ReportSaveViewDialog.razor` | One View menu: Built-in, Saved ACRS reports, My views, Save current view. Switching asks first when filters are applied. Saving an existing name warns and says Replace. The saved-view JSON shape and path are unchanged. |
+| Layout | `UI/ReportLayoutDialog.razor`, `UI/ReportLayout.cs` | Columns and Group rows by, applied on Apply. The Excel width is labelled as export-only. `ReportBuilder.razor` was removed. |
+| Export | `UI/ReportGrid.razor` | One menu (CSV, Excel), stating that all filtered rows and columns are exported. |
+| Request editor | `UI/RequestEditorDialog.razor`, `UI/RequestActions.razor` | 600 px (`MaxWidth.Small`), with a steady two-column grid (request fields, then people) and a three-line description. Full screen on phone-sized windows. |
+
+### Verified (Windows, DevHost on sample data in headless Edge, 2026-12-21)
+- **Toolbar and grid.** Exactly the five toolbar actions, no old controls, 25 rows. The first row now starts at 312 px at 1440 (was 420).
+- **Filter sheet.** Filters apply live (160 to 60 rows). Esc closes the sheet and focus returns to Filters. The sheet is labelled "Filters".
+- **Applied filters.** Chips for search and date presets, with the badge reading "Filters, 2 applied". Removing the search chip empties the search box, and Clear all clears everything.
+- **View menu.** "Keep my filters" keeps them; "Switch view" switches and clears them. Saving a view lists it under My views, and saving the same name again warns with the existing name.
+- **Layout.** Grouping by Status groups the grid; Cancel discards changes.
+- **Export and Summary.** The Export menu shows its caption, and the Summary caption names the view.
+- **Phones.** At 390 and 320 px there is no horizontal scroll and the sheet is full width.
+- **Errors.** No console errors.
+- **axe-core 4.14.1** (WCAG 2.2 AA plus best practice): no violations with the sheet open at 1440, 390 and 320 px.
+  - The default view has one remaining best-practice `region` warning, for MudBlazor popover content rendered at body level while a menu is open.
+- **Unit tests.** `dotnet test tests/Checks`: 289 passed, 20 skipped and 1 failed. The failure is `AppVersionTests.DevHostCarriesVersionFromDesktopProject`: it reads `DevHost/bin/Debug/net11.0/DevHost.dll`, which on this PC is a stale 13:27 build held open by a running DevHost. It is unrelated to this change.
+
+### Not verified
+- `tests/break/run-break.mjs` now drives the View menu and the filter sheet instead of the two removed selects, but has not been run, because Playwright is not installed on the Windows PC.
+- The a11y suite (`tests/a11y`) has not been rerun in full.
+- The redesign has not been checked in the installed MSIX; it is in neither 1.1.6.1 nor the portable 1.1.6 build.
