@@ -12,53 +12,48 @@
             <MudProgressLinear Indeterminate="true" Color="Color.Primary" aria-label="Exporting report" />
         }
         <MudDataGrid @ref="grid" T="ReportGridRow" Items="@items" @key="Layout" Dense="true" Hover="true" Elevation="0" Square="true"
-                     Breakpoint="Breakpoint.Sm" SortMode="SortMode.Multiple" Filterable="true" FilterMode="DataGridFilterMode.ColumnFilterMenu"
-                     Groupable="true" GroupExpanded="true" ShowColumnOptions="false" ShowMenuIcon="false" QuickFilter="@Quick" RowsPerPage="10"
-                     ChildRowContent="@(detail.Count > 0 ? DetailTemplate : null)" RowClass="report-row" RowClick="@OpenRow" FilterChanged="@FilterTouched" Loading="@Loading" ColumnResizeMode="ResizeMode.None">
+                     Breakpoint="Breakpoint.Sm" SortMode="SortMode.Multiple" Filterable="false"
+                     Groupable="true" GroupExpanded="true" ShowColumnOptions="false" ShowMenuIcon="false" RowsPerPage="25"
+                     ChildRowContent="@(detail.Count > 0 ? DetailTemplate : null)" RowClass="report-row" RowClick="@OpenRow" Loading="@Loading" ColumnResizeMode="ResizeMode.None">
             <ToolBarContent>
-                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap" Class="report-toolbar">
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="report-toolbar-title">
-                        <MudIcon Icon="@Icons.Material.Outlined.TableView" Color="Color.Primary" />
-                        <MudText Typo="Typo.h6" HtmlTag="h2">Results</MudText>
-                        <MudChip T="string" Size="Size.Small" Color="Color.Primary" Variant="Variant.Text" Icon="@Icons.Material.Outlined.Tag">@VisibleCount of @Rows.Count</MudChip>
-                    </MudStack>
-                    <MudSpacer />
-                    <MudTextField T="string" Value="@search" ValueChanged="SearchChanged" Placeholder="Search all report columns" Variant="Variant.Outlined" Margin="Margin.Dense"
-                                  Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search" Immediate="true" DebounceInterval="250" Clearable="true"
-                                  Class="report-search" aria-label="Search results" />
-                    <MudStack Row="true" Spacing="1">
-                        @if (detail.Count > 0)
-                        {
-                            <MudTooltip Text="Expand or collapse all rows">
-                                <MudIconButton Icon="@(allExpanded ? Icons.Material.Outlined.UnfoldLess : Icons.Material.Outlined.UnfoldMore)" OnClick="ToggleAll" aria-label="Expand or collapse all rows" />
-                            </MudTooltip>
-                        }
-                        @if (FilterPanel is not null)
-                        {
-                            <MudBadge Content="@ActiveFilters" Visible="@(ActiveFilters > 0)" Color="Color.Primary" Overlap="true" Bordered="true">
-                                <MudButton Variant="@(filtersOpen ? Variant.Filled : Variant.Outlined)" Size="Size.Small" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FilterList"
-                                           EndIcon="@(filtersOpen ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)" OnClick="() => filtersOpen = !filtersOpen"
-                                           aria-expanded="@(filtersOpen ? "true" : "false")" aria-controls="report-filter-panel">Filters</MudButton>
-                            </MudBadge>
-                        }
-                        <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Custom.FileFormats.FileDocument" Disabled="@CannotExport" OnClick='() => SaveExport("csv")'>CSV</MudButton>
-                        <MudButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Success" StartIcon="@Icons.Custom.FileFormats.FileExcel" Disabled="@CannotExport" OnClick='() => SaveExport("xlsx")'>Excel</MudButton>
-                    </MudStack>
-                    @if (ViewBar is not null)
+                <div class="report-toolbar">
+                    <div class="report-toolbar-main">
+                        <div class="report-toolbar-title">
+                            <MudIcon Icon="@Icons.Material.Outlined.TableView" Color="Color.Primary" />
+                            <MudText Typo="Typo.h6" HtmlTag="h2">Results</MudText>
+                            <span class="report-count" role="status" aria-live="polite" aria-atomic="true">@VisibleCount of @Rows.Count</span>
+                        </div>
+                        <MudSpacer />
+                        <MudTextField T="string" Value="@search" ValueChanged="SearchChanged" Placeholder="Search all report columns" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search" Immediate="true" DebounceInterval="250" Clearable="true"
+                                      Class="report-search" aria-label="Search results" />
+                        <div class="report-actions">
+                            @if (detail.Count > 0)
+                            {
+                                <MudTooltip Text="Expand or collapse all rows">
+                                    <MudIconButton Icon="@(allExpanded ? Icons.Material.Outlined.UnfoldLess : Icons.Material.Outlined.UnfoldMore)" Size="Size.Medium" OnClick="ToggleAll" aria-label="Expand or collapse all rows" />
+                                </MudTooltip>
+                            }
+                            @Actions
+                            <MudMenu Label="Export" Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Medium" Disabled="@CannotExport"
+                                     StartIcon="@Icons.Material.Outlined.Download" EndIcon="@Icons.Material.Filled.ArrowDropDown" Class="report-export">
+                                <div class="report-export-note">
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">Exports all @VisibleCount filtered rows and @Columns.Count columns.</MudText>
+                                </div>
+                                <MudMenuItem OnClick='() => SaveExport("csv")'>CSV (.csv)</MudMenuItem>
+                                <MudMenuItem OnClick='() => SaveExport("xlsx")'>Excel (.xlsx)</MudMenuItem>
+                            </MudMenu>
+                        </div>
+                    </div>
+                    @if (Applied is not null)
                     {
-                        <div class="report-toolbar-row">@ViewBar</div>
+                        <div class="report-toolbar-row">@Applied</div>
                     }
-                    @if (FilterBar is not null)
+                    @if (ViewContext is not null)
                     {
-                        <div class="report-toolbar-row">@FilterBar</div>
+                        <div class="report-toolbar-row">@ViewContext</div>
                     }
-                    @if (FilterPanel is not null)
-                    {
-                        <MudCollapse Expanded="filtersOpen" Class="report-toolbar-row" id="report-filter-panel">
-                            <MudStack Spacing="2" Class="pb-2">@FilterPanel</MudStack>
-                        </MudCollapse>
-                    }
-                </MudStack>
+                </div>
             </ToolBarContent>
             <Columns>
                 @if (detail.Count > 0)
@@ -103,10 +98,18 @@
             <NoRecordsContent>
                 <MudStack AlignItems="AlignItems.Center" Class="pa-6">
                     <MudIcon Icon="@Icons.Material.Outlined.SearchOff" Size="Size.Large" Color="Color.Secondary" />
-                    <MudText Typo="Typo.body2">@(Runnable ? "No requests match this view." : "Select a runnable report or switch views.")</MudText>
+                    @if (Runnable)
+                    {
+                        <MudText Typo="Typo.body1">No requests match these filters.</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">Remove a filter above or clear them all.</MudText>
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.body2">Select a runnable report or switch views.</MudText>
+                    }
                 </MudStack>
             </NoRecordsContent>
-            <PagerContent><MudDataGridPager T="ReportGridRow" PageSizeOptions="@(new[] { 10, 25, 50 })" /></PagerContent>
+            <PagerContent><MudDataGridPager T="ReportGridRow" PageSizeOptions="@(new[] { 10, 25, 50, 100 })" /></PagerContent>
         </MudDataGrid>
         @if (Rows.Count > 0 && Totals.Length > 0)
         {
@@ -133,21 +136,21 @@
     [Parameter] public EventCallback<int> Open { get; set; }
     [Parameter] public EventCallback<IReadOnlyList<ReportRow>> VisibleChanged { get; set; }
     /// <summary>Report definition row in the grid toolbar: view preset, saved ACRS report, group by, definition summary.</summary>
-    [Parameter] public RenderFragment? ViewBar { get; set; }
-    /// <summary>Always-visible filter row in the grid toolbar (quick dates, active filter chips).</summary>
-    [Parameter] public RenderFragment? FilterBar { get; set; }
-    /// <summary>Field criteria, advanced filters and columns, expanded from the toolbar's Filters button.</summary>
-    [Parameter] public RenderFragment? FilterPanel { get; set; }
-    [Parameter] public int ActiveFilters { get; set; }
+    /// <summary>Toolbar buttons rendered after the search box and before Export (Filters, View, Layout).</summary>
+    [Parameter] public RenderFragment? Actions { get; set; }
+    /// <summary>Full-width toolbar row for applied-filter chips; rendered only when set.</summary>
+    [Parameter] public RenderFragment? Applied { get; set; }
+    /// <summary>Full-width toolbar row for saved-report info and warnings; rendered only when set.</summary>
+    [Parameter] public RenderFragment? ViewContext { get; set; }
 
     private const int GridColumnCount = 6;
     private MudDataGrid<ReportGridRow>? grid;
-    private List<ReportGridRow> items = [];
+    private List<ReportGridRow> all = [], items = [];
     private List<ReportColumn> gridColumns = [], detail = [];
     private IReadOnlyList<ReportRow>? builtFor;
     private string builtLayout = "";
     private string search = "", lastSignature = "";
-    private bool exporting, allExpanded, filtersOpen;
+    private bool exporting, allExpanded;
     private IExportBridge? ExportBridge => Services.GetService(typeof(IExportBridge)) as IExportBridge;
     private bool CannotExport => exporting || !Runnable || Columns.Count == 0 || Rows.Count == 0;
     private string Layout => string.Join(",", Columns.Select(x => x.Field)) + "|" + Group;
@@ -156,8 +159,13 @@
 
     protected override void OnParametersSet()
     {
+        var previous = search;
         search = Search ?? "";
-        if (ReferenceEquals(builtFor, Rows) && builtLayout == Layout) return;
+        if (ReferenceEquals(builtFor, Rows) && builtLayout == Layout)
+        {
+            if (previous != search) ApplySearch();
+            return;
+        }
         builtFor = Rows;
         if (builtLayout != Layout) allExpanded = false;
         builtLayout = Layout;
@@ -166,7 +174,7 @@
         if (grouped && gridColumns.All(x => x.Field != Group)) gridColumns.Add(new(Group));
         detail = Columns.Skip(GridColumnCount).Where(x => gridColumns.All(g => g.Field != x.Field)).ToList();
         var keys = Columns.Select(x => x.Field).Concat(gridColumns.Select(x => x.Field)).Distinct().ToList();
-        items = Rows.Select(row =>
+        all = Rows.Select(row =>
         {
             var item = new ReportGridRow(row);
             foreach (var key in keys)
@@ -183,6 +191,14 @@
             }
             return item;
         }).ToList();
+        ApplySearch();
+    }
+
+    // Quick search is applied here (not via the grid's QuickFilter) so it never depends on per-column filtering
+    // being enabled, and FilteredItems / Visible() stay exactly the rows the user sees.
+    private void ApplySearch()
+    {
+        items = search.Length == 0 ? all : all.Where(Quick).ToList();
         lastSignature = "";
     }
 
@@ -215,7 +231,6 @@
         row.Shown.Values.Any(value => value.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
         row.Id.ToString(CultureInfo.InvariantCulture).Contains(search, StringComparison.OrdinalIgnoreCase);
 
-    private void FilterTouched() { }
     private async Task OpenRow(DataGridRowClickEventArgs<ReportGridRow> args) => await Open.InvokeAsync(args.Item.Id);
 
     private async Task ToggleAll()

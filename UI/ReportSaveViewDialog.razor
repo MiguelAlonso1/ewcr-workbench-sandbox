@@ -1,0 +1,38 @@
+@namespace Workbench
+@using MudBlazor
+
+<MudDialog TitleClass="py-2 ps-4 pe-12" ContentClass="pt-1 pb-2 px-4" ActionsClass="px-4 pt-1 pb-3">
+    <TitleContent>
+        <MudText Typo="Typo.subtitle1" HtmlTag="h2" Class="font-weight-bold">Save view</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudStack Spacing="2">
+            <MudTextField T="string" @bind-Value="name" Label="View name" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="Enter a name"
+                          MaxLength="60" Immediate="true" AutoFocus="true" OnKeyDown="OnKey" />
+            @if (Replaces)
+            {
+                <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true">This replaces your saved view “@Replaced”.</MudAlert>
+            }
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Cancel</MudButton>
+        <MudButton OnClick="Submit" Color="Color.Primary" Variant="Variant.Filled" Disabled="@(name.Trim().Length == 0)">@(Replaces ? "Replace" : "Save")</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
+    [Parameter] public IReadOnlyList<string> Existing { get; set; } = [];
+    [Parameter] public string Name { get; set; } = "";
+
+    private string name = "";
+    protected override void OnInitialized() => name = Name ?? "";
+
+    private bool Replaces => Replaced is not null;
+    // The existing view's own name, so the warning names what is overwritten rather than echoing the typed casing.
+    private string? Replaced => name.Trim().Length == 0 ? null : Existing.FirstOrDefault(x => string.Equals(x, name.Trim(), StringComparison.OrdinalIgnoreCase));
+    private void Cancel() => Dialog.Cancel();
+    private void Submit() { if (name.Trim().Length > 0) Dialog.Close(DialogResult.Ok(name.Trim())); }
+    private void OnKey(KeyboardEventArgs e) { if (e.Key == "Enter") Submit(); }
+}

@@ -2,8 +2,14 @@
 @using System.Globalization
 @using System.Text.Json
 @using MudBlazor
+@using Microsoft.JSInterop
 @inject ISnackbar Snackbar
+@inject IDialogService Dialogs
 
+@* Scope anchor for Reports.razor.css (display: contents): CSS isolation only marks raw elements. *@
+<div class="reports-scope">
+@* True on phone-sized windows: the filter sheet then takes the full width. *@
+<MudHidden Breakpoint="Breakpoint.Xs" @bind-Hidden="phone" />
 <MudStack Spacing="3">
     <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
         <MudIcon Icon="@Icons.Material.Outlined.BarChart" Color="Color.Primary" Size="Size.Large" />
@@ -34,79 +40,60 @@
         {
             <MudProgressLinear Indeterminate="true" Color="Color.Primary" aria-label="Updating report" />
         }
-        @* Two tabs instead of one long page: the grid (with every control that defines and filters it in its toolbar) and the summary built from the same filtered rows.
+        @* Two tabs: the grid (view, filters and layout live in its toolbar) and the summary built from the same filtered rows.
            KeepPanelsAlive keeps the grid mounted so the summary always reflects its current filters. *@
         <MudTabs Outlined="true" Rounded="true" Border="true" ApplyEffectsToContainer="true" KeepPanelsAlive="true" TabPanelsClass="pa-0" @bind-ActivePanelIndex="tab">
             <MudTabPanel Text="Results" Icon="@Icons.Material.Outlined.TableView">
                 <SafeRegion Name="The results grid" ResetKey="@rows">
                     <ReportGrid Source="source" Data="Data" Rows="rows" Columns="columns" Sorts="sorts" Group="@group" Runnable="runnable" Loading="busy" Search="@search" SearchChanged="SearchChanged"
-                                Info="@ExportInfo()" Open="Open" VisibleChanged="GridVisibleChanged" ActiveFilters="@(criteria.Chips().Count() + filters.Count)">
-                        <ViewBar>
-                            <MudGrid Spacing="2">
-                                <MudItem xs="12" sm="6" md="4">
-                                    <MudSelect T="string" Label="View" Value="@preset" ValueChanged="ChangePreset" Variant="Variant.Outlined" Margin="Margin.Dense"
-                                               Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Visibility">
-                                        @foreach (var option in Presets)
+                                Info="@ExportInfo()" Open="Open" VisibleChanged="GridVisibleChanged" Applied="@AppliedRow()" ViewContext="@ContextRow()">
+                        <Actions>
+                            <MudBadge Content="@AppliedItems().Count" Visible="@(AppliedItems().Count > 0)" Color="Color.Primary" Overlap="true" Class="mr-1">
+                                <MudButton @ref="filtersButton" Variant="Variant.Outlined" Color="Color.Default" StartIcon="@Icons.Material.Outlined.FilterList" aria-haspopup="dialog"
+                                           aria-label="@(AppliedItems().Count > 0 ? $"Filters, {AppliedItems().Count} applied" : "Filters")" OnClick="OpenSheet">Filters</MudButton>
+                            </MudBadge>
+                            <MudMenu Label="@ViewLabel" StartIcon="@Icons.Material.Outlined.Visibility" EndIcon="@Icons.Material.Filled.ArrowDropDown" Variant="Variant.Outlined" Color="Color.Default"
+                                     AriaLabel="@($"View: {ViewLabel}")" MaxHeight="480" Class="mr-1">
+                                <MudText Typo="Typo.overline" Class="px-4 pt-1" role="presentation">Built-in</MudText>
+                                @foreach (var option in Presets)
+                                {
+                                    var name = option;
+                                    <MudMenuItem Icon="@(IsCurrentPreset(name) ? Icons.Material.Filled.Check : null)" OnClick="@(() => SwitchPreset(name))">@name</MudMenuItem>
+                                }
+                                @if (source.Saved.Count > 0)
+                                {
+                                    <MudDivider Class="my-1" />
+                                    <MudText Typo="Typo.overline" Class="px-4" role="presentation">Saved ACRS reports</MudText>
+                                    @foreach (var set in source.Saved.GroupBy(x => x.Type == "O" ? x.Org : x.Owner))
+                                    {
+                                        @foreach (var report in set)
                                         {
-                                            <MudSelectItem T="string" Value="@option">@option</MudSelectItem>
+                                            var id = report.Id;
+                                            <MudMenuItem Icon="@(viewName.Length == 0 && saved?.Id == id ? Icons.Material.Filled.Check : null)" OnClick="@(() => SwitchSaved(id))">@(string.IsNullOrWhiteSpace(set.Key) ? report.Name : $"{set.Key} · {report.Name}")</MudMenuItem>
                                         }
-                                    </MudSelect>
-                                </MudItem>
-                                <MudItem xs="12" sm="6" md="4">
-                                    <MudSelect T="int" Label="Saved ACRS report" Value="@(saved?.Id ?? 0)" ValueChanged="SelectSaved" Variant="Variant.Outlined" Margin="Margin.Dense"
-                                               Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Summarize">
-                                        <MudSelectItem T="int" Value="0">Select a report</MudSelectItem>
-                                        @foreach (var set in source.Saved.GroupBy(x => x.Type == "O" ? x.Org : x.Owner))
-                                        {
-                                            @foreach (var report in set)
-                                            {
-                                                <MudSelectItem T="int" Value="@report.Id">@(string.IsNullOrWhiteSpace(set.Key) ? report.Name : $"{set.Key} · {report.Name}")</MudSelectItem>
-                                            }
-                                        }
-                                    </MudSelect>
-                                </MudItem>
-                                <MudItem xs="12" sm="12" md="4">
-                                    <MudSelect T="string" Label="Group by" Value="@group" ValueChanged="ChangeGroup" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
-                                               Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.AccountTree">
-                                        <MudSelectItem T="string" Value="@string.Empty">None</MudSelectItem>
-                                        @foreach (var field in source.Fields.Values.OrderBy(x => x.Label))
-                                        {
-                                            <MudSelectItem T="string" Value="@field.Key">@field.Label</MudSelectItem>
-                                        }
-                                    </MudSelect>
-                                </MudItem>
-                            </MudGrid>
-                            @if (saved is not null)
-                            {
-                                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Wrap="Wrap.Wrap" Class="mt-2">
-                                    <MudIcon Icon="@Icons.Material.Outlined.Summarize" Size="Size.Small" Color="Color.Primary" aria-hidden="true" />
-                                    <MudText Typo="Typo.subtitle2">@saved.Name</MudText>
-                                    <MudText Typo="Typo.caption" Color="Color.Secondary">@saved.Owner @saved.Org · Last run @saved.Last.Split('T')[0] · @saved.Views views · @Definition()</MudText>
-                                </MudStack>
-                            }
-                            @if (warnings.Count > 0)
-                            {
-                                <MudExpansionPanels Outlined="true" Elevation="0" Dense="true" Class="mt-2">
-                                    <MudExpansionPanel Icon="@Icons.Material.Outlined.WarningAmber" Text="@($"{warnings.Count} unsupported definition parts{(!runnable ? " · Cannot run this report" : "")}")">
-                                        @foreach (var warning in warnings)
-                                        {
-                                            <MudText Typo="Typo.body2">@warning</MudText>
-                                        }
-                                    </MudExpansionPanel>
-                                </MudExpansionPanels>
-                            }
-                        </ViewBar>
-                        <FilterBar><ReportFilters Source="source" Criteria="criteria" Changed="Recompute" /></FilterBar>
-                        <FilterPanel>
-                            <ReportFilters Source="source" Criteria="criteria" Changed="Recompute" Fields="true" />
-                            <ReportBuilder Source="source" Filters="filters" Columns="columns" Views="views" ViewName="@viewName" Changed="Recompute" SaveView="SaveView" LoadView="LoadView" />
-                        </FilterPanel>
+                                    }
+                                }
+                                @if (views.Count > 0)
+                                {
+                                    <MudDivider Class="my-1" />
+                                    <MudText Typo="Typo.overline" Class="px-4" role="presentation">My views</MudText>
+                                    @foreach (var view in views)
+                                    {
+                                        var local = view;
+                                        <MudMenuItem Icon="@(viewName == local.Name ? Icons.Material.Filled.Check : null)" OnClick="@(() => SwitchLocal(local))">@local.Name</MudMenuItem>
+                                    }
+                                }
+                                <MudDivider Class="my-1" />
+                                <MudMenuItem Icon="@Icons.Material.Outlined.SaveAs" OnClick="SaveViewDialog">Save current view…</MudMenuItem>
+                            </MudMenu>
+                            <MudButton Variant="Variant.Outlined" Color="Color.Default" StartIcon="@Icons.Material.Outlined.ViewColumn" aria-haspopup="dialog" OnClick="OpenLayout">Layout</MudButton>
+                        </Actions>
                     </ReportGrid>
                 </SafeRegion>
             </MudTabPanel>
             <MudTabPanel Text="Summary" Icon="@Icons.Material.Outlined.Insights">
                 <MudStack Spacing="3" Class="pa-3">
-                    <MudText Typo="Typo.caption" Color="Color.Secondary">Metrics and charts for the @visible.Count rows that match the Results tab's view and filters.</MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">Metrics and charts for the @visible.Count rows in “@ViewLabel”@(AppliedItems().Count > 0 ? $" with {AppliedItems().Count} filter{(AppliedItems().Count == 1 ? "" : "s")}" : "").</MudText>
                 @if (busy)
                 {
                     <MudGrid Spacing="2">
@@ -128,12 +115,39 @@
                 </MudStack>
             </MudTabPanel>
         </MudTabs>
+        @* Temporary end-anchored drawer; Reports renders inside Shell's MudLayout so it works here. Live apply: every change recomputes immediately. *@
+        <MudDrawer Open="sheetOpen" OpenChanged="SheetOpenChanged" Anchor="Anchor.End" Variant="DrawerVariant.Temporary" Width="@(phone ? "100%" : "420px")" Elevation="16" Class="report-sheet" aria-label="Filters sheet">
+            @* Contents exist only while open, so nothing off screen stays in the tab order or the accessibility tree (APG modal dialog). *@
+            @if (sheetOpen)
+            {
+            <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="report-sheet-title" @onkeydown="SheetKey">
+                <div class="sheet-header">
+                    <MudText Typo="Typo.h6" HtmlTag="h2" id="report-sheet-title">Filters</MudText>
+                    <MudSpacer />
+                    <MudIconButton @ref="closeButton" Icon="@Icons.Material.Filled.Close" aria-label="Close filters" title="Close filters" OnClick="CloseSheet" />
+                </div>
+                <div class="sheet-body">
+                    <MudStack Spacing="3">
+                        <ReportFilters Source="source" Criteria="criteria" Changed="Recompute" />
+                        <MudDivider />
+                        <ReportConditions Source="source" Filters="filters" Changed="Recompute" />
+                    </MudStack>
+                </div>
+                <div class="sheet-footer">
+                    <MudButton Variant="Variant.Text" Color="Color.Default" OnClick="ClearAll">Clear all</MudButton>
+                    <MudSpacer />
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CloseSheet">Show @visible.Count results</MudButton>
+                </div>
+            </div>
+            }
+        </MudDrawer>
     }
     else if (notice.Length > 0)
     {
         <MudAlert Severity="Severity.Warning" Icon="@Icons.Material.Outlined.ErrorOutline">@notice</MudAlert>
     }
 </MudStack>
+</div>
 
 @code {
     [Parameter, EditorRequired] public Requests Data { get; set; } = default!;
@@ -153,8 +167,12 @@
     private IReadOnlyList<ReportRow> visible = [];
     private List<ReportView> views = [];
     private string search = "", group = "", viewName = "", preset = "All requests", notice = "", viewPath = "";
-    private bool loading = true, busy, runnable = true;
+    private bool loading = true, busy, runnable = true, sheetOpen;
     private int tab;
+    private MudButton? filtersButton;
+
+    private string ViewLabel => viewName.Length > 0 ? viewName : saved?.Name ?? preset;
+    private bool IsCurrentPreset(string name) => viewName.Length == 0 && saved is null && preset == name;
 
     protected override async Task OnInitializedAsync()
     {
@@ -183,8 +201,140 @@
         finally { loading = false; }
     }
 
-    private ReportExportInfo ExportInfo() => new(saved?.Name ?? preset, Definition(),
-        string.Join("; ", filters.Select(Describe).Concat(criteria.Chips().Select(x => x.Text))));
+    // ---- Applied filters (search + filter-sheet criteria + more conditions) ----
+
+    private IReadOnlyList<AppliedFilter> AppliedItems() => source is null ? [] : ReportApplied.Build(criteria, filters, search, Describe);
+
+    private bool Dirty => ReportApplied.IsDirty(criteria, filters, search);
+
+    private RenderFragment? AppliedRow()
+    {
+        var items = AppliedItems();
+        if (items.Count == 0) return null;
+        return @<MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Spacing="1" role="group" aria-label="Applied filters">
+            @foreach (var item in items)
+            {
+                var key = item.Key;
+                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" OnClose="@(_ => RemoveApplied(key))" aria-label="@($"Remove filter: {item.Text}")">@item.Text</MudChip>
+            }
+            <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="ClearAll">Clear all</MudButton>
+        </MudStack>;
+    }
+
+    private RenderFragment? ContextRow()
+    {
+        if (saved is null && warnings.Count == 0) return null;
+        return @<MudStack Spacing="1">
+            @if (saved is not null)
+            {
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Wrap="Wrap.Wrap">
+                    <MudIcon Icon="@Icons.Material.Outlined.Summarize" Size="Size.Small" Color="Color.Primary" aria-hidden="true" />
+                    <MudText Typo="Typo.subtitle2">@saved.Name</MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">@saved.Owner @saved.Org · Last run @saved.Last.Split('T')[0] · @saved.Views views · @Definition()</MudText>
+                </MudStack>
+            }
+            @if (warnings.Count > 0)
+            {
+                <MudExpansionPanels Outlined="true" Elevation="0" Dense="true">
+                    <MudExpansionPanel Icon="@Icons.Material.Outlined.WarningAmber" Text="@($"{warnings.Count} unsupported definition parts{(!runnable ? " · Cannot run this report" : "")}")">
+                        @foreach (var warning in warnings)
+                        {
+                            <MudText Typo="Typo.body2">@warning</MudText>
+                        }
+                    </MudExpansionPanel>
+                </MudExpansionPanels>
+            }
+        </MudStack>;
+    }
+
+    private async Task RemoveApplied(string key)
+    {
+        ReportApplied.Remove(key, criteria, filters, ref search);
+        await Recompute();
+    }
+
+    private async Task ClearAll()
+    {
+        ReportApplied.ClearAll(criteria, filters, ref search);
+        await Recompute();
+    }
+
+    // ---- Filter sheet ----
+
+    private bool phone, focusSheet;
+    private MudIconButton? closeButton;
+    private void OpenSheet() { sheetOpen = true; focusSheet = true; }
+    private async Task CloseSheet() => await SheetOpenChanged(false);
+    private async Task SheetKey(KeyboardEventArgs e) { if (e.Key == "Escape") await CloseSheet(); }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Move focus into the sheet when it opens, so keyboard and screen-reader users land in it (APG dialog pattern).
+        if (!focusSheet || closeButton is null) return;
+        focusSheet = false;
+        try { await closeButton.FocusAsync(); } catch (Exception ex) when (ex is JSException or InvalidOperationException or TaskCanceledException) { }
+    }
+
+    private async Task SheetOpenChanged(bool open)
+    {
+        var closing = sheetOpen && !open;
+        sheetOpen = open;
+        if (closing && filtersButton is not null)
+        {
+            await InvokeAsync(StateHasChanged);
+            try { await filtersButton.FocusAsync(); } catch (Exception ex) when (ex is JSException or InvalidOperationException or TaskCanceledException) { }
+        }
+    }
+
+    // ---- Layout and view switching ----
+
+    private async Task OpenLayout()
+    {
+        var parameters = new DialogParameters { ["Source"] = source, ["Columns"] = columns.ToList(), ["Group"] = group };
+        var reference = await Dialogs.ShowAsync<ReportLayoutDialog>("Layout", parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        var result = await reference.Result;
+        if (result is { Canceled: false, Data: ReportLayout layout })
+        {
+            columns = [.. layout.Columns];
+            group = layout.Group ?? "";
+            await Recompute();
+        }
+    }
+
+    private async Task<bool> ConfirmSwitch()
+    {
+        if (!Dirty) return true;
+        var answer = await Dialogs.ShowMessageBoxAsync("Switch view?", "Your current filters will be replaced by the view's own.", yesText: "Switch view", cancelText: "Keep my filters");
+        return answer == true;
+    }
+
+    private async Task SwitchPreset(string name)
+    {
+        if (!await ConfirmSwitch()) return;
+        await ChangePreset(name);
+    }
+
+    private async Task SwitchSaved(int id)
+    {
+        if (!await ConfirmSwitch()) return;
+        await SelectSaved(id);
+    }
+
+    private async Task SwitchLocal(ReportView view)
+    {
+        if (!await ConfirmSwitch()) return;
+        await LoadView(view);
+    }
+
+    private async Task SaveViewDialog()
+    {
+        var parameters = new DialogParameters { ["Existing"] = (IReadOnlyList<string>)views.Select(x => x.Name).ToList(), ["Name"] = viewName };
+        var reference = await Dialogs.ShowAsync<ReportSaveViewDialog>("Save view", parameters, new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true });
+        var result = await reference.Result;
+        if (result is { Canceled: false, Data: string name }) await SaveView(name);
+    }
+
+    private ReportExportInfo ExportInfo() => new(ViewLabel, Definition(), string.Join("; ", AppliedItems().Select(x => x.Text)));
     private string Describe(ReportFilter filter) => $"{source!.Fields[filter.Field].Label} {filter.Operation} {filter.Value}".TrimEnd();
     private string Definition()
     {
@@ -202,13 +352,13 @@
     }
     private Task SearchChanged(string? value) { search = value ?? ""; return Task.CompletedTask; }
     private void GridVisibleChanged(IReadOnlyList<ReportRow> value) { visible = value; }
-    private async Task ChangeGroup(string? value) { group = value ?? ""; await Recompute(); }
     private async Task ChangePreset(string value) { preset = value ?? "All requests"; await ApplyPreset(); }
 
     private async Task ApplyPreset()
     {
         criteria.Clear();
         saved = null;
+        viewName = "";
         filters = [];
         definitionFilters = [];
         sorts = [];
@@ -243,6 +393,7 @@
     {
         criteria.Clear();
         saved = source!.Saved.First(x => x.Id == id);
+        viewName = "";
         columns = [];
         sorts = [];
         warnings = [];

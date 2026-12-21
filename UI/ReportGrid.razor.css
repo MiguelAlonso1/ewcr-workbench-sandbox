@@ -1,25 +1,36 @@
 .report-grid-scope { min-width: 0; }
 .report-grid-scope ::deep .report-grid { min-width: 0; overflow: hidden; }
 .report-grid-scope ::deep .mud-table .mud-toolbar.mud-table-toolbar { height: auto; min-height: 64px; flex-wrap: wrap; padding-block: .25rem; position: static; }
-.report-grid-scope ::deep .report-toolbar { width: 100%; padding-block: .5rem; }
-.report-grid-scope ::deep .report-toolbar-title { flex: 0 0 auto; }
+
+/* Toolbar: row 1 (title, count, search, actions), then optional full-width rows for applied chips and context. */
+.report-grid-scope ::deep .report-toolbar { display: flex; flex-direction: column; gap: .5rem; width: 100%; min-width: 0; padding-block: .5rem; }
+.report-grid-scope ::deep .report-toolbar-main { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; min-width: 0; }
+.report-grid-scope ::deep .report-toolbar-title { display: flex; align-items: center; gap: .5rem; flex: 0 0 auto; }
+.report-grid-scope ::deep .report-count { color: var(--mud-palette-text-secondary); font-size: .875rem; white-space: nowrap; }
 .report-grid-scope ::deep .report-search { flex: 1 1 14rem; max-width: 24rem; min-width: 12rem; }
+.report-grid-scope ::deep .report-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+/* WCAG 2.5.8: toolbar targets are at least 24x24 CSS px (36 px here). */
+.report-grid-scope ::deep .report-actions .mud-button-root,
+.report-grid-scope ::deep .report-actions .mud-icon-button { min-height: 2.25rem; min-width: 2.25rem; }
+.report-grid-scope ::deep .report-toolbar-row { width: 100%; min-width: 0; }
+.report-export-note { padding: .25rem 1rem .5rem; max-width: 18rem; }
+
 .report-grid-scope ::deep .report-row { cursor: pointer; }
 .report-grid-scope ::deep .report-cell { overflow-wrap: anywhere; }
 .report-grid-scope ::deep .report-detail { background: var(--mud-palette-background-gray); }
 .report-grid-scope ::deep .report-detail-field { min-width: 0; overflow-wrap: anywhere; }
 .report-grid-scope ::deep .mud-table-pagination { flex-wrap: wrap; }
 .report-grid-scope ::deep .report-total { border-top: 1px solid var(--mud-palette-lines-default); }
+
+/* Narrow widths (reflow down to 320 px): search takes its own full-width line, actions wrap beneath it. */
 @media (max-width: 600px) {
-    .report-grid-scope ::deep .report-search { max-width: none; min-width: 0; flex-basis: 100%; }
+    .report-grid-scope ::deep .report-search { max-width: none; min-width: 0; flex-basis: 100%; order: 2; }
+    .report-grid-scope ::deep .report-actions { order: 3; }
 }
 
 /* EWCR numbers are links: underline + trailing open icon so they read as clickable. */
 .report-grid-scope ::deep .ewcr-link { display: inline-flex; align-items: center; gap: .25rem; cursor: pointer; }
 .report-grid-scope ::deep .ewcr-link .mud-icon-root { font-size: 1rem; }
-
-/* Filters live in the grid toolbar: a full-width row under the title, search and export controls. */
-.report-grid-scope ::deep .report-toolbar-row { flex: 1 1 100%; min-width: 0; }
 
 /* Screen-reader-only text (names the expand column, which has no visible header). */
 .report-grid-scope ::deep .visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -1,0 +1,34 @@
+.reports-scope {
+    display: contents;
+}
+
+.reports-scope ::deep .report-sheet .sheet {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+
+.reports-scope ::deep .report-sheet .sheet-header {
+    display: flex;
+    align-items: center;
+    padding: 12px 8px 12px 20px;
+    border-bottom: 1px solid var(--mud-palette-lines-default);
+}
+
+.reports-scope ::deep .report-sheet .sheet-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 16px 20px;
+}
+
+.reports-scope ::deep .report-sheet .sheet-footer {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-top: 1px solid var(--mud-palette-lines-default);
+    background: var(--mud-palette-surface);
+}

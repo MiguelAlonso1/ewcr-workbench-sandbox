@@ -1,54 +1,48 @@
 @namespace Workbench
 @using MudBlazor
 
-@* Rendered inside the results grid's toolbar (ReportGrid): Bar = quick dates, active chips and reset; Fields = the per-field criteria. *@
+@* Body of the Reports filter side sheet. The page renders the applied-filter chips itself. *@
 <div class="report-filters-scope">
-    @if (Fields)
-    {
-        <MudGrid Spacing="2" Class="report-filters">
-            <MudItem xs="12" sm="6" md="4" lg="3">
-                <MudTextField T="string" Label="EWCR number(s)" Placeholder="e.g. 90001, 90002" Value="@Criteria.Ewcr" ValueChanged="EwcrChanged" Immediate="true" DebounceInterval="350"
-                              Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Tag" />
-            </MudItem>
-            <MudItem xs="12" sm="6" md="4" lg="3">@Multi("System", Icons.Material.Outlined.Dns, "SYSTEM", Criteria.Systems, v => Criteria.Systems = v)</MudItem>
-            <MudItem xs="12" sm="6" md="4" lg="3">@Multi("Status", Icons.Material.Outlined.Flag, "STATUS", Criteria.Statuses, v => Criteria.Statuses = v)</MudItem>
-            <MudItem xs="12" sm="6" md="4" lg="3">@Multi("Developer", Icons.Material.Outlined.Code, "PROGRAMMER", Criteria.Developers, v => Criteria.Developers = v)</MudItem>
-            <MudItem xs="12" sm="6" md="4" lg="3">@Multi("Peer reviewer", Icons.Material.Outlined.RateReview, "PGMRPEER", Criteria.Peers, v => Criteria.Peers = v)</MudItem>
-            <MudItem xs="12" sm="6" md="4" lg="3">@Multi("Environment", Icons.Material.Outlined.Layers, "ENVIRONMENT", Criteria.Environments, v => Criteria.Environments = v)</MudItem>
-            <MudItem xs="12" sm="6" md="4" lg="3">@Multi("Current role", Icons.Material.Outlined.Badge, "CURRENTROLE", Criteria.Roles, v => Criteria.Roles = v)</MudItem>
-            <MudItem xs="12" sm="6" md="4" lg="3">
-                <MudDateRangePicker Label="Target date range" DateRange="@Range" DateRangeChanged="RangeChanged" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
-                                    Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.DateRange" />
-            </MudItem>
-        </MudGrid>
-    }
-    else
-    {
-        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Wrap="Wrap.Wrap" Class="report-active">
-            <MudChipSet T="string" SelectionMode="SelectionMode.SingleSelection" CheckMark="true" SelectedValue="@Criteria.Quick" SelectedValueChanged="QuickChanged" aria-label="Quick target date presets">
+    <section role="group" aria-labelledby="rf-date-h" class="report-filter-group">
+        <MudText Typo="Typo.subtitle2" HtmlTag="h3" id="rf-date-h" Class="report-filter-heading">Target date</MudText>
+        <MudStack Spacing="2">
+            <MudChipSet T="string" SelectionMode="SelectionMode.SingleSelection" CheckMark="true" SelectedValue="@Criteria.Quick" SelectedValueChanged="QuickChanged" aria-label="Target date presets">
                 @foreach (var preset in ReportCriteria.QuickDates)
                 {
-                    <MudChip T="string" Value="@preset.Key" Text="@preset.Label" Icon="@QuickIcon(preset.Key)" Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Small" />
+                    <MudChip T="string" Value="@preset.Key" Text="@preset.Label" Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Medium" />
                 }
             </MudChipSet>
-            @foreach (var chip in Criteria.Chips().Where(x => x.Key != "quick"))
-            {
-                <MudChip T="string" @key="chip.Key" Size="Size.Small" Color="Color.Primary" Variant="Variant.Filled" OnClose="@(_ => Remove(chip.Key))">@chip.Text</MudChip>
-            }
-            @if (Criteria.Any)
-            {
-                <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Outlined.FilterAltOff" OnClick="Reset">Reset filters</MudButton>
-            }
+            <MudDateRangePicker Label="Custom range" DateRange="@Range" DateRangeChanged="RangeChanged" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" />
         </MudStack>
-    }
+    </section>
+
+    <section role="group" aria-labelledby="rf-request-h" class="report-filter-group">
+        <MudText Typo="Typo.subtitle2" HtmlTag="h3" id="rf-request-h" Class="report-filter-heading">Request</MudText>
+        <MudGrid Spacing="2">
+            <MudItem xs="12">
+                <MudTextField T="string" Label="EWCR number(s)" Placeholder="e.g. 90001, 90002" Value="@Criteria.Ewcr" ValueChanged="EwcrChanged" Immediate="true" DebounceInterval="350"
+                              Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" />
+            </MudItem>
+            <MudItem xs="12">@Multi("System", "SYSTEM", Criteria.Systems, v => Criteria.Systems = v)</MudItem>
+            <MudItem xs="12">@Multi("Status", "STATUS", Criteria.Statuses, v => Criteria.Statuses = v)</MudItem>
+            <MudItem xs="12">@Multi("Environment", "ENVIRONMENT", Criteria.Environments, v => Criteria.Environments = v)</MudItem>
+        </MudGrid>
+    </section>
+
+    <section role="group" aria-labelledby="rf-people-h" class="report-filter-group">
+        <MudText Typo="Typo.subtitle2" HtmlTag="h3" id="rf-people-h" Class="report-filter-heading">People</MudText>
+        <MudGrid Spacing="2">
+            <MudItem xs="12">@Multi("Programmer", "PROGRAMMER", Criteria.Developers, v => Criteria.Developers = v)</MudItem>
+            <MudItem xs="12">@Multi("Peer reviewer", "PGMRPEER", Criteria.Peers, v => Criteria.Peers = v)</MudItem>
+            <MudItem xs="12">@Multi("Current role", "CURRENTROLE", Criteria.Roles, v => Criteria.Roles = v)</MudItem>
+        </MudGrid>
+    </section>
 </div>
 
 @code {
     [Parameter, EditorRequired] public ReportData Source { get; set; } = default!;
     [Parameter, EditorRequired] public ReportCriteria Criteria { get; set; } = default!;
     [Parameter] public EventCallback Changed { get; set; }
-    /// <summary>True: the field criteria; false: the toolbar bar with quick dates, active chips and reset.</summary>
-    [Parameter] public bool Fields { get; set; }
 
     private readonly Dictionary<string, string[]> options = new();
     private ReportData? optionsFor;
@@ -67,14 +61,10 @@
     }
 
     private DateRange? Range => Criteria.From.HasValue || Criteria.To.HasValue ? new(Criteria.From, Criteria.To) : null;
-    private static string QuickIcon(string key) => key switch
-    {
-        "overdue" => Icons.Material.Outlined.EventBusy, "next7" => Icons.Material.Outlined.Schedule, _ => Icons.Material.Outlined.CalendarMonth
-    };
 
-    private RenderFragment Multi(string label, string icon, string key, IEnumerable<string> selected, Action<IEnumerable<string>> set) =>
+    private RenderFragment Multi(string label, string key, IEnumerable<string> selected, Action<IEnumerable<string>> set) =>
         @<MudSelect T="string" Label="@label" MultiSelection="true" SelectedValues="@((selected ?? []).ToList())" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
-                    Adornment="Adornment.Start" AdornmentIcon="@icon" AnchorOrigin="Origin.BottomCenter" ToStringFunc="@(x => x)"
+                    AnchorOrigin="Origin.BottomCenter" ToStringFunc="@(x => x)"
                     MultiSelectionTextFunc="@(values => values is null || !values.Any() ? "" : values.Count() == 1 ? values.First() : $"{values.Count()} selected")"
                     SelectedValuesChanged="@((IReadOnlyCollection<string> values) => Pick(set, values))">
             @foreach (var option in options.GetValueOrDefault(key, []))
@@ -87,6 +77,4 @@
     private async Task EwcrChanged(string? value) { Criteria.Ewcr = value ?? ""; await Changed.InvokeAsync(); }
     private async Task QuickChanged(string? value) { Criteria.Quick = value ?? ""; await Changed.InvokeAsync(); }
     private async Task RangeChanged(DateRange? range) { Criteria.From = range?.Start; Criteria.To = range?.End; await Changed.InvokeAsync(); }
-    private async Task Remove(string key) { Criteria.Remove(key); await Changed.InvokeAsync(); }
-    private async Task Reset() { Criteria.Clear(); await Changed.InvokeAsync(); }
 }

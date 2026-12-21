@@ -1,0 +1,104 @@
+@namespace Workbench
+@using System.Globalization
+@using MudBlazor
+
+<div class="report-conditions-scope">
+    <section role="group" aria-labelledby="rc-h">
+        <MudText Typo="Typo.subtitle2" HtmlTag="h3" id="rc-h">More conditions</MudText>
+        <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mb-2">Filter on any report field.</MudText>
+        <MudGrid Spacing="2">
+            <MudItem xs="12">
+                <MudSelect @ref="fieldSelect" Margin="Margin.Dense" T="string" Label="Field" @bind-Value="filterField" @bind-Value:after="ResetOperator" Variant="Variant.Outlined" Dense="true">
+                    @foreach (var field in Source.Fields.Values.OrderBy(x => x.Label))
+                    {
+                        <MudSelectItem T="string" Value="@field.Key">@field.Label</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12">
+                <MudSelect Margin="Margin.Dense" T="string" Label="Operator" @bind-Value="operation" Variant="Variant.Outlined" Dense="true">
+                    @foreach (var op in Operators())
+                    {
+                        <MudSelectItem T="string" Value="@op">@op</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            @if (operation is not ("next 7 days" or "is blank"))
+            {
+                <MudItem xs="12">
+                    @if (Source.Fields[filterField].Type == "B")
+                    {
+                        <MudSelect Margin="Margin.Dense" T="string" Label="Value" @bind-Value="filterValue" Variant="Variant.Outlined" Dense="true">
+                            <MudSelectItem T="string" Value="@Yes">Yes</MudSelectItem>
+                            <MudSelectItem T="string" Value="@No">No</MudSelectItem>
+                        </MudSelect>
+                    }
+                    else if (Source.Fields[filterField].Type == "D")
+                    {
+                        <MudDatePicker Margin="Margin.Dense" Label="Value" Date="@ParseDate(filterValue)" DateChanged="date => filterValue = FormatDate(date)" Variant="Variant.Outlined" />
+                    }
+                    else if (Source.Fields[filterField].Type is "I" or "R")
+                    {
+                        <MudNumericField Margin="Margin.Dense" T="double?" Label="Value" Value="@ParseNumber(filterValue)" ValueChanged="value => filterValue = value?.ToString(CultureInfo.InvariantCulture) ?? string.Empty" Variant="Variant.Outlined" />
+                    }
+                    else
+                    {
+                        <MudTextField Margin="Margin.Dense" T="string" Label="Value" @bind-Value="filterValue" Variant="Variant.Outlined" Immediate="true" />
+                    }
+                </MudItem>
+            }
+            <MudItem xs="12">
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="AddFilter" Disabled="@(!CanAdd)">Add condition</MudButton>
+            </MudItem>
+        </MudGrid>
+
+        @if (Filters.Count > 0)
+        {
+            <MudList T="string" Dense="true" Class="mt-2" aria-label="Current conditions">
+                @foreach (var filter in Filters.ToList())
+                {
+                    <MudListItem T="string" @key="filter" Class="py-0">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                            <MudText Typo="Typo.body2" Class="report-condition-text">@Describe(filter)</MudText>
+                            <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" OnClick="() => RemoveFilter(filter)" aria-label="@($"Remove condition: {Describe(filter)}")" />
+                        </MudStack>
+                    </MudListItem>
+                }
+            </MudList>
+        }
+    </section>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ReportData Source { get; set; } = default!;
+    [Parameter, EditorRequired] public List<ReportFilter> Filters { get; set; } = [];
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private const string Yes = "Yes", No = "No";
+    private string filterField = "STATUS", filterValue = "", operation = "contains";
+    private MudSelect<string>? fieldSelect;
+
+    // Add stays available only when the condition is complete, so no warning toast is needed.
+    private bool CanAdd => filterValue.Length > 0 || operation is "is blank" or "next 7 days";
+
+    private string Describe(ReportFilter filter) => $"{Source.Fields[filter.Field].Label} {filter.Operation} {filter.Value}".TrimEnd();
+    private IEnumerable<string> Operators() => Source.Fields[filterField].Type switch
+    {
+        "D" => ["equals", "from", "through", "next 7 days", "is blank"], "I" or "R" => ["equals", "at least", "at most", "is blank"],
+        "B" => ["equals", "is blank"], _ => ["contains", "equals", "in list", "is blank"]
+    };
+    private void ResetOperator() { operation = Operators().First(); filterValue = Source.Fields[filterField].Type == "B" ? "Yes" : ""; }
+    private static DateTime? ParseDate(string? value) => DateTime.TryParse(value, CultureInfo.InvariantCulture, out var date) ? date : null;
+    private static string FormatDate(DateTime? value) => value?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "";
+    private static double? ParseNumber(string? value) => double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : null;
+
+    private async Task AddFilter()
+    {
+        if (!CanAdd) return;
+        Filters.Add(new(filterField, operation, filterValue));
+        filterValue = Source.Fields[filterField].Type == "B" ? "Yes" : "";
+        await Changed.InvokeAsync();
+        if (fieldSelect is not null) await fieldSelect.FocusAsync();
+    }
+    private async Task RemoveFilter(ReportFilter filter) { Filters.Remove(filter); await Changed.InvokeAsync(); }
+}

@@ -1,0 +1,105 @@
+@namespace Workbench
+@using MudBlazor
+
+<MudDialog TitleClass="py-2 ps-4 pe-12" ContentClass="pt-1 pb-2 px-4" ActionsClass="px-4 pt-1 pb-3">
+    <TitleContent>
+        <MudText Typo="Typo.subtitle1" HtmlTag="h2" Class="font-weight-bold">Report layout</MudText>
+    </TitleContent>
+    <DialogContent>
+        <div class="report-layout-scope">
+            <MudStack Spacing="3">
+                <MudSelect T="string" Label="Group rows by" @bind-Value="group" Variant="Variant.Outlined" Margin="Margin.Dense">
+                    <MudSelectItem T="string" Value="@string.Empty">None</MudSelectItem>
+                    @foreach (var field in Source.Fields.Values.OrderBy(x => x.Label))
+                    {
+                        <MudSelectItem T="string" Value="@field.Key">@field.Label</MudSelectItem>
+                    }
+                </MudSelect>
+
+                <section role="group" aria-labelledby="rl-cols-h">
+                    <MudText Typo="Typo.subtitle2" HtmlTag="h3" id="rl-cols-h">Columns (@columns.Count)</MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mb-2">The first six columns show in the grid. The others show in each row's detail view.</MudText>
+                    <MudStack Class="report-layout-selected" Spacing="1">
+                        @foreach (var col in columns.ToList())
+                        {
+                            var label = Source.Fields[col.Field].Label;
+                            <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Spacing="1" @key="col.Field">
+                                <MudText Typo="Typo.body2" Class="report-column-name">@label</MudText>
+                                <MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" Size="Size.Small" Disabled="@(columns.IndexOf(col) == 0)" OnClick="() => Move(col, -1)" aria-label="@($"Move {label} up")" />
+                                <MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" Size="Size.Small" Disabled="@(columns.IndexOf(col) == columns.Count - 1)" OnClick="() => Move(col, 1)" aria-label="@($"Move {label} down")" />
+                                <MudNumericField Margin="Margin.Dense" T="int" Label="Excel column width" HelperText="Used only in Excel exports." Min="60" Max="900" Value="@col.Width" ValueChanged="width => Resize(col, width)" Class="report-column-width" />
+                                <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" Disabled="@(columns.Count <= 1)" OnClick="() => Toggle(col.Field)" aria-label="@($"Remove {label} column")" />
+                            </MudStack>
+                        }
+                    </MudStack>
+                </section>
+
+                <section role="group" aria-labelledby="rl-add-h">
+                    <MudText Typo="Typo.subtitle2" HtmlTag="h3" id="rl-add-h" Class="mb-1">Add or remove fields</MudText>
+                    <MudTextField Margin="Margin.Dense" T="string" Label="Search fields" @bind-Value="fieldSearch" Immediate="true" Variant="Variant.Outlined" Clearable="true" Class="mb-2" />
+                    <div class="report-layout-catalog">
+                        @foreach (var set in Source.Fields.Values.Where(x => x.Label.Contains(fieldSearch ?? "", StringComparison.OrdinalIgnoreCase)).GroupBy(x => x.Group))
+                        {
+                            <MudText Typo="Typo.subtitle2" HtmlTag="h4">@GroupName(set.Key)</MudText>
+                            <MudGrid Spacing="0">
+                                @foreach (var field in set)
+                                {
+                                    <MudItem xs="12" sm="6">
+                                        <MudCheckBox T="bool" Label="@field.Label" Value="@columns.Any(x => x.Field == field.Key)" ValueChanged="_ => Toggle(field.Key)" Dense="true" />
+                                    </MudItem>
+                                }
+                            </MudGrid>
+                        }
+                    </div>
+                </section>
+            </MudStack>
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Cancel</MudButton>
+        <MudButton OnClick="Apply" Color="Color.Primary" Variant="Variant.Filled" Disabled="@(columns.Count == 0)">Apply</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
+    [Parameter, EditorRequired] public ReportData Source { get; set; } = default!;
+    [Parameter, EditorRequired] public List<ReportColumn> Columns { get; set; } = [];
+    [Parameter] public string Group { get; set; } = "";
+
+    private List<ReportColumn> columns = [];
+    private string group = "", fieldSearch = "";
+
+    protected override void OnInitialized()
+    {
+        columns = (Columns ?? []).Where(x => Source.Fields.ContainsKey(x.Field)).ToList();
+        group = Source.Fields.ContainsKey(Group ?? "") ? Group! : "";
+    }
+
+    private void Toggle(string field)
+    {
+        var existing = columns.FirstOrDefault(x => x.Field == field);
+        if (existing is null) columns.Add(new(field));
+        else if (columns.Count > 1) columns.Remove(existing);
+    }
+    private void Move(ReportColumn col, int delta)
+    {
+        var index = columns.IndexOf(col);
+        var next = index + delta;
+        if (index < 0 || next < 0 || next >= columns.Count) return;
+        (columns[index], columns[next]) = (columns[next], columns[index]);
+    }
+    private void Resize(ReportColumn col, int width)
+    {
+        var index = columns.IndexOf(col);
+        if (index >= 0) columns[index] = col with { Width = Math.Clamp(width, 60, 900) };
+    }
+    private void Cancel() => Dialog.Cancel();
+    private void Apply() { if (columns.Count > 0) Dialog.Close(DialogResult.Ok(new ReportLayout(columns.ToList(), group ?? ""))); }
+
+    private static string GroupName(string key) => key switch
+    {
+        "H" => "Overview", "D" => "Development", "B" => "Contributors", "I" => "Impacts", "R" => "Release and due dates",
+        "C" => "Calculated", "S" => "Stage", "T" => "Testing", "U" => "UAT", "P" => "Deployment", "W" => "Workaround", _ => "Other"
+    };
+}

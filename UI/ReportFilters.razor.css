@@ -1,3 +1,3 @@
-.report-filters-scope { display: contents; }
-.report-filters-scope ::deep .report-filters { min-width: 0; }
-.report-filters-scope ::deep .report-active { row-gap: .25rem; min-width: 0; }
+.report-filters-scope { display: block; min-width: 0; }
+.report-filters-scope ::deep .report-filter-group { margin: 0 0 1.25rem; padding: 0; border: 0; min-width: 0; }
+.report-filters-scope ::deep .report-filter-heading { margin-bottom: .5rem; }
