@@ -2,4 +2,8 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The mock schema and seed scripts ship inside Core so every host (MSIX, portable, DevHost) carries them. -->
+    <EmbeddedResource Include="../tests/fixtures/sql/0*.sql" LogicalName="sandbox-sql/%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

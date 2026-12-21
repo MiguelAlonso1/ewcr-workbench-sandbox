@@ -6,7 +6,7 @@
 </MudStack>
 <MudPaper Outlined="true" Class="pa-5">
     <MudStack Spacing="3">
-        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2"><MudIcon Icon="@Icons.Material.Outlined.Storage" Size="Size.Small" /><MudText Typo="Typo.h6">Work data</MudText></MudStack>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2"><MudIcon Icon="@Icons.Material.Outlined.Storage" Size="Size.Small" /><MudText Typo="Typo.h6" HtmlTag="h2">Work data</MudText></MudStack>
         <MudStack Row="true" Wrap="Wrap.Wrap">
             <MudButton StartIcon="@Icons.Material.Outlined.Folder" Color="Color.Primary" Variant="@Mode("Sample")" OnClick="()=>Choose(new())">Sample files</MudButton>
             @if(sandbox!=null)
@@ -15,6 +15,19 @@
             }
             <MudButton StartIcon="@Icons.Material.Outlined.Dns" Color="Color.Primary" Variant="@Mode("Live")" OnClick="()=>Choose(live)">SQL Server</MudButton>
         </MudStack>
+        @if(sandbox==null)
+        {
+            <MudStack Spacing="2">
+                <MudText Typo="Typo.body2">No local sandbox yet. Create one to try the Workbench against mock ACRS and ERNIE databases on this PC's SQL Server LocalDB. It only adds two new databases, signs in with your Windows account, and never changes an existing database.</MudText>
+                <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@(creating?null:Icons.Material.Outlined.AddCircleOutline)" Disabled="@(creating||Busy)" OnClick="CreateSandbox">
+                        @if(creating){<MudProgressCircular Size="Size.Small" Indeterminate="true" Class="me-2" aria-label="Creating the local sandbox" />}
+                        @(creating?"Creating sandbox…":"Create local sandbox")
+                    </MudButton>
+                    <MudText role="status" aria-live="polite" Class="flex-grow-1">@sandboxMessage</MudText>
+                </MudStack>
+            </MudStack>
+        }
         @if(draft.Mode=="Live")
         {
             <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Icon="@Icons.Material.Outlined.Lock">Windows authentication · @Environment.UserDomainName\@Environment.UserName</MudChip>
@@ -32,10 +45,10 @@
         }
         else { <MudText>Use the packaged ACRS and ERNIE snapshot.</MudText> }
         <MudDivider />
-        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2"><MudIcon Icon="@Icons.Material.Outlined.Code" Size="Size.Small" /><MudText Typo="Typo.h6">Code evidence</MudText></MudStack>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2"><MudIcon Icon="@Icons.Material.Outlined.Code" Size="Size.Small" /><MudText Typo="Typo.h6" HtmlTag="h2">Code evidence</MudText></MudStack>
         <MudTextField Margin="Margin.Dense" Label="Local Git checkout" Placeholder="Full path to a working tree" @bind-Value="draft.GitFolder" Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.FolderOpen" />
         <MudTextField Margin="Margin.Dense" Label="GitHub repository" Placeholder="owner/repository" @bind-Value="draft.Repository" Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentIcon="@Icons.Custom.Brands.GitHub" />
-        <MudText Typo="Typo.body2">Opening a request checks the local clone and queries GitHub with your signed-in CLI account. Leave either field blank to skip that check.</MudText>
+        <MudText Typo="Typo.body2">Opening a request checks the local clone and queries GitHub with the account saved in Git Credential Manager, or else the one signed in to the GitHub CLI (gh). Leave either field blank to skip that check.</MudText>
         <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center">
             <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@(Busy?null:Icons.Material.Outlined.Save)" Disabled="Busy" OnClick="Apply">
                 @if(Busy){<MudProgressCircular Size="Size.Small" Indeterminate="true" Class="me-2" aria-label="Connecting" />}
@@ -54,7 +67,22 @@
     [Parameter] public string Message {get;set;}="";
     private Connections draft=new();
     private Connections live=new(){Mode="Live"};
-    private readonly Connections? sandbox=Connections.Sandbox;
+    private Connections? sandbox=Connections.Sandbox;
+    private bool creating;
+    private string sandboxMessage="";
+    private async Task CreateSandbox()
+    {
+        if(creating) return;
+        creating=true; sandboxMessage="";
+        try
+        {
+            var result=await new SandboxProvisioner().CreateAsync();
+            sandboxMessage=result.Message;
+            if(result.Created && Connections.Sandbox is {} made) { sandbox=made; Choose(made); }
+        }
+        catch(Exception ex) { sandboxMessage="The sandbox could not be created. "+ex.Message; }
+        finally { creating=false; }
+    }
     protected override void OnInitialized()
     {
         draft=Current with {};
