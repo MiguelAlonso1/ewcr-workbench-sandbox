@@ -256,7 +256,13 @@ public partial class Shell
         }
     }
     private Task OpenDiagnostics()=>Navigate("Diagnostics");
-    private Task RetryNow(){ announce=true; offline=false; return Load(tried??connections,false); }
+    // Retry uses the saved settings (re-read, so a corrected save is honoured) or the last good ones, never a failed unsaved attempt.
+    private Task RetryNow()
+    {
+        announce=true; offline=false;
+        var saved=DesktopBridge.Fullscreen!=null?Connections.Read(Connections.SettingsPath):null;
+        return Load(Connections.ForRetry(connections,saved),false);
+    }
     private async Task CheckLocalDb()
     {
         if(checking) return;

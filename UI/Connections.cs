@@ -20,6 +20,8 @@ public sealed record Connections
         try { return JsonSerializer.Deserialize<Connections>(File.ReadAllText(path)); }
         catch(Exception ex) when(ex is IOException or JsonException or UnauthorizedAccessException){ return null; }
     }
+    // What Retry loads: the settings saved on disk, else the last settings that loaded (never a failed, unsaved attempt).
+    public static Connections ForRetry(Connections committed,Connections? saved)=>saved??committed;
     public static Connections? Sandbox => Read(Path.Combine(Account.Folder,"sandbox.json"));
 
     public async Task<SqlSourceResult> Load(CancellationToken token)
