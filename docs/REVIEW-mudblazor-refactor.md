@@ -415,10 +415,11 @@ The installed MSIX (1.1.5.1) showed "ACRS unavailable", "ERNIE unavailable" and 
 - Full per-scenario evidence is in the [handoff table](WINDOWS-HANDOFF.md#localdb-checks-for-116).
 
 ### Found on Windows, not fixed
-- **Retry repeats the last attempted settings.** After a wrong database name it fails again until the right settings are saved with Connect and save. That meets "one snackbar, no sample data", but not "Retry restores" on its own.
 - **Any connection to LocalDB resets its idle timer**, even a read-only query. That only matters for testing idle shutdown.
 
 ### Fixed after the Windows run
+- **Retry repeated the last attempted settings.** `RetryNow` loaded `tried`, the failed attempt, so after a wrong database name Retry failed again until the right settings were saved with Connect and save. A failed Connect never writes `connections.json`, so Retry now re-reads the saved settings, or uses the last settings that loaded if none are saved (`Connections.ForRetry`, `RetrySettingsTests`). It never uses unsaved form edits. Checked again on Windows on 2026-12-21: wrong ACRS and ERNIE names gave one snackbar (SQL 4060) with `connections.json` unchanged, and one Retry brought back the sandbox (9 items on the dashboard).
+- **The break runner had no per-case limit**, so one hang stopped the whole run. Each case now has a limit (`--case-timeout`, default 180 s). When it runs out, the case is a WARN, the browser and server restart, and the run goes on. The Reports steps also wait for the grid toolbar and the View menu's items, which take longer than 250 ms with 6,400 rows.
 - **The ERNIE line in `events.jsonl` repeated the ACRS error text** when both sources failed, because both lines got one combined reason. Each source now logs its own reason, or none (fc9c15f, `SourceReasonTests`).
 - **`Build-Installer.ps1` lost its `-Output` default** under `powershell -File`. It is now resolved in the script body (f41c4cd).
 - **The test runners wrote into the real `%LOCALAPPDATA%\EWCR`.** On Windows, `SpecialFolder.LocalApplicationData` ignores the `LOCALAPPDATA` variable the a11y runner set, and the break runner set nothing. Every data path now goes through `Core/DataFolder.cs`, which honours `EWCR_DATA`, and both runners set it to their temporary folder (093789f). Unset, the paths are unchanged. Saved report views keep their own folder, `%LOCALAPPDATA%\EwcrWorkbench\reports`, unless `EWCR_DATA` is set.
