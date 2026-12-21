@@ -416,8 +416,12 @@ The installed MSIX (1.1.5.1) showed "ACRS unavailable", "ERNIE unavailable" and 
 
 ### Found on Windows, not fixed
 - **Retry repeats the last attempted settings.** After a wrong database name it fails again until the right settings are saved with Connect and save. That meets "one snackbar, no sample data", but not "Retry restores" on its own.
-- **The ERNIE line in `events.jsonl` repeats the ACRS error text** when both sources fail, because both lines get one combined reason.
 - **Any connection to LocalDB resets its idle timer**, even a read-only query. That only matters for testing idle shutdown.
+
+### Fixed after the Windows run
+- **The ERNIE line in `events.jsonl` repeated the ACRS error text** when both sources failed, because both lines got one combined reason. Each source now logs its own reason, or none (fc9c15f, `SourceReasonTests`).
+- **`Build-Installer.ps1` lost its `-Output` default** under `powershell -File`. It is now resolved in the script body (f41c4cd).
+- **The test runners wrote into the real `%LOCALAPPDATA%\EWCR`.** On Windows, `SpecialFolder.LocalApplicationData` ignores the `LOCALAPPDATA` variable the a11y runner set, and the break runner set nothing. Every data path now goes through `Core/DataFolder.cs`, which honours `EWCR_DATA`, and both runners set it to their temporary folder (093789f). Unset, the paths are unchanged. Saved report views keep their own folder, `%LOCALAPPDATA%\EwcrWorkbench\reports`, unless `EWCR_DATA` is set.
 
 ### Still not verified
 - Pipe parsing on a non-English Windows. The regex matches the pipe text only, not the labels.
@@ -456,7 +460,10 @@ The installed MSIX (1.1.5.1) showed "ACRS unavailable", "ERNIE unavailable" and 
   - The default view has one remaining best-practice `region` warning, for MudBlazor popover content rendered at body level while a menu is open.
 - **Unit tests.** `dotnet test tests/Checks`: 289 passed, 20 skipped and 1 failed. The failure is `AppVersionTests.DevHostCarriesVersionFromDesktopProject`: it reads `DevHost/bin/Debug/net11.0/DevHost.dll`, which on this PC is a stale 13:27 build held open by a running DevHost. It is unrelated to this change.
 
+### Verified afterwards (Windows, 2026-12-21, a58095f)
+- **Break suite.** `tests/break/run-break.mjs` drives the View menu and the filter sheet instead of the two removed selects. Every case ran with 0 FAIL, and the 13 WARNs match the Linux baseline. When the field catalog is unusable, the page shows only its notice and these steps are skipped.
+- **a11y suite.** 0 of 54 view checks failing, with best-practice `region` warnings only.
+- **Installed MSIX.** 1.1.7.1 carries the redesign. Results shows Filters, View: All requests, Layout and Export, rows load, and no error snackbar appears.
+
 ### Not verified
-- `tests/break/run-break.mjs` now drives the View menu and the filter sheet instead of the two removed selects, but has not been run, because Playwright is not installed on the Windows PC.
-- The a11y suite (`tests/a11y`) has not been rerun in full.
-- The redesign has not been checked in the installed MSIX; it is in neither 1.1.6.1 nor the portable 1.1.6 build.
+- Screen readers (Narrator, NVDA) on the filter sheet and the View menu.
