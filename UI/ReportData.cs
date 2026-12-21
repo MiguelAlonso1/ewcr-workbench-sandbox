@@ -9,6 +9,13 @@ public sealed record ReportSaved(int Id, string Name, string Type, string Owner,
 public sealed record ReportColumn(string Field, int Width = 140);
 public sealed record ReportFilter(string Field, string Operation, string Value);
 public sealed record ReportSort(string Field, bool Descending);
+
+public static class ReportColumns
+{
+    /// <summary>Each field once, first occurrence kept: the grid keys its columns by field, and a repeated key stops rendering.</summary>
+    public static List<ReportColumn> DistinctFields(IEnumerable<ReportColumn> columns) =>
+        columns.DistinctBy(x => x.Field, StringComparer.OrdinalIgnoreCase).ToList();
+}
 public sealed record ReportView(string Name, int SavedId, string Preset, string Search, string Group, List<ReportColumn> Columns, List<ReportFilter> Filters, List<ReportSort> Sorts, int? Ewcr = null, string? Status = null, string? Developer = null, DateTime? TargetStart = null, DateTime? TargetEnd = null, ReportCriteria? Criteria = null);
 public sealed record ReportRow(int Id, JsonElement Request, JsonElement Dates, JsonElement Release);
 

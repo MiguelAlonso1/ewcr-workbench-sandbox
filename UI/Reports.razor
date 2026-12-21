@@ -297,7 +297,7 @@
         var result = await reference.Result;
         if (result is { Canceled: false, Data: ReportLayout layout })
         {
-            columns = [.. layout.Columns];
+            columns = ReportColumns.DistinctFields(layout.Columns);
             group = layout.Group ?? "";
             await Recompute();
         }
@@ -436,8 +436,12 @@
                 sorted.Add((n, new(key, parts[2] == "Descending")));
             else warnings.Add($"Unsupported segment: {segment}");
         }
-        columns = runnable ? positioned.OrderBy(x => x.Index).Select(x => x.Column).ToList() : [];
-        sorts = sorted.OrderBy(x => x.Index).Select(x => x.Sort).ToList();
+        var ordered = positioned.OrderBy(x => x.Index).Select(x => x.Column).ToList();
+        // The grid keys its columns by field, so a field listed twice is shown once (the first time).
+        foreach (var field in ordered.GroupBy(x => x.Field, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => g.Key))
+            warnings.Add($"Field listed more than once: {field}");
+        columns = runnable ? ReportColumns.DistinctFields(ordered) : [];
+        sorts = sorted.OrderBy(x => x.Index).Select(x => x.Sort).DistinctBy(x => x.Field, StringComparer.OrdinalIgnoreCase).ToList();
         if (columns.Count == 0)
         {
             runnable = false;
@@ -490,9 +494,9 @@
             criteria.From = view.TargetStart;
             criteria.To = view.TargetEnd;
         }
-        columns = [.. view.Columns.Where(x => source.Fields.ContainsKey(x.Field))];
+        columns = ReportColumns.DistinctFields(view.Columns.Where(x => source.Fields.ContainsKey(x.Field)));
         filters = [.. view.Filters.Where(x => source.Fields.ContainsKey(x.Field))];
-        sorts = [.. view.Sorts.Where(x => source.Fields.ContainsKey(x.Field))];
+        sorts = [.. view.Sorts.Where(x => source.Fields.ContainsKey(x.Field)).DistinctBy(x => x.Field, StringComparer.OrdinalIgnoreCase)];
         await Recompute();
     }
 
