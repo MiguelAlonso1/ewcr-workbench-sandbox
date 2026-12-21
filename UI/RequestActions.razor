@@ -6,6 +6,8 @@
 
 @* Scope anchor for RequestActions.razor.css: Blazor CSS isolation only marks raw elements, so rules hang off this wrapper (display: contents, no layout effect). *@
 <div class="request-actions-scope">
+    @* True on phone-sized windows: the editor then opens full screen (Material 3 full-screen dialog). *@
+    <MudHidden Breakpoint="Breakpoint.Xs" @bind-Hidden="phone" />
     @if (Request is null)
     {
         <MudTooltip Text="@Tip("Create a new request")">
@@ -55,8 +57,10 @@
 
     private string Tip(string enabled) => Edit.IsEnabled ? enabled : "Editing is turned off";
 
-    private static readonly DialogOptions EditorOptions = new()
-        { MaxWidth = MaxWidth.Medium, FullWidth = true, CloseButton = true, BackdropClick = false };
+    // Small (600 px) suits a two-column form; wider only stretches short values. Full screen on phones.
+    private bool phone;
+    private DialogOptions EditorOptions => new()
+        { MaxWidth = MaxWidth.Small, FullWidth = true, FullScreen = phone, CloseButton = true, BackdropClick = false };
 
     private Task Create() => Open(new RequestDraft(), null, null);
     private Task EditRequest() => Open(RequestDraft.From(Request!), RequestKeys.InternalId(Request!), RequestKeys.LastUpdated(Request!));

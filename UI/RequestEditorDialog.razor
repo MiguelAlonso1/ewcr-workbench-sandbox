@@ -42,13 +42,12 @@
                             <MudItem xs="12">
                                 <MudTextField Margin="Margin.Dense" T="string" @bind-Value="Draft.SimpleDesc" Label="Description" Required="true"
                                               RequiredError="Description is required" MaxLength="175" Counter="175" Immediate="true"
-                                              Variant="Variant.Outlined" Lines="1" MaxLines="4" Sizing="InputSizing.Auto"
-                                              Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Notes" />
+                                              Variant="Variant.Outlined" Lines="3" MaxLines="5" Sizing="InputSizing.Auto" />
                             </MudItem>
+                            @* Two columns throughout: request fields first, then people. Short values do not need full-width fields. *@
                             <MudItem xs="12" sm="6">
                                 <MudSelect Margin="Margin.Dense" T="string" Value="Draft.System" ValueChanged="SystemChanged" Label="System" Required="true"
-                                           RequiredError="System is required" Disabled="@(IntSysId is not null)" Variant="Variant.Outlined" Dense="true"
-                                           AdornmentIcon="@Icons.Material.Filled.Dns" Adornment="Adornment.Start">
+                                           RequiredError="System is required" Disabled="@(IntSysId is not null)" Variant="Variant.Outlined" Dense="true">
                                     @foreach (var system in Merge(systems, Draft.System))
                                     {
                                         <MudSelectItem T="string" Value="@system">@system</MudSelectItem>
@@ -57,14 +56,14 @@
                             </MudItem>
                             <MudItem xs="12" sm="6">
                                 <MudSelect Margin="Margin.Dense" T="string" @bind-Value="Draft.Status" Label="Status" Required="true" RequiredError="Status is required"
-                                           Variant="Variant.Outlined" Dense="true" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Flag">
+                                           Variant="Variant.Outlined" Dense="true">
                                     @foreach (var status in Merge(statuses, Draft.Status))
                                     {
                                         <MudSelectItem T="string" Value="@status">@status</MudSelectItem>
                                     }
                                 </MudSelect>
                             </MudItem>
-                            <MudItem xs="12" sm="4">
+                            <MudItem xs="12" sm="6">
                                 <MudSelect Margin="Margin.Dense" T="string" @bind-Value="Draft.Environment" Label="Environment" Clearable="true" Variant="Variant.Outlined" Dense="true">
                                     @foreach (var value in Merge(environments, Draft.Environment))
                                     {
@@ -72,7 +71,7 @@
                                     }
                                 </MudSelect>
                             </MudItem>
-                            <MudItem xs="12" sm="4">
+                            <MudItem xs="12" sm="6">
                                 <MudSelect Margin="Margin.Dense" T="string" @bind-Value="Draft.ReqState" Label="State" Variant="Variant.Outlined" Dense="true">
                                     @foreach (var value in Merge(states, Draft.ReqState))
                                     {
@@ -80,11 +79,13 @@
                                     }
                                 </MudSelect>
                             </MudItem>
-                            <MudItem xs="12" sm="4">
+                            <MudItem xs="12" sm="6">
                                 <MudDatePicker Margin="Margin.Dense" @bind-Date="Draft.TargetDate" Label="Target date" Clearable="true" Variant="Variant.Outlined"
                                                Editable="true" Mask="@(new DateMask("00/00/0000"))" DateFormat="MM/dd/yyyy"
                                                MinDate="WriteRules.MinDate" MaxDate="WriteRules.MaxDate" />
                             </MudItem>
+                            @* Empty cell so the people fields start on their own row. *@
+                            <MudItem sm="6" Class="d-none d-sm-flex" aria-hidden="true" />
                             <MudItem xs="12" sm="6">
                                 <MudAutocomplete Margin="Margin.Dense" T="string" @bind-Value="Draft.Programmer" Label="Programmer" AdornmentAriaLabel="Show programmer suggestions" SearchFunc="Search" Clearable="true"
                                                  CoerceValue="true" MaxLength="50" Variant="Variant.Outlined" ResetValueOnEmptyText="true" />
@@ -114,18 +115,18 @@
                     {
                         <MudPaper Outlined="true" Class="px-2 py-1" @key="row">
                             <MudGrid Spacing="1" Justify="Justify.FlexStart">
-                                <MudItem xs="12" sm="4">
+                                <MudItem xs="12" sm="6">
                                     <MudAutocomplete T="string" @bind-Value="row.UserName" Label="User" AdornmentAriaLabel="Show user suggestions" SearchFunc="Search" CoerceValue="true"
                                                      MaxLength="50" Variant="Variant.Outlined" Margin="Margin.Dense" ResetValueOnEmptyText="true" />
                                 </MudItem>
-                                <MudItem xs="12" sm="3">
+                                <MudItem xs="12" sm="6">
                                     <MudAutocomplete T="string" @bind-Value="row.Role" Label="Role" AdornmentAriaLabel="Show role suggestions" SearchFunc="SearchRoles" CoerceValue="true"
                                                      MaxLength="50" Variant="Variant.Outlined" Margin="Margin.Dense" ResetValueOnEmptyText="true" />
                                 </MudItem>
-                                <MudItem xs="6" sm="3">
+                                <MudItem xs="8" sm="6">
                                     <MudDatePicker @bind-Date="row.DueDate" Label="Due" Clearable="true" Variant="Variant.Outlined" Margin="Margin.Dense" />
                                 </MudItem>
-                                <MudItem xs="6" sm="2">
+                                <MudItem xs="4" sm="6">
                                     @* One column for both so the checkbox label and the remove button never overlap. *@
                                     <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Spacing="0" Class="mud-height-full">
                                         <MudCheckBox T="bool" @bind-Value="row.Current" Label="Current" Dense="true" />
