@@ -118,6 +118,7 @@ Write-Host "Package: $fileName  ($($identity.Name) $($identity.Version), signatu
 $cerName = 'EWCR-Workbench-signing.cer'
 Export-Certificate -Cert $cert -FilePath (Join-Path $Output $cerName) -Type CERT | Out-Null
 Copy-Item (Join-Path $here 'Install-Workbench.ps1') $Output -Force
+Copy-Item (Join-Path $here 'Uninstall-Workbench.ps1') $Output -Force
 
 # ---- App Installer file: install from the share and update automatically ----
 if ($ShareFolder) {
@@ -134,7 +135,7 @@ if ($ShareFolder) {
 "@
     Set-Content -Path (Join-Path $Output 'EWCR-Workbench.appinstaller') -Value $appinstaller -Encoding utf8
     if (Test-Path $share) {
-        Copy-Item (Join-Path $Output $fileName), (Join-Path $Output $cerName), (Join-Path $Output 'Install-Workbench.ps1'), (Join-Path $Output 'EWCR-Workbench.appinstaller') $share -Force
+        Copy-Item (Join-Path $Output $fileName), (Join-Path $Output $cerName), (Join-Path $Output 'Install-Workbench.ps1'), (Join-Path $Output 'Uninstall-Workbench.ps1'), (Join-Path $Output 'EWCR-Workbench.appinstaller') $share -Force
         Write-Host "Published to $share"
     } else { Write-Warning "$share is not reachable from this PC; copy the files in $Output there yourself." }
 }

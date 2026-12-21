@@ -44,3 +44,43 @@ if (Test-Path $appinstaller) {
 }
 $installed = Get-AppxPackage -Name 'com.ewcr.workbench'
 Write-Host "Installed EWCR Developer Workbench $($installed.Version). Open it from Start." -ForegroundColor Green
+
+# ---- Prerequisite check: warnings only, the install above has already succeeded ----
+$warnings = New-Object System.Collections.Generic.List[string]
+try {
+    # Git for Windows: local checkouts and GitHub sign-in through Git Credential Manager.
+    $gitPaths = @("$env:ProgramFiles\Git\cmd\git.exe", "${env:ProgramFiles(x86)}\Git\cmd\git.exe", "$env:LOCALAPPDATA\Programs\Git\cmd\git.exe")
+    if (-not (Get-Command git.exe -ErrorAction SilentlyContinue) -and -not ($gitPaths | Where-Object { $_ -and (Test-Path $_) })) {
+        $warnings.Add('Git for Windows was not found. It is needed for Code evidence (local checkouts and the GitHub sign-in). Install it from https://git-scm.com/download/win, or ask IT.')
+    }
+
+    # SQL Server Express LocalDB: only needed for the "Create local sandbox" practice databases.
+    $localDb = [bool](Get-Command SqlLocalDB.exe -ErrorAction SilentlyContinue)
+    if (-not $localDb) {
+        $key = 'HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server Local DB\Installed Versions'
+        if ((Test-Path $key) -and @(Get-ChildItem $key -ErrorAction SilentlyContinue).Count) { $localDb = $true }
+    }
+    if (-not $localDb) {
+        $pf = @($env:ProgramFiles, ${env:ProgramFiles(x86)}) | Where-Object { $_ }
+        foreach ($root in $pf) {
+            if (Get-ChildItem (Join-Path $root 'Microsoft SQL Server\*\Tools\Binn\SqlLocalDB.exe') -ErrorAction SilentlyContinue) { $localDb = $true }
+        }
+    }
+    if (-not $localDb) {
+        $warnings.Add('SQL Server Express LocalDB was not found. It is only needed for the local SQL sandbox (Connections > Create local sandbox). Real ACRS/ERNIE connections and Sample data do not need it. Install "SQL Server Express LocalDB" from Microsoft, or ask IT.')
+    }
+
+    # Classic Outlook: needed to send notification emails; without it the app writes .eml files to the outbox.
+    $outlook = (Test-Path 'Registry::HKEY_CLASSES_ROOT\Outlook.Application') -or (Test-Path 'HKLM:\SOFTWARE\Classes\Outlook.Application')
+    if (-not $outlook) {
+        $warnings.Add('Classic Outlook was not found (the new Outlook has no automation support). Emails will be saved as .eml files in the outbox instead of being sent. Install Outlook desktop (Microsoft 365 Apps) if you need to send from the Workbench.')
+    }
+} catch {
+    Write-Host "Prerequisite check skipped: $($_.Exception.Message)" -ForegroundColor DarkGray
+}
+if ($warnings.Count) {
+    Write-Host "`nOptional items to check (the Workbench is installed and will run without them):" -ForegroundColor Yellow
+    foreach ($w in $warnings) { Write-Warning $w }
+}
+Write-Host "GitHub sign-in: for Code evidence, sign in once with 'git credential-manager github login' or 'gh auth login', then use Diagnostics > Check sign-in in the app." -ForegroundColor Cyan
+Write-Host 'To remove the app later, run Uninstall-Workbench.ps1 (next to this script) or use Settings > Apps.' -ForegroundColor Cyan
