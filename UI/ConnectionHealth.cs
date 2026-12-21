@@ -9,6 +9,20 @@ public interface IConnectionHealth
     Task<LocalDbStatus?> CheckAsync(CancellationToken token);
     /// <summary>Folder or file where an earlier package kept a private copy of LocalDB settings, when one was found. The Workbench never deletes it.</summary>
     string? StaleCopyPath => null;
+    /// <summary>Where SqlLocalDB.exe is, for the setup check. Not checked when the host cannot look.</summary>
+    ToolProbe LocalDbTool => ToolProbe.NotChecked;
+}
+
+/// <summary>Outcome of looking for a tool: <see cref="Checked"/> is false when the host has no way to look.</summary>
+public readonly record struct ToolProbe(bool Checked, string? Path)
+{
+    public static ToolProbe NotChecked => default;
+}
+
+/// <summary>Whether classic Outlook is registered (used only for sending email). Desktop registers one; other hosts register nothing.</summary>
+public interface IOutlookProbe
+{
+    bool IsInstalled();
 }
 
 /// <summary>Default when nothing is registered: no status, nothing to check.</summary>
@@ -31,8 +45,10 @@ public static class LocalDbServer
 
 /// <summary>Backed by the Core LocalDB resolver (<see cref="SqlConnector.LocalDb"/>). Checking only runs "info" (and "start" for a
 /// stopped instance), exactly what a connection would do; it never stops, deletes or creates anything.</summary>
-public sealed class ResolverConnectionHealth(Func<string?>? staleCopy = null) : IConnectionHealth
+public sealed class ResolverConnectionHealth(Func<string?>? staleCopy = null, Func<string?>? locateTool = null) : IConnectionHealth
 {
+    public ToolProbe LocalDbTool => locateTool is null ? ToolProbe.NotChecked : new(true, locateTool());
+
     /// <summary>The automatic instance the sandbox uses when nothing has been resolved yet.</summary>
     public const string DefaultInstance = "MSSQLLocalDB";
 

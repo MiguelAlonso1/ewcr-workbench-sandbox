@@ -160,6 +160,7 @@
                         <SafeRegion Name="Fault test region" Compact="true"><FaultButton /></SafeRegion>
                     }
                 </DiagnosticsPanel>
+                <SetupPanel Items="setup" Repository="@connections.Repository" SignIn="signIn" SigningIn="signingIn" CheckSignIn="CheckSignIn" />
                 @if(LocalDbInstance is {} instance)
                 {
                     <LocalDbPanel Instance="@instance" Status="@localDb" StaleCopyPath="@Health.StaleCopyPath" Busy="busy||checking" Check="CheckLocalDb" Retry="RetryNow" />

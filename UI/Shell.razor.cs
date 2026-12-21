@@ -271,6 +271,45 @@ public partial class Shell
         catch(OperationCanceledException) { }
         finally { checking=false; }
     }
+    // Setup check: prerequisites, folders and email link templates. Optional services are absent in hosts that cannot look.
+    private IReadOnlyList<SetupItem> setup=[];
+    private GitHubEvidence.SignInCheck? signIn;
+    private bool signingIn;
+    private async Task LoadSetup()
+    {
+        try
+        {
+            var token=shutdown.Token;
+            var gitTask=SetupCheck.GitAsync("git",token);
+            var ghTask=SetupCheck.GitHubCliAsync("gh",token);
+            var db=Health.LocalDbTool;
+            var outlook=Services.GetService(typeof(IOutlookProbe)) as IOutlookProbe;
+            var options=(Services.GetService(typeof(NotificationSettingsStore)) as NotificationSettingsStore)?.Current;
+            var root=DataFolder.Root;
+            var sandbox=Path.Combine(root,"sandbox.json");
+            var items=new List<SetupItem>
+            {
+                await gitTask,
+                await ghTask,
+                SetupCheck.LocalDb(db.Checked,db.Path),
+                SetupCheck.Outlook(outlook is null?null:outlook.IsInstalled()),
+                SetupCheck.DataFolderItem(root,Directory.Exists(root)),
+                SetupCheck.Sandbox(sandbox,File.Exists(sandbox)),
+                options is null?new SetupItem("Email link templates",SetupState.NotChecked,"Email notifications are not available in this host."):SetupCheck.LinkTemplates(options.AcrsUrlTemplate,options.WorkbenchUrlTemplate)
+            };
+            setup=items;
+        }
+        catch(OperationCanceledException) { }
+        await InvokeAsync(StateHasChanged);
+    }
+    private async Task CheckSignIn()
+    {
+        if(signingIn) return;
+        signingIn=true; signIn=null;
+        try { signIn=await GitHubEvidence.CheckSignInAsync(connections.Repository,shutdown.Token); }
+        catch(OperationCanceledException) { }
+        finally { signingIn=false; }
+    }
     private Task Simulate(){ offline=!offline; return Reload(); }
     private Task Retry(){ offline=false; return Reload(); }
     private IReadOnlyList<DiagnosticsRow> SourceRows(Requests? snapshot)
@@ -338,6 +377,7 @@ public partial class Shell
     {
         page=name;
         selected=null;
+        if(name=="Diagnostics") _=LoadSetup();
         Clear();
         await CloseMobileDrawer();
         await ScrollTop();

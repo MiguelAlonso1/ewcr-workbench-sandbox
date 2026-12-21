@@ -27,7 +27,8 @@ public partial class App : MauiWinUIApplication
         builder.Services.AddSingleton<IAppVersionSource, PackageVersionSource>();
         // Runs SqlLocalDB.exe outside the MSIX container; the Core LocalDB resolver uses it to find and start the instance.
         builder.Services.AddSingleton<ILocalDbTool, LocalDbTool>();
-        builder.Services.AddSingleton<IConnectionHealth>(new ResolverConnectionHealth(LocalDbTool.FindStaleVirtualizedCopy));
+        builder.Services.AddSingleton<IConnectionHealth>(new ResolverConnectionHealth(LocalDbTool.FindStaleVirtualizedCopy, LocalDbTool.Locate));
+        builder.Services.AddSingleton<IOutlookProbe, OutlookProbe>();
         var app = builder.Build();
         // Every (localdb)\ connection resolves the instance's current pipe through SqlLocalDB.exe run outside the package, never
         // through SqlClient's in-process LocalDB API (which sees the package's virtualized registration). Production servers are unaffected.

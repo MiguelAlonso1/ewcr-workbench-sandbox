@@ -241,7 +241,7 @@ public sealed class LocalDbTool : ILocalDbTool
 
     // ---- locating SqlLocalDB.exe ----
 
-    static string? Locate()
+    public static string? Locate()
     {
         if (!OperatingSystem.IsWindows()) return null;
         try

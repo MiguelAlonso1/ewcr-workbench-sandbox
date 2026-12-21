@@ -1,0 +1,74 @@
+@using MudBlazor
+<MudPaper Outlined="true" Class="pa-4">
+    <MudStack Spacing="2">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+            <MudIcon Icon="@Icons.Material.Outlined.Checklist" Size="Size.Small" />
+            <MudText Typo="Typo.h6" HtmlTag="h2">Setup check</MudText>
+        </MudStack>
+        <MudText Typo="Typo.body2">What this computer needs for the Workbench. Nothing here changes anything.</MudText>
+        <ul style="list-style:none;margin:0;padding:0" aria-label="Setup check results">
+            @foreach (var item in Items)
+            {
+                <li>
+                    <MudDivider />
+                    <MudGrid Spacing="1" Class="align-center py-1">
+                        <MudItem xs="12" sm="4" md="3"><MudText Typo="Typo.subtitle2">@item.Name</MudText></MudItem>
+                        <MudItem xs="12" sm="3" md="2">
+                            <MudChip T="string" Size="Size.Small" Color="@ColorOf(item.State)" Icon="@IconOf(item.State)" Variant="Variant.Outlined">@item.Label</MudChip>
+                        </MudItem>
+                        <MudItem xs="12" sm="5" md="7">
+                            <MudText Typo="Typo.body2" Style="overflow-wrap:anywhere">@item.Detail</MudText>
+                            @if (!string.IsNullOrEmpty(item.Fix) && item.State != SetupState.Ok)
+                            {
+                                <MudText Typo="Typo.body2" Style="overflow-wrap:anywhere"><strong>Fix:</strong> @item.Fix</MudText>
+                            }
+                        </MudItem>
+                    </MudGrid>
+                </li>
+            }
+        </ul>
+        <MudDivider />
+        <MudStack Spacing="1">
+            <MudText Typo="Typo.subtitle2" HtmlTag="h3">GitHub sign-in</MudText>
+            <MudText Typo="Typo.body2">Uses your own Git Credential Manager or GitHub CLI sign-in to make one request@(string.IsNullOrWhiteSpace(Repository) ? " for your account" : $" for {Repository}"). The token is never shown.</MudText>
+            <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="2" AlignItems="AlignItems.Center">
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.VerifiedUser" Disabled="SigningIn" OnClick="CheckSignIn">Check sign-in</MudButton>
+                @if (SigningIn) { <MudProgressCircular Size="Size.Small" Indeterminate="true" aria-label="Checking sign-in" /> }
+            </MudStack>
+            <div aria-live="polite" aria-atomic="true">
+                @if (SigningIn)
+                {
+                    <MudText Typo="Typo.body2">Checking sign-in…</MudText>
+                }
+                else if (SignIn is { } result)
+                {
+                    <MudAlert Severity="@(result.Signed ? Severity.Success : Severity.Warning)" Dense="true" Style="overflow-wrap:anywhere">
+                        <strong>@result.Headline.</strong> @result.Detail
+                    </MudAlert>
+                }
+            </div>
+        </MudStack>
+    </MudStack>
+</MudPaper>
+
+@code {
+    [Parameter] public IReadOnlyList<SetupItem> Items { get; set; } = [];
+    [Parameter] public string? Repository { get; set; }
+    [Parameter] public GitHubEvidence.SignInCheck? SignIn { get; set; }
+    [Parameter] public bool SigningIn { get; set; }
+    [Parameter] public EventCallback CheckSignIn { get; set; }
+    private static Color ColorOf(SetupState s) => s switch
+    {
+        SetupState.Ok => Color.Success,
+        SetupState.Missing => Color.Error,
+        SetupState.Warning => Color.Warning,
+        _ => Color.Default
+    };
+    private static string IconOf(SetupState s) => s switch
+    {
+        SetupState.Ok => Icons.Material.Filled.CheckCircle,
+        SetupState.Missing => Icons.Material.Filled.ErrorOutline,
+        SetupState.Warning => Icons.Material.Filled.WarningAmber,
+        _ => Icons.Material.Outlined.RemoveCircleOutline
+    };
+}

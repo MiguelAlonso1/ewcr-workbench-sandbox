@@ -131,6 +131,65 @@ public static class GitHubEvidence
     private static string Outcome(JsonElement row) =>
         Text(row, "conclusion") is { Length: > 0 } conclusion ? conclusion : Text(row, "status");
 
+    /// <summary>
+    /// Setup check: finds the developer's sign-in the same way evidence does, then makes one authenticated request, for the
+    /// repository when one is configured and for the signed-in account otherwise. The outcome carries the same friendly text and next
+    /// step evidence shows; the token is never part of it.
+    /// </summary>
+    public static Task<SignInCheck> CheckSignInAsync(string? repository, CancellationToken token) =>
+        CheckSignInAsync(Client, CredentialSources.Default, repository, token);
+
+    internal static async Task<SignInCheck> CheckSignInAsync(HttpClient client, CredentialSources sources,
+        string? repository, CancellationToken token)
+    {
+        repository = repository?.Trim();
+        var useRepository = !string.IsNullOrEmpty(repository);
+        if (useRepository && !Regex.IsMatch(repository!, @"\A[A-Za-z0-9-]+/(?!\.{1,2}\z)[A-Za-z0-9_.-]+\z"))
+            return SignInCheck.Failed("GitHub unavailable · The configured repository is not in owner/name form. Correct it under Connections.");
+
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+        timeout.CancelAfter(TimeSpan.FromSeconds(45));
+        try
+        {
+            var credential = await ReadCredentialAsync(sources, timeout.Token);
+            if (credential.Token is null)
+                return SignInCheck.Failed(credential.Message);
+            using var request = new HttpRequestMessage(HttpMethod.Get,
+                useRepository ? $"https://api.github.com/repos/{repository}" : "https://api.github.com/user");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", credential.Token);
+            request.Headers.UserAgent.ParseAdd("EWCR-Developer-Workbench/1.1");
+            request.Headers.Accept.ParseAdd("application/vnd.github+json");
+            request.Headers.Add("X-GitHub-Api-Version", "2022-11-28");
+            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+            if (!response.IsSuccessStatusCode)
+                return SignInCheck.Failed(RequestError(response).Message);
+            return SignInCheck.Success(useRepository
+                ? $"Signed in, and {repository} can be reached."
+                : "Signed in to github.com. No repository is configured yet, so only the account was checked.");
+        }
+        catch (OperationCanceledException) when (!token.IsCancellationRequested)
+        {
+            return SignInCheck.Failed("GitHub unavailable · The check timed out. Try again in a moment.");
+        }
+        catch (HttpRequestException error)
+        {
+            return SignInCheck.Failed($"GitHub unavailable · The API could not be reached ({error.HttpRequestError}). Check your network connection.");
+        }
+    }
+
+    /// <summary>Result of the sign-in check. Headline is the short state, Detail the explanation and next step. Never contains a token.</summary>
+    public sealed record SignInCheck(bool Signed, string Headline, string Detail)
+    {
+        public static SignInCheck Success(string detail) => new(true, "Signed in", detail);
+
+        /// <summary>Splits the evidence-style "Headline · detail" text.</summary>
+        public static SignInCheck Failed(string message)
+        {
+            var at = message.IndexOf(" · ", StringComparison.Ordinal);
+            return at < 0 ? new(false, "GitHub unavailable", message) : new(false, message[..at], message[(at + 3)..]);
+        }
+    }
+
     public static async Task<Dictionary<string,string>> ResolveCommitsAsync(string repository,
         IEnumerable<string> prefixes, CancellationToken token)
     {
