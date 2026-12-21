@@ -31,7 +31,8 @@ param(
     # Optional UNC folder the team installs from. The package, certificate, installer script and an .appinstaller file are
     # copied there; apps installed from the .appinstaller check it at every launch and update themselves.
     [string] $ShareFolder,
-    [string] $Output = (Join-Path $PSScriptRoot '..\artifacts\installer'),
+    # Defaults to ..\artifacts\installer next to this script (resolved below: $PSScriptRoot is unreliable in param() defaults on 5.1).
+    [string] $Output,
     # Also produce the portable, unpackaged zip (no install; unzip and run Ewcr.Workbench.exe).
     [switch] $Zip
 )
@@ -39,7 +40,9 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 if ($PSVersionTable.PSEdition -eq 'Core' -and -not $IsWindows) { throw 'The Windows installer can only be built on Windows.' }
 
-$root = Resolve-Path (Join-Path $PSScriptRoot '..')
+$here = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
+if (-not $Output) { $Output = Join-Path $here '..\artifacts\installer' }
+$root = Resolve-Path (Join-Path $here '..')
 $project = Join-Path $root 'Desktop\Desktop.csproj'
 $manifestPath = Join-Path $root 'Desktop\Platforms\Windows\Package.appxmanifest'
 $framework = 'net11.0-windows10.0.19041.0'
@@ -114,7 +117,7 @@ Write-Host "Package: $fileName  ($($identity.Name) $($identity.Version), signatu
 # Public half of the certificate, for PCs that do not trust it yet. Never the private key.
 $cerName = 'EWCR-Workbench-signing.cer'
 Export-Certificate -Cert $cert -FilePath (Join-Path $Output $cerName) -Type CERT | Out-Null
-Copy-Item (Join-Path $PSScriptRoot 'Install-Workbench.ps1') $Output -Force
+Copy-Item (Join-Path $here 'Install-Workbench.ps1') $Output -Force
 
 # ---- App Installer file: install from the share and update automatically ----
 if ($ShareFolder) {
