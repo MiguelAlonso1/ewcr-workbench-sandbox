@@ -1,0 +1,5 @@
+.whatsnew-body {
+    max-height: 60vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+}

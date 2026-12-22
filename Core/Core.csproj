@@ -5,5 +5,7 @@
   <ItemGroup>
     <!-- The mock schema and seed scripts ship inside Core so every host (MSIX, portable, DevHost) carries them. -->
     <EmbeddedResource Include="../tests/fixtures/sql/0*.sql" LogicalName="sandbox-sql/%(Filename)%(Extension)" />
+    <!-- The changelog ships inside Core so "What's new" works in every host and offline. -->
+    <EmbeddedResource Include="../CHANGELOG.md" LogicalName="CHANGELOG.md" />
   </ItemGroup>
 </Project>

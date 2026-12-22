@@ -1,0 +1,47 @@
+@using MudBlazor
+@* The sections of one release. Section headings are h4 (the caller supplies the version h3). Deprecated and Removed carry a
+   different icon, a text label and a dashed rule, so they do not depend on colour. *@
+<div class="relnotes">
+    @foreach (var section in Version.Sections)
+    {
+        var (icon, color, cls) = Style(section.Name);
+        <section class="@($"relnotes-section {cls}")">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                <MudIcon Icon="@icon" Color="@color" Size="Size.Small" aria-hidden="true" />
+                <MudText Typo="Typo.subtitle2" HtmlTag="h4" Class="font-weight-bold">@section.Name</MudText>
+            </MudStack>
+            <ul class="relnotes-items">
+                @foreach (var item in section.Items)
+                {
+                    <li>
+                        @foreach (var span in ReleaseNotes.Inline(item.Text))
+                        {
+                            switch (span.Kind)
+                            {
+                                case InlineKind.Code: <code>@span.Text</code> break;
+                                case InlineKind.Bold: <strong>@span.Text</strong> break;
+                                case InlineKind.Link: <MudLink Href="@span.Href" Target="_blank" rel="noopener noreferrer">@span.Text</MudLink> break;
+                                default: @span.Text break;
+                            }
+                        }
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ReleaseVersion Version { get; set; } = null!;
+
+    private static (string Icon, Color Color, string Class) Style(string name) => name.ToLowerInvariant() switch
+    {
+        "added" => (Icons.Material.Outlined.AddCircleOutline, Color.Success, ""),
+        "changed" => (Icons.Material.Outlined.Edit, Color.Info, ""),
+        "fixed" => (Icons.Material.Outlined.Build, Color.Primary, ""),
+        "deprecated" => (Icons.Material.Outlined.WarningAmber, Color.Warning, "relnotes-caution"),
+        "removed" => (Icons.Material.Outlined.RemoveCircleOutline, Color.Error, "relnotes-caution"),
+        "security" => (Icons.Material.Outlined.Shield, Color.Secondary, ""),
+        _ => (Icons.Material.Outlined.Notes, Color.Default, "")
+    };
+}

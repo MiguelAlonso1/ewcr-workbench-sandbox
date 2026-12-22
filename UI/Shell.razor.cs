@@ -342,7 +342,23 @@ public partial class Shell
     }
     private Task ShowAbout()=>Dialogs.ShowAsync<AboutDialog>("About the Workbench",
         new DialogParameters<AboutDialog>{{x=>x.Source,Version}},
-        new DialogOptions{MaxWidth=MaxWidth.ExtraSmall,FullWidth=true,CloseButton=true});
+        new DialogOptions{MaxWidth=MaxWidth.ExtraSmall,FullWidth=true,CloseButton=true,CloseOnEscapeKey=true});
+    private Task ShowFeedback()
+    {
+        // On phones the drawer's scrim would stay over the page after the dialog closes.
+        mobileOpen=false;
+        var v=Version.Current;
+        var install=v.Distribution.Contains("package",StringComparison.OrdinalIgnoreCase)?"Installed package"
+            :v.Distribution.Contains("portable",StringComparison.OrdinalIgnoreCase)?"Portable":"Development host";
+        // Source and status word only: the detail column carries server, database and folder names.
+        var sources=SourceRows(data).Select(x=>(x.Source,x.Status)).ToList();
+        var environment=new FeedbackEnvironment(v.Version,v.Build,v.ShortCommit,install,System.Runtime.InteropServices.RuntimeInformation.OSDescription,connections.Mode,sources);
+        return Dialogs.ShowAsync<FeedbackDialog>("Send feedback",
+            new DialogParameters<FeedbackDialog>{{x=>x.Environment,environment}},
+            new DialogOptions{MaxWidth=MaxWidth.Small,FullWidth=true,FullScreen=isMobile,CloseButton=true,BackdropClick=false,
+                // None: the dialog would focus its own container and override the Title field's AutoFocus.
+                DefaultFocus=DefaultFocus.None});
+    }
     private int Count(string name)=>data is null?0:name switch
     {
         "Dashboard"=>data.ActiveWork.Count,
@@ -440,6 +456,7 @@ public partial class Shell
         }
         catch(JSDisconnectedException) { return; }
         StateHasChanged();
+        await ShowWhatsNewIfUpdated();
     }
     private async Task SetTheme(string name)
     {

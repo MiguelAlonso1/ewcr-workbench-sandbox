@@ -1,0 +1,25 @@
+.relnotes-section {
+    margin-block: 6px;
+}
+
+.relnotes-caution {
+    border-inline-start: 3px dashed currentColor;
+    padding-inline-start: 8px;
+}
+
+.relnotes-items {
+    margin: 2px 0 0;
+    padding-inline-start: 1.25rem;
+    font-size: 0.875rem;
+}
+
+.relnotes-items li {
+    margin-block: 2px;
+    overflow-wrap: anywhere;
+}
+
+.relnotes-items code {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+}

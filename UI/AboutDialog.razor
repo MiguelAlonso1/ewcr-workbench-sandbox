@@ -33,6 +33,41 @@
                 @if (status is not null)
                 {
                     <MudAlert Severity="@Severity(status.State)" Dense="true" Variant="Variant.Outlined" role="status">@status.Message</MudAlert>
+                    @if (availableVersion is { } next)
+                    {
+                        <MudStack Spacing="1" Class="about-next">
+                            <MudText Typo="Typo.subtitle2" HtmlTag="h3" Class="font-weight-bold">What's in @next</MudText>
+                            @if (nextLoading)
+                            {
+                                <MudText Typo="Typo.body2" role="status">Loading the release notes…</MudText>
+                            }
+                            else if (nextNotes is not null)
+                            {
+                                <ReleaseSections Version="nextNotes" />
+                            }
+                            else
+                            {
+                                <MudText Typo="Typo.body2">
+                                    The notes could not be loaded.
+                                    <MudLink Href="@(status?.ReleasePage?.AbsoluteUri ?? GitHubReleaseBodyFetcher.PageUrl(next))" Target="_blank" rel="noopener noreferrer">Open the release page</MudLink>
+                                </MudText>
+                            }
+                        </MudStack>
+                    }
+                }
+                @* Released versions only: the [Unreleased] section is work in progress on the branch. *@
+                @if (ReleaseNotes.All.Where(r => r.Parsed is not null && !r.Unreleased).Take(10).ToList() is { Count: > 0 } released)
+                {
+                    <MudText Typo="Typo.subtitle2" HtmlTag="h3" Class="font-weight-bold">What's new</MudText>
+                    <MudExpansionPanels Dense="true" Elevation="0" Class="about-notes">
+                        @foreach (var release in released)
+                        {
+                            <MudExpansionPanel Expanded="@(release == released[0] || release.Version == Info.Version)" Text="@(release.Version + (release.Date is null ? "" : " · " + release.Date))">
+                                <ReleaseSections Version="release" />
+                            </MudExpansionPanel>
+                        }
+                    </MudExpansionPanels>
+                    <MudLink Href="@GitHubReleaseBodyFetcher.ReleasesUrl" Target="_blank" rel="noopener noreferrer" Typo="Typo.body2">All release notes</MudLink>
                 }
             </MudStack>
         </DialogContent>
@@ -57,6 +92,11 @@
 @code {
     [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
     [Parameter] public IAppVersionSource Source { get; set; } = null!;
+    [Inject] private IServiceProvider Services { get; set; } = null!;
+    private IReleaseBodyFetcher? Fetcher => Services.GetService(typeof(IReleaseBodyFetcher)) as IReleaseBodyFetcher;
+    private string? availableVersion;
+    private ReleaseVersion? nextNotes;
+    private bool nextLoading;
     private UpdateStatus? status;
     private bool checking;
     private CancellationTokenSource? cancel;
@@ -79,10 +119,23 @@
     {
         checking = true;
         cancel = new();
+        availableVersion = null; nextNotes = null;
         try { status = await Source.CheckForUpdatesAsync(cancel.Token); }
         catch (OperationCanceledException) { }
         catch (Exception ex) { status = new(UpdateState.Unknown, $"Could not check for updates ({ex.GetType().Name})."); }
         finally { checking = false; }
+        if (status is { State: UpdateState.Available, Latest: { } latest }) await LoadNotes($"{latest.Major}.{latest.Minor}{(latest.Build >= 0 ? "." + latest.Build : "")}");
+    }
+
+    private async Task LoadNotes(string version)
+    {
+        availableVersion = version;
+        nextNotes = ReleaseNotes.Find(ReleaseNotes.All, version);
+        if (nextNotes is not null) return;
+        nextLoading = true;
+        try { nextNotes = await (Fetcher ?? new GitHubReleaseBodyFetcher()).FetchAsync(version, cancel?.Token ?? default); }
+        catch (Exception) { nextNotes = null; }
+        finally { nextLoading = false; }
     }
 
     private void Close()

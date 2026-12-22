@@ -1,0 +1,33 @@
+@using MudBlazor
+
+<MudDialog TitleClass="py-2 ps-4 pe-12" ContentClass="pt-1 pb-2 px-4" ActionsClass="px-4 pt-1 pb-3">
+    <TitleContent>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+            <MudIcon Icon="@Icons.Material.Outlined.NewReleases" Color="Color.Primary" Size="Size.Small" aria-hidden="true" />
+            <MudText Typo="Typo.subtitle1" HtmlTag="h2" Class="font-weight-bold">What's new</MudText>
+        </MudStack>
+    </TitleContent>
+    <DialogContent>
+        <div class="whatsnew-body" tabindex="0" role="region" aria-label="Release notes">
+            @foreach (var version in Versions)
+            {
+                <section>
+                    <MudText Typo="Typo.subtitle1" HtmlTag="h3" Class="font-weight-bold mt-2">
+                        @version.Version@(version.Date is null ? "" : " · " + version.Date)
+                    </MudText>
+                    <ReleaseSections Version="version" />
+                </section>
+            }
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudLink Href="@GitHubReleaseBodyFetcher.ReleasesUrl" Target="_blank" rel="noopener noreferrer" Typo="Typo.body2" Class="me-auto">All release notes</MudLink>
+        <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" OnClick="Close">Close</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
+    [Parameter] public IReadOnlyList<ReleaseVersion> Versions { get; set; } = [];
+    private void Close() => Dialog.Close();
+}
