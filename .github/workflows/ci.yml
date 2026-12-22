@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, mudblazor-refactor]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Install the MAUI Windows workload
+        run: dotnet workload install maui-windows
+
+      - name: Build Desktop (Release)
+        run: dotnet build Desktop/Desktop.csproj -c Release
+
+      # AppVersionTests reads DevHost/bin/Debug, so DevHost is built in Debug.
+      - name: Build DevHost
+        run: dotnet build DevHost/DevHost.csproj
+
+      - name: Unit tests
+        run: dotnet test tests/Checks --logger "trx;LogFileName=checks.trx" --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/*.trx
+          if-no-files-found: warn
+
+  a11y:
+    name: a11y (non-blocking)
+    runs-on: ubuntu-latest
+    # Non-blocking at first: the suite has so far only been run on Windows and on the original dev box.
+    continue-on-error: true
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build DevHost
+        run: dotnet build DevHost/DevHost.csproj
+
+      - name: Install a11y dependencies and Playwright
+        working-directory: tests/a11y
+        run: |
+          npm ci
+          # run-a11y.mjs needs a resolvable "playwright" module; it is not in package.json.
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Run the a11y suite
+        run: node tests/a11y/run-a11y.mjs --report "${{ runner.temp }}/a11y-results.md" --json "${{ runner.temp }}/a11y-results.json"
+
+      - name: Upload a11y results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a11y-results
+          path: |
+            ${{ runner.temp }}/a11y-results.md
+            ${{ runner.temp }}/a11y-results.json
+          if-no-files-found: warn

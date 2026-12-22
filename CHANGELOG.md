@@ -2,7 +2,18 @@
 
 Newest first. Package versions are `<version>.1`, for example 1.1.8 is installed as 1.1.8.1. Release steps are in [docs/RELEASE.md](docs/RELEASE.md).
 
-## [1.1.9] - 2026-12-21 (unreleased)
+## [Unreleased]
+
+### Added
+- Updates from GitHub Releases: `Build-Installer.ps1 -FeedBaseUrl` writes an App Installer feed that points at the repository's latest release, and `.github/workflows/release.yml` builds, signs and publishes a release when a `v*.*.*` tag is pushed. Its notes come from this file.
+- What's new: after an update, a dialog shows this version's changes. About lists the changes for every version, and for an available update it shows what that update contains.
+- Send feedback (Tools menu): report a bug or a suggestion as a GitHub issue, with a preview of exactly what will be sent. Environment details are optional, and user paths, network paths and email addresses are removed. Open in browser and Copy details work without signing in.
+- `CONTRIBUTING.md`, issue and pull request templates, `CODEOWNERS`, and a CI workflow that builds and tests every pull request.
+
+### Changed
+- The update message points at the release page instead of the team share.
+
+## [1.1.9] - 2026-12-21
 
 ### Added
 - Create local sandbox on Connections: two new LocalDB databases, a local Git repository for code evidence and `sandbox.json`. It refuses if a sandbox exists, and on failure drops only what it created.

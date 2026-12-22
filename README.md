@@ -13,6 +13,7 @@ Open a request and use Add files to attach up to ten files per selection, 20 MB 
 ## Docs
 
 - [Install, update and uninstall](docs/INSTALL.md)
+- [Contributing](CONTRIBUTING.md)
 - [Release process](docs/RELEASE.md)
 - [Testing on Windows](docs/TESTING-WINDOWS.md)
 - [Windows handoff](docs/WINDOWS-HANDOFF.md)

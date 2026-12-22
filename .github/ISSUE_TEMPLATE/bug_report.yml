@@ -1,0 +1,53 @@
+name: Bug report
+description: Something in the Workbench does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste secrets, tokens, real server or database names, or personal data. Remove them from logs and screenshots first.
+  - type: input
+    id: version
+    attributes:
+      label: Version and build
+      description: Open About in the app and copy the version and build line.
+      placeholder: "1.1.9.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How is it installed?
+      options:
+        - Installed package
+        - Portable
+        - Development host
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Reports
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Include the exact message. Diagnostics shows details and recovery steps.
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Screenshots, the Setup check result from Diagnostics, Windows version.

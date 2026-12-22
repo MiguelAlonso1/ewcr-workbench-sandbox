@@ -1,0 +1,10 @@
+# Blank issues stay on: a quick question or a note that fits neither form is better filed than lost.
+# The links steer people to the docs first.
+blank_issues_enabled: true
+contact_links:
+  - name: Install, update and uninstall help
+    url: https://github.com/MiguelAlonso1/ewcr-workbench-sandbox/blob/main/docs/INSTALL.md
+    about: Setup checklist, updating and uninstalling. Read this before reporting an install problem.
+  - name: Contributing guide
+    url: https://github.com/MiguelAlonso1/ewcr-workbench-sandbox/blob/main/CONTRIBUTING.md
+    about: How to build, test and send a change.
