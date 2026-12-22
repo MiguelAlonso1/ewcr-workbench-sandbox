@@ -16,7 +16,9 @@ public sealed record AppVersionInfo(string Version, string Build, string? Commit
 
 public enum UpdateState { UpToDate, Available, Unknown }
 
-public sealed record UpdateStatus(UpdateState State, string Message, Version? Latest = null);
+/// <summary>ReleasePage is the GitHub release page (https://github.com/owner/name/releases/tag/vX.Y.Z) of the available version,
+/// derived from the feed's package address; null for a share feed or any other host.</summary>
+public sealed record UpdateStatus(UpdateState State, string Message, Version? Latest = null, Uri? ReleasePage = null);
 
 public interface IAppVersionSource
 {
@@ -69,7 +71,9 @@ public class AssemblyVersionSource : IAppVersionSource
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or HttpRequestException or TimeoutException or TaskCanceledException && !token.IsCancellationRequested)
         {
-            return new(UpdateState.Unknown, $"Could not read the update location ({Reason(ex)}). Check that the team share is reachable.");
+            var web = Uri.TryCreate(feed, UriKind.Absolute, out var feedUri) && feedUri.Scheme is "http" or "https";
+            return new(UpdateState.Unknown, $"Could not read the update location ({Reason(ex)}). " +
+                (web ? "Check the internet connection and that the release feed is reachable." : "Check that the team share is reachable."));
         }
         return Compare(current, xml);
     }
@@ -77,18 +81,30 @@ public class AssemblyVersionSource : IAppVersionSource
     public static UpdateStatus Compare(AppVersionInfo current, string appInstallerXml)
     {
         Version? latest = null;
+        Uri? page = null;
         try
         {
             var root = XDocument.Parse(appInstallerXml).Root;
-            var text = root?.Elements().FirstOrDefault(element => element.Name.LocalName == "MainPackage")?.Attribute("Version")?.Value
-                ?? root?.Attribute("Version")?.Value;
+            var main = root?.Elements().FirstOrDefault(element => element.Name.LocalName == "MainPackage");
+            var text = main?.Attribute("Version")?.Value ?? root?.Attribute("Version")?.Value;
             System.Version.TryParse(text, out latest);
+            page = ReleasePageFor(main?.Attribute("Uri")?.Value);
         }
         catch (System.Xml.XmlException) { }
         if (latest is null) return new(UpdateState.Unknown, "The update location does not list a version.");
         return Normalize(latest) > Normalize(current.Comparable)
-            ? new(UpdateState.Available, $"Version {latest} is available (this is {current.Comparable}).", latest)
-            : new(UpdateState.UpToDate, $"You have the latest version ({current.Comparable}).", latest);
+            ? new(UpdateState.Available, $"Version {latest} is available (this is {current.Comparable}).", latest, page)
+            : new(UpdateState.UpToDate, $"You have the latest version ({current.Comparable}).", latest, page);
+    }
+
+    private static readonly System.Text.RegularExpressions.Regex GitHubAsset = new(
+        @"^https://github\.com/(?<repo>[\w.-]+/[\w.-]+)/releases/download/(?<tag>[^/]+)/[^/]+$", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    /// <summary>https://github.com/o/n/releases/download/v1.2.0/x.msix gives https://github.com/o/n/releases/tag/v1.2.0.</summary>
+    public static Uri? ReleasePageFor(string? packageUri)
+    {
+        var match = packageUri is null ? null : GitHubAsset.Match(packageUri);
+        return match is { Success: true } && Uri.TryCreate($"https://github.com/{match.Groups["repo"].Value}/releases/tag/{match.Groups["tag"].Value}", UriKind.Absolute, out var page) ? page : null;
     }
 
     private static Version Normalize(Version value) => new(value.Major, value.Minor, Math.Max(value.Build, 0), Math.Max(value.Revision, 0));

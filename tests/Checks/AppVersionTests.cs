@@ -77,6 +77,71 @@ public sealed class AppVersionTests
         finally { File.Delete(file); }
     }
 
+    private sealed class FakeHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token) => Task.FromResult(respond(request));
+    }
+
+    private const string GitHubFeedUrl = "https://github.com/o/n/releases/latest/download/EWCR-Workbench.appinstaller";
+
+    private static string GitHubFeed(string version, string tag) => $"""
+        <AppInstaller Uri="{GitHubFeedUrl}" Version="{version}" xmlns="http://schemas.microsoft.com/appx/appinstaller/2021">
+          <MainPackage Name="Ewcr.Workbench" Publisher="CN=EWCR Workbench" Version="{version}" ProcessorArchitecture="x64" Uri="https://github.com/o/n/releases/download/{tag}/Ewcr.Workbench_{version}_x64.msix" />
+        </AppInstaller>
+        """;
+
+    [Fact]
+    public async Task HttpsFeedIsReadAndExposesTheReleasePage()
+    {
+        using var http = new HttpClient(new FakeHandler(request =>
+        {
+            Assert.Equal(GitHubFeedUrl, request.RequestUri!.ToString());
+            return new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(GitHubFeed("1.2.0.1", "v1.2.0")) };
+        }));
+        var status = await AssemblyVersionSource.CheckFeedAsync(Running(feed: GitHubFeedUrl), CancellationToken.None, http);
+        Assert.Equal(UpdateState.Available, status.State);
+        Assert.Equal(new Version(1, 2, 0, 1), status.Latest);
+        Assert.Equal("https://github.com/o/n/releases/tag/v1.2.0", status.ReleasePage?.ToString());
+    }
+
+    [Fact]
+    public async Task HttpsFeedSameVersionIsUpToDate()
+    {
+        using var http = new HttpClient(new FakeHandler(_ => new(System.Net.HttpStatusCode.OK) { Content = new StringContent(GitHubFeed("1.1.4.1", "v1.1.4")) }));
+        Assert.Equal(UpdateState.UpToDate, (await AssemblyVersionSource.CheckFeedAsync(Running(feed: GitHubFeedUrl), CancellationToken.None, http)).State);
+    }
+
+    [Fact]
+    public async Task HttpsFeedMalformedIsUnknown()
+    {
+        using var http = new HttpClient(new FakeHandler(_ => new(System.Net.HttpStatusCode.OK) { Content = new StringContent("<bad") }));
+        Assert.Equal(UpdateState.Unknown, (await AssemblyVersionSource.CheckFeedAsync(Running(feed: GitHubFeedUrl), CancellationToken.None, http)).State);
+    }
+
+    [Fact]
+    public async Task HttpsFeedMissingIsReportedWithTheStatusCode()
+    {
+        using var http = new HttpClient(new FakeHandler(_ => new(System.Net.HttpStatusCode.NotFound)));
+        var status = await AssemblyVersionSource.CheckFeedAsync(Running(feed: GitHubFeedUrl), CancellationToken.None, http);
+        Assert.Equal(UpdateState.Unknown, status.State);
+        Assert.Contains("HTTP 404", status.Message);
+        Assert.DoesNotContain("share", status.Message);
+    }
+
+    [Fact]
+    public async Task HttpsFeedNetworkFailureIsReportedNotThrown()
+    {
+        using var http = new HttpClient(new FakeHandler(_ => throw new HttpRequestException("offline")));
+        Assert.Equal(UpdateState.Unknown, (await AssemblyVersionSource.CheckFeedAsync(Running(feed: GitHubFeedUrl), CancellationToken.None, http)).State);
+    }
+
+    [Theory]
+    [InlineData("https://github.com/o/n/releases/download/v1.2.0/x.msix", "https://github.com/o/n/releases/tag/v1.2.0")]
+    [InlineData("\\\\server\\share\\x.msix", null)]
+    [InlineData("https://example.com/releases/download/v1/x.msix", null)]
+    public void ReleasePageIsDerivedOnlyFromGitHubAssets(string packageUri, string? expected) =>
+        Assert.Equal(expected, AssemblyVersionSource.ReleasePageFor(packageUri)?.ToString());
+
     [Fact]
     public void LabelsAndShortCommit()
     {

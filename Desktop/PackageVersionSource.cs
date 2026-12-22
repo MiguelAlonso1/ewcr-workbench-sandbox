@@ -39,7 +39,7 @@ public sealed class PackageVersionSource : AssemblyVersionSource
             return result.Availability switch
             {
                 Windows.ApplicationModel.PackageUpdateAvailability.Available or Windows.ApplicationModel.PackageUpdateAvailability.Required =>
-                    Packaged(new(UpdateState.Available, "A newer version is available on the team share.")),
+                    Packaged(new(UpdateState.Available, "A newer version is available from the update feed.")),
                 Windows.ApplicationModel.PackageUpdateAvailability.NoUpdates => new(UpdateState.UpToDate, $"You have the latest version ({Current.Comparable})."),
                 _ => fromFeed
             };

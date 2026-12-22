@@ -14,6 +14,10 @@
                             which needs administrator rights; Install-Workbench.ps1 does that step.
 
 .EXAMPLE
+  # CI: sign with a PFX and write the GitHub Releases feed (password from $env:EWCR_PFX_PASSWORD):
+  .\packaging\Build-Installer.ps1 -PfxPath cert.pfx -Repository MiguelAlonso1/ewcr-workbench-sandbox -Zip
+
+.EXAMPLE
   # Pilot with a self-signed certificate, published to a team share with automatic updates:
   .\packaging\Build-Installer.ps1 -SelfSigned -ShareFolder \\fileserver\team\EWCR-Workbench
 
@@ -24,7 +28,16 @@
 [CmdletBinding(DefaultParameterSetName = 'SelfSigned')]
 param(
     [Parameter(ParameterSetName = 'Company', Mandatory)] [string] $CertificateThumbprint,
+    # A .pfx file (certificate with private key), for CI. The password comes from -PfxPassword or, if omitted, the
+    # EWCR_PFX_PASSWORD environment variable. Nothing is imported into any certificate store.
+    [Parameter(ParameterSetName = 'Pfx', Mandatory)] [string] $PfxPath,
+    [Parameter(ParameterSetName = 'Pfx')] [securestring] $PfxPassword,
     [Parameter(ParameterSetName = 'SelfSigned')] [switch] $SelfSigned,
+    # GitHub Releases feed: the repository URL, for example https://github.com/owner/name (or give -Repository owner/name).
+    # Writes an .appinstaller whose update address is <url>/releases/latest/download/EWCR-Workbench.appinstaller and whose
+    # package address is <url>/releases/download/v<version>/<msix>. Can be combined with -ShareFolder.
+    [string] $FeedBaseUrl,
+    [string] $Repository,
     # Three-part app version (major.minor.patch). Defaults to ApplicationDisplayVersion in Desktop.csproj. Raise it for every release:
     # Windows only upgrades to a higher version.
     [string] $Version,
@@ -41,6 +54,12 @@ Set-StrictMode -Version Latest
 if ($PSVersionTable.PSEdition -eq 'Core' -and -not $IsWindows) { throw 'The Windows installer can only be built on Windows.' }
 
 $here = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
+. (Join-Path $here 'AppInstaller.Functions.ps1')
+if ($Repository) {
+    if ($Repository -notmatch '^[\w.-]+/[\w.-]+$') { throw "Repository must look like owner/name (got '$Repository')." }
+    if (-not $FeedBaseUrl) { $FeedBaseUrl = "https://github.com/$Repository" }
+}
+if ($FeedBaseUrl) { $FeedBaseUrl = $FeedBaseUrl.TrimEnd('/') }
 if (-not $Output) { $Output = Join-Path $here '..\artifacts\installer' }
 $root = Resolve-Path (Join-Path $here '..')
 $project = Join-Path $root 'Desktop\Desktop.csproj'
@@ -54,7 +73,17 @@ if (-not $Version) { $Version = ([xml](Get-Content $project -Raw)).SelectSingleN
 if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "Version must look like 1.2.0 (got '$Version')." }
 
 # ---- signing certificate ----
-if ($PSCmdlet.ParameterSetName -eq 'Company') {
+$signArgs = @()
+if ($PSCmdlet.ParameterSetName -eq 'Pfx') {
+    if (-not (Test-Path -LiteralPath $PfxPath)) { throw "PFX file not found: $PfxPath" }
+    $PfxPath = (Resolve-Path -LiteralPath $PfxPath).Path
+    $plain = if ($PfxPassword) { [System.Net.NetworkCredential]::new('', $PfxPassword).Password } else { $env:EWCR_PFX_PASSWORD }
+    if (-not $plain) { throw 'No PFX password: pass -PfxPassword or set the EWCR_PFX_PASSWORD environment variable.' }
+    # Opened in memory only (EphemeralKeySet): no store is touched.
+    $cert = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($PfxPath, $plain, [System.Security.Cryptography.X509Certificates.X509KeyStorageFlags]::EphemeralKeySet)
+    if (-not $cert.HasPrivateKey) { throw 'The PFX has no private key, so it cannot sign.' }
+    $signArgs = @("-p:AppxPackageSigningEnabled=true", "-p:PackageCertificateKeyFile=$PfxPath", "-p:PackageCertificatePassword=$plain")
+} elseif ($PSCmdlet.ParameterSetName -eq 'Company') {
     $cert = Get-Item "Cert:\CurrentUser\My\$CertificateThumbprint" -ErrorAction SilentlyContinue
     if (-not $cert) { throw "No certificate with thumbprint $CertificateThumbprint in Cert:\CurrentUser\My." }
     if (-not $cert.HasPrivateKey) { throw 'The certificate has no private key on this PC, so it cannot sign.' }
@@ -68,6 +97,7 @@ if ($PSCmdlet.ParameterSetName -eq 'Company') {
             -CertStoreLocation Cert:\CurrentUser\My -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
     }
 }
+if (-not $signArgs) { $signArgs = @("-p:PackageCertificateThumbprint=$($cert.Thumbprint)") }
 $publisher = $cert.Subject
 Write-Host "Signing with $publisher (thumbprint $($cert.Thumbprint), expires $($cert.NotAfter.ToString('yyyy-MM-dd')))"
 
@@ -87,14 +117,17 @@ if ($current -ne $publisher) {
 # ---- build the MSIX ----
 # The About dialog's "Check for updates" reads the share's .appinstaller; portable copies only know it from this build property.
 $feedArgs = @()
-if ($ShareFolder) { $feedArgs = @("-p:WorkbenchUpdateFeed=$($ShareFolder.TrimEnd('\'))\EWCR-Workbench.appinstaller") }
+$githubFeed = $null
+if ($FeedBaseUrl) {
+    $githubFeed = Get-GitHubFeedUrls -FeedBaseUrl $FeedBaseUrl -Version $Version -PackageFileName 'x'
+    $feedArgs = @("-p:WorkbenchUpdateFeed=$($githubFeed.AppInstallerUri)")
+} elseif ($ShareFolder) { $feedArgs = @("-p:WorkbenchUpdateFeed=$($ShareFolder.TrimEnd('\'))\EWCR-Workbench.appinstaller") }
 $packages = Join-Path $Output 'build'
 Remove-Item $packages -Recurse -Force -ErrorAction SilentlyContinue
 dotnet publish $project -c Release -f $framework `
     -p:WindowsPackageType=MSIX -p:RuntimeIdentifierOverride=win-x64 `
     -p:ApplicationDisplayVersion=$Version `
-    -p:PackageCertificateThumbprint=$($cert.Thumbprint) `
-    -p:AppxPackageDir="$packages\\" @feedArgs
+    -p:AppxPackageDir="$packages\\" @signArgs @feedArgs
 if ($LASTEXITCODE) { throw "dotnet publish failed ($LASTEXITCODE)." }
 
 $built = Get-ChildItem $packages -Recurse -Filter *.msix | Sort-Object LastWriteTime -Descending | Select-Object -First 1
@@ -121,19 +154,22 @@ Copy-Item (Join-Path $here 'Install-Workbench.ps1') $Output -Force
 Copy-Item (Join-Path $here 'Uninstall-Workbench.ps1') $Output -Force
 
 # ---- App Installer file: install from the share and update automatically ----
+$appinstallerPath = Join-Path $Output 'EWCR-Workbench.appinstaller'
+if ($FeedBaseUrl) {
+    # GitHub Releases: the feed address is stable (latest release), the package address is this version's release asset.
+    # Also the file copied to the share, so installs from the share move to GitHub on their next update.
+    $urls = Get-GitHubFeedUrls -FeedBaseUrl $FeedBaseUrl -Version $Version -PackageFileName $fileName
+    $xml = New-AppInstallerXml -AppInstallerUri $urls.AppInstallerUri -PackageUri $urls.PackageUri -Name $identity.Name -Publisher $identity.Publisher -Version $identity.Version
+    Set-Content -Path $appinstallerPath -Value $xml -Encoding utf8
+    Write-Host "App Installer feed: $($urls.AppInstallerUri)"
+} elseif ($ShareFolder) {
+    $share = $ShareFolder.TrimEnd('\')
+    $xml = New-AppInstallerXml -AppInstallerUri "$share\EWCR-Workbench.appinstaller" -PackageUri "$share\$fileName" -Name $identity.Name -Publisher $identity.Publisher -Version $identity.Version
+    Set-Content -Path $appinstallerPath -Value $xml -Encoding utf8
+}
 if ($ShareFolder) {
     $share = $ShareFolder.TrimEnd('\')
-    $appinstaller = @"
-<?xml version="1.0" encoding="utf-8"?>
-<AppInstaller Uri="$share\EWCR-Workbench.appinstaller" Version="$($identity.Version)" xmlns="http://schemas.microsoft.com/appx/appinstaller/2021">
-  <MainPackage Name="$($identity.Name)" Publisher="$([System.Security.SecurityElement]::Escape($identity.Publisher))" Version="$($identity.Version)" ProcessorArchitecture="x64" Uri="$share\$fileName" />
-  <UpdateSettings>
-    <OnLaunch HoursBetweenUpdateChecks="0" ShowPrompt="true" UpdateBlocksActivation="false" />
-    <AutomaticBackgroundTask />
-  </UpdateSettings>
-</AppInstaller>
-"@
-    Set-Content -Path (Join-Path $Output 'EWCR-Workbench.appinstaller') -Value $appinstaller -Encoding utf8
+    if ($FeedBaseUrl) { Write-Warning 'The share copy of the .appinstaller carries the GitHub feed address; its package address is the GitHub release, so publish the GitHub release too.' }
     if (Test-Path $share) {
         Copy-Item (Join-Path $Output $fileName), (Join-Path $Output $cerName), (Join-Path $Output 'Install-Workbench.ps1'), (Join-Path $Output 'Uninstall-Workbench.ps1'), (Join-Path $Output 'EWCR-Workbench.appinstaller') $share -Force
         Write-Host "Published to $share"
