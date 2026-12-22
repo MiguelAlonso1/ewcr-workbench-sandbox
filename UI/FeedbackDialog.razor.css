@@ -1,0 +1,19 @@
+.feedback-scope {
+    display: contents;
+}
+
+.feedback-scope ::deep .mud-dialog-content {
+    overflow-x: hidden;
+}
+
+.feedback-body {
+    margin: 0;
+    padding: .5rem;
+    max-height: 14rem;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: .8rem;
+    border: 1px solid var(--mud-palette-lines-default);
+    border-radius: 4px;
+}

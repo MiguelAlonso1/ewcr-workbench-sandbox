@@ -392,6 +392,9 @@ public static class GitHubEvidence
 
     private sealed class GitHubResponseException(string message) : HttpRequestException(message);
 
+    /// <summary>The friendly "Headline · detail" text for a failed API response (401, SSO 403, rate limit, 404, others). Shared with feedback.</summary>
+    internal static string FriendlyError(HttpResponseMessage response) => RequestError(response).Message;
+
     private static GitHubResponseException RequestError(HttpResponseMessage response)
     {
         var status = response.StatusCode;

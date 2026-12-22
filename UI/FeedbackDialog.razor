@@ -1,0 +1,159 @@
+@using MudBlazor
+@inject IJSRuntime JS
+
+@* Scope anchor for FeedbackDialog.razor.css (display: contents, no layout effect). *@
+<div class="feedback-scope">
+    <MudDialog TitleClass="py-2 ps-4 pe-12" ContentClass="pt-1 pb-2 px-4" ActionsClass="px-4 pt-1 pb-3">
+        <TitleContent>
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                <MudIcon Icon="@Icons.Material.Outlined.Feedback" Color="Color.Primary" Size="Size.Small" />
+                <MudText Typo="Typo.subtitle1" HtmlTag="h2" Class="font-weight-bold">Send feedback</MudText>
+            </MudStack>
+        </TitleContent>
+        <DialogContent>
+            <MudStack Spacing="2">
+                <MudText Typo="Typo.body2">Tell the maintainers about a problem or an idea. It is filed as an issue on GitHub, in the open, with your GitHub account name.</MudText>
+                <MudToggleGroup T="FeedbackKind" @bind-Value="draft.Kind" Color="Color.Primary" SelectionMode="SelectionMode.SingleSelection"
+                                CheckMark="true" Disabled="busy" aria-label="Type of feedback">
+                    <MudToggleItem Value="FeedbackKind.Bug" Text="Bug" />
+                    <MudToggleItem Value="FeedbackKind.Suggestion" Text="Suggestion" />
+                </MudToggleGroup>
+                <MudTextField T="string" @ref="titleField" @bind-Value="draft.Title" Label="Title" Required="true" RequiredError="Title is required"
+                              MaxLength="@FeedbackDraft.TitleMax" Counter="@FeedbackDraft.TitleMax" Immediate="true" Disabled="busy" AutoFocus="true"
+                              Margin="Margin.Dense" Variant="Variant.Outlined" HelperText="At least 5 characters" />
+                <MudTextField T="string" @bind-Value="draft.Description" Label="@(draft.Kind == FeedbackKind.Bug ? "What went wrong?" : "What would you like?")"
+                              Required="true" RequiredError="Description is required" Immediate="true" Disabled="busy"
+                              Margin="Margin.Dense" Variant="Variant.Outlined" Lines="3" MaxLines="8" Sizing="InputSizing.Auto" />
+                @if (draft.Kind == FeedbackKind.Bug)
+                {
+                    <MudTextField T="string" @bind-Value="draft.Steps" Label="Steps to reproduce (optional)" Immediate="true" Disabled="busy"
+                                  Margin="Margin.Dense" Variant="Variant.Outlined" Lines="2" MaxLines="6" Sizing="InputSizing.Auto" />
+                    <MudTextField T="string" @bind-Value="draft.Expected" Label="Expected (optional)" Immediate="true" Disabled="busy"
+                                  Margin="Margin.Dense" Variant="Variant.Outlined" Lines="1" MaxLines="4" Sizing="InputSizing.Auto" />
+                    <MudTextField T="string" @bind-Value="draft.Actual" Label="Actual (optional)" Immediate="true" Disabled="busy"
+                                  Margin="Margin.Dense" Variant="Variant.Outlined" Lines="1" MaxLines="4" Sizing="InputSizing.Auto" />
+                }
+                <MudCheckBox T="bool" @bind-Value="draft.IncludeEnvironment" Label="Include environment details" Disabled="busy" Dense="true" />
+                <MudExpansionPanels Dense="true" Elevation="0" Class="feedback-preview">
+                    <MudExpansionPanel Text="Preview of exactly what will be sent" Dense="true">
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">Labels: @string.Join(", ", Issue.Labels)</MudText>
+                        <MudText Typo="Typo.subtitle2" HtmlTag="p" Class="mt-1">@Issue.Title</MudText>
+                        <pre class="feedback-body" tabindex="0" aria-label="Issue text to be sent">@Issue.Body</pre>
+                    </MudExpansionPanel>
+                </MudExpansionPanels>
+
+                @* Announced when it appears or changes. *@
+                <div aria-live="polite" aria-atomic="true" role="status">
+                    @if (problems.Count > 0)
+                    {
+                        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true">
+                            @foreach (var problem in problems)
+                            {
+                                <MudText Typo="Typo.body2">@problem</MudText>
+                            }
+                        </MudAlert>
+                    }
+                    @if (result is { Sent: true })
+                    {
+                        <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true">
+                            @result.Message
+                            @if (result.IssueUrl is { } url)
+                            {
+                                <MudLink Href="@url" Target="_blank" rel="noopener noreferrer" Class="ms-1">View issue #@result.Number</MudLink>
+                            }
+                        </MudAlert>
+                    }
+                    else if (result is not null)
+                    {
+                        <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true">
+                            @result.Message
+                            <MudText Typo="Typo.body2" Class="mt-1">Nothing was sent. Use Open in browser to file it from your browser instead.</MudText>
+                        </MudAlert>
+                    }
+                    @if (copied)
+                    {
+                        <MudText Typo="Typo.caption">Details copied to the clipboard.</MudText>
+                    }
+                </div>
+            </MudStack>
+        </DialogContent>
+        <DialogActions>
+            @if (result is { Sent: true })
+            {
+                <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" OnClick="Close">Close</MudButton>
+            }
+            else
+            {
+                <MudButton Size="Size.Small" OnClick="Close">Cancel</MudButton>
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="Copy">Copy details</MudButton>
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" Href="@BrowserUrl" Target="_blank" rel="noopener noreferrer"
+                           Disabled="@(busy || !Ready)" StartIcon="@Icons.Material.Outlined.OpenInNew">Open in browser</MudButton>
+                <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" Disabled="busy" OnClick="Send">
+                    @if (busy)
+                    {
+                        <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="me-2" aria-hidden="true" />
+                        <span>Sending…</span>
+                    }
+                    else
+                    {
+                        <span>Send</span>
+                    }
+                </MudButton>
+            }
+        </DialogActions>
+    </MudDialog>
+</div>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
+    /// <summary>What the app adds about itself when "Include environment details" is on; null when unknown.</summary>
+    [Parameter] public FeedbackEnvironment? Environment { get; set; }
+
+    private readonly FeedbackDraft draft = new();
+    private MudTextField<string>? titleField;
+    private IReadOnlyList<string> problems = [];
+    private FeedbackResult? result;
+    private bool busy, copied;
+    private CancellationTokenSource? cancel;
+
+    private FeedbackIssue Issue => Feedback.Build(draft, Environment);
+    private bool Ready => draft.Problems().Count == 0;
+    private string BrowserUrl => Feedback.NewIssueUrl(FeedbackClient.Repository, Issue);
+
+    // Title has AutoFocus, as in the other dialogs. Escape and the backdrop are left off on purpose (Shell.ShowFeedback): either would throw away typed text.
+
+    private bool Validate()
+    {
+        problems = draft.Problems();
+        return problems.Count == 0;
+    }
+
+    private async Task Send()
+    {
+        copied = false;
+        if (!Validate()) return;
+        busy = true;
+        result = null;
+        cancel = new();
+        try { result = await FeedbackClient.SendAsync(Issue, cancel.Token); }
+        catch (OperationCanceledException) { }
+        finally { busy = false; }
+    }
+
+    private async Task Copy()
+    {
+        var issue = Issue;
+        try
+        {
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", $"{issue.Title}\n\n{issue.Body}");
+            copied = true;
+        }
+        catch (JSException) { copied = false; }
+    }
+
+    private void Close()
+    {
+        cancel?.Cancel();
+        Dialog.Close();
+    }
+}
