@@ -294,7 +294,7 @@ Run `dotnet run --project DevHost`, which opens http://127.0.0.1:5287 with sampl
 
 ## 12. Round for 1.1.4 (shipped as 1.1.6)
 
-Everything here was run on Linux: DevHost in headless Chromium 1400 px and 390 px wide in light and dark themes, .NET tests, and SQL Server 2022 in Docker. The Desktop (MAUI) project cannot build on Linux, so nothing was run on Windows. The Windows checks still to do are listed in the [handoff](WINDOWS-HANDOFF.md#status-for-116-what-was-tested-and-where).
+Everything here was run on Linux: DevHost in headless Chromium 1400 px and 390 px wide in light and dark themes, .NET tests, and SQL Server 2022 in Docker. The Desktop (MAUI) project cannot build on Linux, so nothing was run on Windows. The Windows checks still to do are listed in the [handoff](WINDOWS-HANDOFF.md#status-for-116-to-119-what-was-tested-and-where).
 
 ### UI changes and how each was checked
 | Change | Files | Checked |
