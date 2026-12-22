@@ -1,6 +1,6 @@
 # Windows handoff
 
-Continue on `mudblazor-refactor`. This follow-up covers [3c47575](https://github.com/MiguelAlonso1/ewcr-workbench-sandbox/commit/3c47575) plus the installer, test-runner and Windows file-drop fixes in this branch. Read [review sections 5, 8 and 11](REVIEW-mudblazor-refactor.md) and [decisions W1–W3](../tests/fixtures/contracts/assumptions.md#8-live-acrs-writes-workbench-editing) before editing. The original product specification is outside the repository.
+For current setup, tests and production onboarding, start with the [production handoff](PRODUCTION-HANDOFF.md). The following sections preserve the Windows pilot history. Earlier version-specific instructions describe past checks.
 
 ## Status for 1.1.6 to 1.1.9 (what was tested, and where)
 
@@ -71,7 +71,7 @@ The initial WebView2 test injected events inside Chromium, bypassing Windows hit
 
 An isolated Windows build accepted a native OLE file drag from a separate WinForms process at the center of the card and two files near its edge. Reopening EWCR 90012 preserved the first file. Test files were removed. The signed MSIX upgraded the pilot from 1.1.2.1 to 1.1.3.1 and the running window reported 168 DPI at 175%. Still check the installed app directly from Explorer and across monitors.
 
-## Start here
+## Historical 1.1.6 test plan
 
 1. **Build and install 1.1.6 on Windows.** `.\packaging\Build-Installer.ps1 -SelfSigned -ShareFolder <share>`, then upgrade the pilot from 1.1.5.1. Open **About**: it should say "Installed package (MSIX)", 1.1.6 with the build number Windows shows in `Get-AppxPackage com.ewcr.workbench`, the commit and the share's `.appinstaller`. Publish 1.1.7 to the same share and check that **Check for updates** reports it and that the next launch installs it (done 2026-12-21, see the Version row). Repeat with the portable ZIP, which should say "Portable".
 2. **Compile what Linux could not.** Done 2026-12-20: the whole Desktop project, including `Desktop/PackageVersionSource.cs`, `Desktop/LocalDbTool.cs` and `Desktop/OutlookMailSender.cs`, compiled in the 1.1.6.1 Release build. The only warning was the missing optional `mspdbcmf.exe`, so no symbols package was made.

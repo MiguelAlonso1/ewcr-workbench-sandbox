@@ -1,6 +1,6 @@
 # EWCR Developer Workbench · Windows preview
 
-**Continuing development?** Start with the [Windows handoff](docs/WINDOWS-HANDOFF.md) for the current fixes, test evidence and remaining release checks. The [review guide](docs/REVIEW-mudblazor-refactor.md) covers design decisions and the full test plan.
+**Start here for production integration** with the [agent handoff](docs/PRODUCTION-HANDOFF.md). It covers the tested baseline, setup, SQL validation, release checks and outstanding work. The [review guide](docs/REVIEW-mudblazor-refactor.md) covers design decisions and the full test plan.
 
 Install it on Windows 11 from the signed MSIX package: run `Install-Workbench.ps1` from the team share, or double-click the `.msix`. [docs/INSTALL.md](docs/INSTALL.md) covers building the installer, signing, automatic updates and how the app signs in with each developer's Windows account. A portable zip (`Build-Installer.ps1 -Zip`) is still available: extract it to a writable folder and launch Ewcr.Workbench.exe.
 

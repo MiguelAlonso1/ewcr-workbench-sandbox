@@ -1,6 +1,6 @@
 # Releasing the Workbench
 
-How a release is built, published and rolled out. Releases are published as **GitHub Releases** by a workflow, and installed apps update from there. The older team-share flow still works and is described in section 3. Build steps in more detail are in [INSTALL.md](INSTALL.md). Tests are in [TESTING-WINDOWS.md](TESTING-WINDOWS.md).
+How a release is built, published and rolled out. The Windows pilot uses the team share in section 3. The GitHub Releases workflow below is ready for its first owner-run validation. Verify signing, redirects and feed migration on a test PC before rollout. Build steps in more detail are in [INSTALL.md](INSTALL.md). Tests are in [TESTING-WINDOWS.md](TESTING-WINDOWS.md).
 
 The repository must be **public** for unauthenticated downloads. Installed apps and the in-app update check fetch the release files without signing in, so a private repository makes every update fail with HTTP 404.
 
@@ -20,8 +20,8 @@ The workflow signs with the `CN=EWCR Workbench` certificate, so the PFX must hol
 1. Export the certificate with its private key to a PFX with a strong password. Run this in Windows PowerShell 5.1 (reset `PSModulePath` first, see section 3). Replace the thumbprint placeholder; it is shown by `Get-ChildItem Cert:\CurrentUser\My`.
 
    ```powershell
-   $pwd = Read-Host -AsSecureString 'PFX password (use a long random one)'
-   Export-PfxCertificate -Cert Cert:\CurrentUser\My\<thumbprint> -FilePath "$env:TEMP\ewcr-signing.pfx" -Password $pwd
+   $signingPassword = Read-Host -AsSecureString 'PFX password (use a long random one)'
+   Export-PfxCertificate -Cert Cert:\CurrentUser\My\<thumbprint> -FilePath "$env:TEMP\ewcr-signing.pfx" -Password $signingPassword
    ```
 
 2. Store the two secrets in the repository (commands only; run them yourself, once):

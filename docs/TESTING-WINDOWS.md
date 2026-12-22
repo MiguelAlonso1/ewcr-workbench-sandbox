@@ -17,7 +17,7 @@ How to run every test on a Windows PC without touching real data. Results and ev
 dotnet test tests/Checks
 ```
 
-Known failure: `AppVersionTests.DevHostCarriesVersionFromDesktopProject` reads `DevHost\bin\Debug\net11.0\DevHost.dll`. It fails when a running DevHost locks that folder. Stop your own DevHost, or build DevHost elsewhere (`dotnet build DevHost -o <folder>`) and run the browser suites from there.
+Build DevHost in Debug in a fresh checkout before testing. `AppVersionTests.DevHostCarriesVersionFromDesktopProject` reads `DevHost\bin\Debug\net11.0\DevHost.dll`. An absent DLL bypasses this check and a stale DLL can fail it. If an existing host locks the output, leave it running and test in another worktree. A separate `-o` folder is suitable for browser checks but does not refresh this assertion.
 
 ## Data isolation
 
@@ -84,7 +84,10 @@ dotnet test tests/Checks --filter "FullyQualifiedName~SandboxProvisionerTests"
 Before and after, snapshot the server and compare:
 
 ```sql
-SELECT name, create_date, SUM(size) FROM sys.databases d JOIN sys.master_files f ON f.database_id = d.database_id GROUP BY name, create_date ORDER BY name;
+SELECT d.name, d.create_date, SUM(CONVERT(bigint, f.size)) AS pages
+FROM sys.databases AS d JOIN sys.master_files AS f ON f.database_id = d.database_id
+WHERE d.database_id > 4
+GROUP BY d.name, d.create_date ORDER BY d.name;
 ```
 
 The two lists must be identical.
@@ -103,7 +106,7 @@ UI Automation cannot see WebView2 content, so use the Chrome DevTools Protocol.
 
 ```powershell
 sqllocaldb info MSSQLLocalDB
-Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Id = 575 } -MaxEvents 20
+Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'SQLLocalDB*' } -MaxEvents 100 | Where-Object Message -match '575'
 ```
 
 Error 575 in the Application log is the symptom fixed in 1.1.6. To see whether `sqlservr.exe` runs inside the package, check its package name in Process Explorer (Package Name column). Outside the package is correct.
