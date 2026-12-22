@@ -10,6 +10,15 @@ Use the navigation button to toggle the drawer in normal or fullscreen mode. Exp
 
 Open a request and use Add files to attach up to ten files per selection, 20 MB each. Attachments are private to the local Windows user and separated by source and request ID under %LOCALAPPDATA%\EWCR\attachments. Use Save attachment for a separate copy. Search includes a separate 20500 illustration based on the specification. F11 toggles fullscreen. Escape exits. Diagnostics can simulate an ACRS outage and show cached results. Retry clears the simulation.
 
+## Docs
+
+- [Install, update and uninstall](docs/INSTALL.md)
+- [Release process](docs/RELEASE.md)
+- [Testing on Windows](docs/TESTING-WINDOWS.md)
+- [Windows handoff](docs/WINDOWS-HANDOFF.md)
+- [Review guide](docs/REVIEW-mudblazor-refactor.md)
+- [Changelog](CHANGELOG.md)
+
 ## Development
 
 Install .NET SDK 11.0.101 and the maui-windows workload. Open EWCR.slnx or run these commands from this folder.
