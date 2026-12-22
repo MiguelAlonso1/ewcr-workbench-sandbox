@@ -2,6 +2,17 @@
 
 **Start here for production integration** with the [agent handoff](docs/PRODUCTION-HANDOFF.md). It covers the tested baseline, setup, SQL validation, release checks and outstanding work. The [review guide](docs/REVIEW-mudblazor-refactor.md) covers design decisions and the full test plan.
 
+**New PC or external agent?** This repository is public. A normal clone checks out `mudblazor-refactor`, the default branch containing the application.
+
+```powershell
+git clone https://github.com/MiguelAlonso1/ewcr-workbench-sandbox.git
+cd ewcr-workbench-sandbox
+git branch --show-current
+git ls-files --error-unmatch EWCR.slnx Desktop/Desktop.csproj docs/PRODUCTION-HANDOFF.md
+```
+
+If an older clone shows only a README, [switch the existing checkout](docs/PRODUCTION-HANDOFF.md#existing-clones-on-main). For a read-only agent, open the [plain-text handoff](https://raw.githubusercontent.com/MiguelAlonso1/ewcr-workbench-sandbox/mudblazor-refactor/docs/PRODUCTION-HANDOFF.md).
+
 Install it on Windows 11 from the signed MSIX package: run `Install-Workbench.ps1` from the team share, or double-click the `.msix`. [docs/INSTALL.md](docs/INSTALL.md) covers building the installer, signing, automatic updates and how the app signs in with each developer's Windows account. A portable zip (`Build-Installer.ps1 -Zip`) is still available: extract it to a writable folder and launch Ewcr.Workbench.exe.
 
 Dashboard shows open requests with a current assignment for your ACRS account. The sample maps the Windows profile to Test Developer. The sample has ten active requests, including six as programmer. Choose Programmer only to limit the queue to coding assignments. Associated with me includes past roles. Saved ACRS layouts follow their own assignment rules.
@@ -37,7 +48,7 @@ DevHost listens on http://127.0.0.1:5287. The desktop host embeds the same UI di
 
 The Windows desktop host saves settings and the personal profile under %LOCALAPPDATA%\EWCR for the current Windows user. A new PC defaults to the December 18, 2026 sample files. Profile accepts JPG, PNG and WebP uploads up to 5 MB. ACRS tblUsers and ERNIE tblUserNew supply the work identity for the selected data source.
 
-On the configured development PC, Local SQL sandbox uses two separate seeded LocalDB databases, the mock work login and a generated Git clone. EWCR 90004 has a merged commit, 90005 has branch-only evidence and 90012 matches the private GitHub sandbox pull request. The private GitHub sandbox contains the synthetic Git history plus review steps for 90021 and 90020. The local clone contains those commits under GitHub tracking refs. GitHub links in the local checkout section use the resolved commit SHA. A search link is available when the repository cannot confirm the SHA. The tracker uses recorded data in sandbox mode. Choose Sample files to inspect the separate 20500 illustration.
+On the configured development PC, Local SQL sandbox uses two separate seeded LocalDB databases, the mock work login and a generated Git clone. EWCR 90004 has a merged commit, 90005 has branch-only evidence and 90012 matches the GitHub sandbox pull request. The public GitHub sandbox contains the synthetic Git history plus review steps for 90021 and 90020. The local clone contains those commits under GitHub tracking refs. GitHub links in the local checkout section use the resolved commit SHA. A search link is available when the repository cannot confirm the SHA. The tracker uses recorded data in sandbox mode. Choose Sample files to inspect the separate 20500 illustration.
 
 To connect to work servers, open Connections, select SQL Server and enter the ACRS and ERNIE servers and databases. The app uses Windows integrated authentication as the signed-in developer and encrypted SQL connections. Reads are fixed SELECT queries with read-only application intent; the request tables load into memory at refresh. Writes happen only when editing is switched on (see below). Production schemas, volumes, permissions and identity mapping need validation in the work environment.
 

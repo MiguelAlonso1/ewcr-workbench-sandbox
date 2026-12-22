@@ -14,7 +14,7 @@ Projects: `Core` (logic), `UI` (Blazor components), `Desktop` (MAUI, Windows onl
 
 ## Branches
 
-Branch from the default branch. Names:
+Create working branches from `mudblazor-refactor`, the default branch. If your clone still opens on `main`, [switch to the application branch](docs/PRODUCTION-HANDOFF.md#existing-clones-on-main) first.
 
 - `feature/<short-name>` for new features
 - `fix/<short-name>` for bug fixes
@@ -28,7 +28,7 @@ Use a short subject in the imperative or plain description, with no type prefix,
 
 ## Pull requests
 
-Open the pull request against the default branch. Today `main` holds only the initial commit and development happens on `mudblazor-refactor`; the maintainer decides which one takes pull requests, so check before you start. The pull request template lists what to fill in. Keep each pull request to one change, and explain how you checked it.
+Target `mudblazor-refactor` for pull requests. The legacy `main` branch contains only the original README. The pull request template lists what to fill in. Keep each pull request to one change, and explain how you checked it.
 
 ## Tests to run before a pull request
 

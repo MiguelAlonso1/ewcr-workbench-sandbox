@@ -8,14 +8,28 @@
 | Source at the tested commit | Version 1.1.9, build 1, commit `bf2a1a4`. Includes unreleased Feedback, What's new, GitHub release support and CI. |
 | DevHost | Browser test host for the shared UI. Windows integration and installation checks require Desktop. |
 
-Development is on `mudblazor-refactor`. The default branch `main` does not contain the application at handoff. For a reproducible checkout, run `git switch --detach bf2a1a4` after cloning. For new work, start from the reviewed development branch in the approved repository. See [contributing](../CONTRIBUTING.md). The same version number can identify different code. Record the **commit, distribution and data mode** with each finding. [Changes by version](../CHANGELOG.md) and [Windows pilot results](WINDOWS-HANDOFF.md) distinguish prior installs from this source check. The product specification is external. Obtain the current approved copy privately.
+The default branch is `mudblazor-refactor`. The legacy `main` branch contains only the initial README. For a reproducible checkout, run `git switch --detach bf2a1a4` after cloning. For new work, start from the reviewed development branch in the approved repository. See [contributing](../CONTRIBUTING.md). The same version number can identify different code. Record the **commit, distribution and data mode** with each finding. [Changes by version](../CHANGELOG.md) and [Windows pilot results](WINDOWS-HANDOFF.md) distinguish prior installs from this source check. The product specification is external. Obtain the current approved copy privately.
+
+### Existing clones on main
+
+GitHub's default branch affects new clones. An older checkout stays on its current branch. From the repository root, check `git status --short` and preserve any local edits before switching. If the clone tracks only `main`, first run `git remote set-branches --add origin mudblazor-refactor`.
+
+```powershell
+git fetch origin
+git remote set-head origin --auto
+git switch mudblazor-refactor
+git pull --ff-only origin mudblazor-refactor
+git ls-files --error-unmatch EWCR.slnx Desktop/Desktop.csproj docs/PRODUCTION-HANDOFF.md
+```
+
+The last command should print all three paths. Continue with the .NET commands below. For a fresh clone, start with the next section.
 
 ## 1. Run the tested code
 
 Use Windows 11 x64, Git, PowerShell 7 and the [.NET SDK pinned in global.json](../global.json) with the MAUI Windows workload. Use a fresh directory to avoid stale assemblies or locks from another running DevHost.
 
 ```powershell
-git clone --branch mudblazor-refactor https://github.com/MiguelAlonso1/ewcr-workbench-sandbox.git
+git clone https://github.com/MiguelAlonso1/ewcr-workbench-sandbox.git
 cd ewcr-workbench-sandbox
 git status -sb
 git rev-parse HEAD
